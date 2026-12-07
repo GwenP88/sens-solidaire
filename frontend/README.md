@@ -100,7 +100,7 @@ Toutes les pages sauf l'accueil sont chargées à la demande (`lazy()` dans `App
 ## Conventions
 
 - **Tailwind v4** : pas de `tailwind.config.js`, toute la configuration est dans `src/index.css`. Toujours utiliser les tokens de couleur, jamais de code hexadécimal en dur. Une couleur venant de la base passe par `style={{ }}` (Tailwind ne génère pas de classe à l'exécution).
-- **Appels API** : uniquement via `services/api` (`import { ... } from '../services/api'`). Aucun `fetch()` dans les composants (exception à corriger : `components/forms/ContactForm.jsx`).
+- **Appels API** : uniquement via `services/api` (`import { ... } from '../services/api'`). Aucun `fetch()` dans les composants.
 - **Liens** : `<Link>` pour les liens internes, `<a target="_blank" rel="noopener noreferrer">` pour les liens externes. Un lien qui ressemble à un bouton : `<Button to="..." />` ou `<Button href="..." />`.
 - **Référencement** : chaque page publique appelle `useSEO({ title, description, image })` ; le dashboard est en `noindex`.
 - **Images statiques** : référencer la version `.webp` produite par `scripts/optimize-images.js`.

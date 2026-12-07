@@ -8,6 +8,9 @@ import { Link } from 'react-router-dom'
 // ── Composants UI
 import Button from '../ui/Button'
 
+// ── API
+import { sendContactMessage } from '../../services/api'
+
 function ContactForm() {
   // Préfixe unique pour relier chaque libellé à son champ (htmlFor ↔ id) : un lecteur d'écran annonce
   // ainsi « Prénom, champ de saisie » au lieu de « champ de saisie » (accessibilité, tâche 134)
@@ -26,6 +29,8 @@ function ContactForm() {
   // ── État d'envoi — null | loading | success | error
   const [status, setStatus] = useState(null)
   const [errors, setErrors] = useState({})
+  // Message d'erreur d'envoi renvoyé par services/api (affiché sous le formulaire)
+  const [submitError, setSubmitError] = useState('')
 
   // ── Mise à jour d'un champ — gère texte et checkbox
   const handleChange = (e) => {
@@ -69,16 +74,14 @@ function ContactForm() {
     }
 
     setStatus('loading')
+    setSubmitError('')
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      })
-      if (!response.ok) throw new Error()
+      await sendContactMessage(form)
       setStatus('success')
       setForm({ prenom: '', nom: '', email: '', sujet: '', message: '', rgpd: false })
-    } catch {
+    } catch (err) {
+      // Message préparé par services/api (serveur injoignable, champ trop long...)
+      setSubmitError(err.message)
       setStatus('error')
     }
   }
@@ -185,7 +188,7 @@ function ContactForm() {
 
       {/* Message d'erreur si l'envoi échoue */}
       {status === 'error' && (
-        <p className="text-body text-accent">Une erreur est survenue. Veuillez réessayer.</p>
+        <p className="text-body text-accent">{submitError || "Une erreur est survenue. Veuillez réessayer."}</p>
       )}
 
       {/* Bouton de soumission — désactivé uniquement pendant l'envoi */}
