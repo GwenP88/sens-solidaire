@@ -1,12 +1,10 @@
-# Modifications apportées en cours de développement
-## Sens Solidaire — Refonte du site web
-*Pichot Gwen & Amblard Alison · Holberton School — Thonon-les-Bains*
-*Dernière mise à jour : 8 novembre 2026*
+# Décisions prises en cours de développement — Sens Solidaires
 
-Ce document trace toutes les décisions qui s'écartent des guides initiaux.
-Il sera mis à jour en continu et servira à actualiser la documentation officielle en fin de projet.
+Historique des choix techniques et fonctionnels faits pendant le développement, avec leur justification. Chaque ligne explique pourquoi le code est tel qu'il est : à consulter avant de revenir sur un choix.
 
-**Légende** : ✅ Appliquée · ⏳ En attente · 📋 À documenter
+La colonne « Document » renvoie aux documents de conception du début du projet (archivés hors du dépôt) : elle indique ce que la décision a modifié par rapport à la conception initiale.
+
+**Légende** : ✅ Appliquée · ⏳ En attente · 📋 Décision prise, non reportée dans la conception initiale
 
 ---
 

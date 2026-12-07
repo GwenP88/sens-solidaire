@@ -8,7 +8,7 @@ Sommaire de la documentation du projet. L'architecture, le schéma de la base et
 |---|---|
 | [`planning.md`](./planning.md) | Tâches numérotées et leur statut : ce qui est fait, ce qui reste à faire |
 | [`journal-de-bord/`](./journal-de-bord/README.md) | Un fichier par jour de travail : ce qui a été fait, décisions, bugs |
-| [`modif-en-cours-de-dev.md`](./modif-en-cours-de-dev.md) | Choix techniques faits en cours de développement, avec leur justification |
+| [`decisions.md`](./decisions.md) | Choix techniques et fonctionnels faits en cours de développement, avec leur justification |
 | [`bugTracker.md`](./bugTracker.md) | Bugs rencontrés et leur solution (à consulter avant de déboguer) |
 | [`questions-cliente.md`](./questions-cliente.md) | Questions en attente de réponse de l'association |
 
