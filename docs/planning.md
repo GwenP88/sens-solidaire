@@ -259,6 +259,7 @@ Ce qui reste à faire est regroupé dans la **[Phase 4](#phase-4--finalisation-a
 | — | Gwen | Rechargement silencieux : témoignages à modérer (retour sur l'onglet + toutes les 60 s), pages publiques au retour sur l'onglet (`useRefreshOnFocus`) | ✅ |
 | — | Gwen | Adresse de page déjà utilisée : message clair et champ encadré en rouge (formulaire mission) | ✅ |
 | — | Gwen | Photo des témoignages dans le carrousel de l'accueil ; galerie de la page mission masquée sans photo | ✅ |
+| — | Gwen | Déconnexion révoquée côté serveur (refresh token effacé en base, cookie supprimé), déconnexion locale garantie même si le serveur ne répond pas | ✅ |
 
 ---
 
@@ -271,7 +272,7 @@ Ordre décidé le 7 décembre : chaque étape s'appuie sur la précédente. Le b
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
 | 179 | Gwen | Retrait des documents liés à la formation, README réécrits, docs nettoyées (`decisions.md`, guide de style, commandes, planning, CLAUDE.md) | 🔵 |
-| 180 | Gwen | Journal de bord des 21 › 23 novembre (commits non documentés) | ❌ |
+| 180 | Gwen | Journal de bord des 21 › 23 novembre (commits non documentés) | ✅ |
 | 181 | Gwen | Merge `dev-front` → `dev` → `main` (pull request, CI verte) | ❌ |
 
 ### Étape 2 — Bilingue français / anglais
