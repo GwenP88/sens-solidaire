@@ -305,7 +305,7 @@ Ordre décidé le 7 décembre : chaque étape s'appuie sur la précédente. Le b
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 189 | Gwen | Tous les appels HTTP passent par `services/api` : `ContactForm.jsx` fait encore son propre `fetch()` | ❌ |
+| 189 | Gwen | Tous les appels HTTP passent par `services/api` : `ContactForm.jsx` utilise désormais `sendContactMessage` (`services/api/contact.js`) et affiche le message d'erreur du serveur | ✅ |
 | 190 | Gwen | Messages d'erreur conservés en production : `app.js` remplace aujourd'hui **tous** les messages par « Une erreur est survenue » quand `NODE_ENV=production`, y compris les erreurs de saisie (400, 409) dont la cliente a besoin. Ne masquer que les erreurs 500 | ❌ |
 | 191 | Gwen | Cohérence et redondance du code : imports directs de `react-icons` (16 fichiers) au lieu de `utils/icons.js`, code dupliqué, fichiers trop longs, conventions (en-têtes, commentaires), code mort | ❌ |
 
