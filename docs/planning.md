@@ -271,9 +271,9 @@ Ordre décidé le 7 décembre : chaque étape s'appuie sur la précédente. Le b
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 179 | Gwen | Retrait des documents liés à la formation, README réécrits, docs nettoyées (`decisions.md`, guide de style, commandes, planning, CLAUDE.md) | 🔵 |
+| 179 | Gwen | Retrait des documents liés à la formation, README réécrits, docs nettoyées (`decisions.md`, guide de style, commandes, planning, veille, CLAUDE.md) | ✅ |
 | 180 | Gwen | Journal de bord des 21 › 23 novembre (commits non documentés) | ✅ |
-| 181 | Gwen | Merge `dev-front` → `dev` → `main` (pull request, CI verte) | ❌ |
+| 181 | Gwen | Merge `dev-front` → `dev` → `main` (pull request #2, CI verte, 7 décembre) | ✅ |
 
 ### Étape 2 — Bilingue français / anglais
 
@@ -313,7 +313,7 @@ Ordre décidé le 7 décembre : chaque étape s'appuie sur la précédente. Le b
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 201 | Gwen | Passer de Node.js 20 (plus maintenu depuis avril 2026) à une version LTS maintenue : Dockerfiles et CI, puis tous les tests (voir `veille.md`, 07/12) | ❌ |
+| 201 | Gwen | Passer de Node.js 20 (plus maintenu depuis avril 2026) à une version LTS maintenue : Dockerfiles et CI, puis tous les tests (voir `veille.md`, 07/12). Mettre aussi à jour les actions GitHub `actions/checkout@v4` et `actions/setup-node@v4`, signalées comme obsolètes par la CI | ❌ |
 | 192 | Gwen | Audit de sécurité complet (après les changements des étapes 2 à 5) | ❌ |
 | 134 | Gwen | Audit Lighthouse (objectif > 90) — corrections faites, nouvelle mesure à faire | 🔵 |
 | 136 | Gwen | Accessibilité WCAG 2.1 AA — audit complet | ❌ |
