@@ -1,7 +1,7 @@
 // YouTubeSlide.jsx
 // Vignette d'une vidéo YouTube dans un carrousel (tâche 123) — miniature + icône lecture, AUCUN lecteur chargé avant le clic.
 
-import { FaPlay } from 'react-icons/fa'
+import { IconVideoPlay } from '../../utils/icons'
 import { getYouTubeId, getYouTubeThumbnail } from '../../utils/youtube'
 
 // Props :
@@ -26,7 +26,7 @@ function YouTubeSlide({ url, label, onPlay, className = 'w-full h-56 rounded-xl'
       {/* Voile + icône lecture centrée (agrandie au survol / focus clavier) */}
       <span className="absolute inset-0 flex items-center justify-center bg-dark/30 group-hover:bg-dark/40 transition-colors">
         <span className="flex items-center justify-center w-16 h-16 rounded-full bg-accent text-surface shadow-lg transition-transform group-hover:scale-110 group-focus-visible:scale-110">
-          <FaPlay className="ml-1 text-xl" aria-hidden="true" />
+          <IconVideoPlay className="ml-1 text-xl" aria-hidden="true" />
         </span>
       </span>
     </button>

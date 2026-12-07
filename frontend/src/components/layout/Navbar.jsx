@@ -19,8 +19,7 @@ import { fetchMissions } from '../../services/api'
 import Button from '../ui/Button'
 
 // ── Icônes
-import { GrHomeRounded } from 'react-icons/gr'
-import { IoChevronDownSharp, IoCloseSharp, IoMenuSharp } from 'react-icons/io5'
+import { IconChevronDown, IconClose, IconHome, IconMenu } from '../../utils/icons'
 
 
 // ════════════════════════════════════════════════════════════════
@@ -110,7 +109,7 @@ function Navbar() {
             aria-label="Accueil"
             className={`link-nav text-surface hover:text-accent font-bold ${location.pathname === '/' ? 'underline underline-offset-4' : ''}`}
           >
-            <GrHomeRounded aria-hidden="true" />
+            <IconHome aria-hidden="true" />
           </Link>
 
           {/* ── DROPDOWN "NOS MISSIONS" — 2 colonnes ── */}
@@ -123,7 +122,7 @@ function Navbar() {
               to="/missions"
               className={`link-nav text-surface hover:text-accent font-bold inline-flex items-center gap-xs ${isOnMissions ? 'underline underline-offset-4' : ''}`}
             >
-              Nos missions <IoChevronDownSharp className="text-xs" />
+              Nos missions <IconChevronDown className="text-xs" />
             </Link>
 
             {missionsOpen && (
@@ -184,7 +183,7 @@ function Navbar() {
               to="/a-propos"
               className={`link-nav text-surface hover:text-accent font-bold inline-flex items-center gap-xs ${isOnApropos ? 'underline underline-offset-4' : ''}`}
             >
-              À propos <IoChevronDownSharp className="text-xs" />
+              À propos <IconChevronDown className="text-xs" />
             </Link>
 
             {aproposOpen && (
@@ -216,7 +215,7 @@ function Navbar() {
           {/* FR/EN — masqué : traduction pas encore implémentée (bilingue FR/EN prévu en Phase 3, cf. planning) */}
           {/*
           <button className="hidden lg:inline-flex link-nav text-surface hover:text-accent font-bold items-center gap-xs">
-            FR <IoChevronDownSharp className="text-xs" />
+            FR <IconChevronDown className="text-xs" />
           </button>
           */}
           <Button to="/soutenir" label="Faire un don" variant="primary" />
@@ -228,7 +227,7 @@ function Navbar() {
             }}
             aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
           >
-            {mobileOpen ? <IoCloseSharp /> : <IoMenuSharp />}
+            {mobileOpen ? <IconClose /> : <IconMenu />}
           </button>
         </div>
 
@@ -252,7 +251,7 @@ function Navbar() {
               className="w-full flex items-center justify-between link-nav text-surface font-bold py-3 border-b border-surface/10"
             >
               Nos missions
-              <IoChevronDownSharp className={`transition-transform ${mobileMissionsOpen ? 'rotate-180' : ''}`} />
+              <IconChevronDown className={`transition-transform ${mobileMissionsOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {mobileMissionsOpen && (
@@ -298,7 +297,7 @@ function Navbar() {
               className="w-full flex items-center justify-between link-nav text-surface font-bold py-3 border-b border-surface/10"
             >
               À propos
-              <IoChevronDownSharp className={`transition-transform ${mobileAproposOpen ? 'rotate-180' : ''}`} />
+              <IconChevronDown className={`transition-transform ${mobileAproposOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {mobileAproposOpen && (

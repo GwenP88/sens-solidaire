@@ -5,7 +5,7 @@
 
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FiChevronUp, FiChevronDown } from 'react-icons/fi'
+import { IconChevronDown, IconChevronUp } from '../../utils/icons'
 import {
   fetchAdminEducationSections, reorderEducationSections, toggleEducationSectionActive, hardDeleteEducationSection,
   fetchAdminEducationItems, toggleEducationItemActive, hardDeleteEducationItem,
@@ -119,7 +119,7 @@ function EducationPage() {
               className="p-1 text-dash-legend hover:text-dash-action disabled:opacity-20 disabled:hover:text-dash-legend"
               aria-label={`Monter « ${row.title} »`}
             >
-              <FiChevronUp size={16} />
+              <IconChevronUp size={16} />
             </button>
             <button
               type="button"
@@ -128,7 +128,7 @@ function EducationPage() {
               className="p-1 text-dash-legend hover:text-dash-action disabled:opacity-20 disabled:hover:text-dash-legend"
               aria-label={`Descendre « ${row.title} »`}
             >
-              <FiChevronDown size={16} />
+              <IconChevronDown size={16} />
             </button>
           </div>
         )

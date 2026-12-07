@@ -1,7 +1,7 @@
 // YouTubeLinksField.jsx
 // Saisie de vidéos YouTube dans un formulaire du dashboard (tâche 123) — la cliente colle un lien, l'aperçu de la miniature confirme qu'il est reconnu.
 
-import { FiTrash2 } from 'react-icons/fi'
+import { IconDelete } from '../../utils/icons'
 import { getYouTubeId, getYouTubeThumbnail } from '../../utils/youtube'
 
 const inputClass = 'border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-dash-action/30 w-full'
@@ -69,7 +69,7 @@ function YouTubeLinksField({ value, onChange, max = 5, error, disabled = false }
               aria-label="Retirer cette vidéo"
               title="Retirer cette vidéo"
             >
-              <FiTrash2 size={16} />
+              <IconDelete size={16} />
             </button>
           </div>
         )

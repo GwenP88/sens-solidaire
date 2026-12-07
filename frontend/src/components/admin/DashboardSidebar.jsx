@@ -3,7 +3,7 @@
 // Mobile (< md) : sidebar masquée, remplacée par DashboardMobileNav (cf. maquette DB_temoignages_mobile).
 
 import { NavLink } from 'react-router-dom'
-import { FiLogOut } from 'react-icons/fi'
+import { IconLogout } from '../../utils/icons'
 import { navItems } from './dashboardNav'
 
 function DashboardSidebar({ onLogout }) {
@@ -43,7 +43,7 @@ function DashboardSidebar({ onLogout }) {
         onClick={onLogout}
         className="flex items-center gap-3 px-3 py-2.5 mx-3 mb-6 rounded-lg text-sm font-medium text-dash-legend hover:bg-dash-danger/10 hover:text-dash-danger transition-colors"
       >
-        <FiLogOut size={18} />
+        <IconLogout size={18} />
         <span>Déconnexion</span>
       </button>
     </aside>

@@ -3,7 +3,7 @@
 // Dashboard.jsx possède les données et les appels API ; ce composant reçoit
 // le témoignage et les actions (onApprove / onReject) par les props.
 
-import { FaCheck, FaXmark } from "react-icons/fa6";
+import { IconNo, IconYes } from '../../utils/icons'
 
 function ModerationCard({ testimonial, onApprove, onReject }) {
   return (
@@ -43,7 +43,7 @@ function ModerationCard({ testimonial, onApprove, onReject }) {
           className="flex-1 md:flex-none flex items-center justify-center gap-1 px-3 py-3 md:py-1.5 rounded
                      bg-emerald-600 text-white text-sm hover:bg-emerald-700"
         >
-          <FaCheck aria-hidden="true" /> Valider
+          <IconYes aria-hidden="true" /> Valider
         </button>
 
         <button
@@ -51,7 +51,7 @@ function ModerationCard({ testimonial, onApprove, onReject }) {
           className="flex-1 md:flex-none flex items-center justify-center gap-1 px-3 py-3 md:py-1.5 rounded
                      bg-dash-danger/10 text-dash-danger text-sm hover:bg-dash-danger/20"
         >
-          <FaXmark aria-hidden="true" /> Refuser
+          <IconNo aria-hidden="true" /> Refuser
         </button>
       </div>
     </div>

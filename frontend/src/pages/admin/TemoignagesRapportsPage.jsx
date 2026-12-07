@@ -5,7 +5,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import useRefreshOnFocus from '../../hooks/useRefreshOnFocus'
-import { FiEdit2, FiPause, FiPlay, FiTrash2 } from 'react-icons/fi'
+import { IconDelete, IconEdit, IconPause, IconPublish } from '../../utils/icons'
 import {
   fetchAdminMissions,
   fetchAdminTestimonials, approveTestimonial, rejectTestimonial, hardDeleteTestimonial, updateTestimonial,
@@ -463,7 +463,7 @@ function TemoignagesRapportsPage() {
                         className="p-1.5 text-dash-legend hover:text-dash-action hover:bg-dash-action/10 rounded"
                         aria-label={`Modifier le rapport de ${r.auteur}`}
                       >
-                        <FiEdit2 size={16} />
+                        <IconEdit size={16} />
                       </button>
                       <button
                         onClick={() => setReportToTogglePause(r)}
@@ -472,14 +472,14 @@ function TemoignagesRapportsPage() {
                         }`}
                         aria-label={r.is_active ? `Mettre en pause` : `Reprendre`}
                       >
-                        {r.is_active ? <FiPause size={16} /> : <FiPlay size={16} />}
+                        {r.is_active ? <IconPause size={16} /> : <IconPublish size={16} />}
                       </button>
                       <button
                         onClick={() => setReportToHardDelete(r)}
                         className="p-1.5 text-dash-legend hover:text-dash-danger hover:bg-dash-danger/10 rounded"
                         aria-label={`Supprimer définitivement`}
                       >
-                        <FiTrash2 size={16} />
+                        <IconDelete size={16} />
                       </button>
                     </div>
                     <a

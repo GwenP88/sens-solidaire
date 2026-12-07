@@ -16,7 +16,7 @@
 //                     dont l'ordre d'affichage public est automatique, pas manuel)
 
 import { useState } from 'react'
-import { FiChevronUp, FiChevronDown } from 'react-icons/fi'
+import { IconChevronDown, IconChevronUp } from '../../utils/icons'
 import { uploadAdminFile } from '../../services/api'
 
 function AdminFileUpload({
@@ -196,11 +196,11 @@ function AdminFileUpload({
                 <div className="flex flex-col shrink-0">
                   <button type="button" onClick={() => handleMove(i, -1)} disabled={i === 0}
                     className="text-gray-300 hover:text-dash-action disabled:opacity-20 leading-none">
-                    <FiChevronUp size={14} />
+                    <IconChevronUp size={14} />
                   </button>
                   <button type="button" onClick={() => handleMove(i, 1)} disabled={i === value.length - 1}
                     className="text-gray-300 hover:text-dash-action disabled:opacity-20 leading-none">
-                    <FiChevronDown size={14} />
+                    <IconChevronDown size={14} />
                   </button>
                 </div>
               )}

@@ -8,7 +8,7 @@
 import { useEffect, useId, useRef } from 'react'
 
 // ── Icônes
-import { IoCloseOutline } from 'react-icons/io5'
+import { IconClose } from '../../utils/icons'
 
 const SIZE_CLASSES = {
   default: 'max-w-lg md:max-w-2xl lg:max-w-6xl',
@@ -73,7 +73,7 @@ function Modal({ isOpen, onClose, title, children, size = 'default' }) {
             className="absolute top-0 right-0 text-primary/40 hover:text-primary transition-colors"
             aria-label="Fermer"
           >
-            <IoCloseOutline aria-hidden="true" className="text-2xl" />
+            <IconClose aria-hidden="true" className="text-2xl" />
           </button>
         </div>
 

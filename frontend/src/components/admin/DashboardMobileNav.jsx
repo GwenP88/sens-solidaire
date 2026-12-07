@@ -2,7 +2,7 @@
 // Barre de navigation du dashboard sur téléphone (< md) — modération des témoignages et articles uniquement (tâche 125).
 
 import { NavLink } from 'react-router-dom'
-import { FiLogOut } from 'react-icons/fi'
+import { IconLogout } from '../../utils/icons'
 import { mobileNavItems } from './dashboardNav'
 
 // En haut de l'écran (sticky) : le bas est déjà occupé par la barre
@@ -33,7 +33,7 @@ function DashboardMobileNav({ onLogout }) {
           aria-label="Déconnexion"
           title="Déconnexion"
         >
-          <FiLogOut size={18} aria-hidden="true" />
+          <IconLogout size={18} aria-hidden="true" />
         </button>
       </nav>
     </header>

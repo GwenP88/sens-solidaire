@@ -2,7 +2,7 @@
 // Carte témoignage — citation, auteur, mission, avatar
 
 // ── React
-import { VscQuote } from "react-icons/vsc"
+import { IconQuote } from '../../utils/icons'
 
 function TestimonialCard({ quote, name, mission, avatar = '/images/placeholders/placeholder-testimonials.webp' }) {
   return (
@@ -10,7 +10,7 @@ function TestimonialCard({ quote, name, mission, avatar = '/images/placeholders/
 
       {/* Guillemets + Citation — text-body remplace text-[0.80rem] md:text-base (même valeurs, centralisées) */}
       <div className="flex gap-xs overflow-hidden">
-        <span className="font-heading text-4xl text-surface-dark/70 leading-none shrink-0"><VscQuote /></span>
+        <span className="font-heading text-4xl text-surface-dark/70 leading-none shrink-0"><IconQuote /></span>
         <p className="text-body text-primary/80 italic">{quote}</p>
       </div>
 

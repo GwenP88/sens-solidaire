@@ -17,7 +17,7 @@ import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 import ActivityReportEditModal from '../../components/admin/ActivityReportEditModal'
 import PartnerEditModal from '../../components/admin/PartnerEditModal'
-import { FiEdit2, FiPause, FiPlay, FiTrash2, FiCheck, FiX } from 'react-icons/fi'
+import { IconDelete, IconEdit, IconNo, IconPause, IconPublish, IconYes } from '../../utils/icons'
 
 const ANCHOR_SECTIONS = [
   { label: 'Équipe', id: 'equipe' },
@@ -330,7 +330,7 @@ function AProposPage() {
                       className="p-1.5 text-dash-legend hover:text-dash-action hover:bg-dash-action/10 rounded"
                       aria-label={`Modifier ${p.name}`}
                     >
-                      <FiEdit2 size={16} />
+                      <IconEdit size={16} />
                     </button>
                     <button
                       onClick={() => setPartnerToTogglePause(p)}
@@ -339,23 +339,23 @@ function AProposPage() {
                       }`}
                       aria-label={p.is_active ? `Mettre en pause ${p.name}` : `Reprendre ${p.name}`}
                     >
-                      {p.is_active ? <FiPause size={16} /> : <FiPlay size={16} />}
+                      {p.is_active ? <IconPause size={16} /> : <IconPublish size={16} />}
                     </button>
                     <button
                       onClick={() => setPartnerToHardDelete(p)}
                       className="p-1.5 text-dash-legend hover:text-dash-danger hover:bg-dash-danger/10 rounded"
                       aria-label={`Supprimer définitivement ${p.name}`}
                     >
-                      <FiTrash2 size={16} />
+                      <IconDelete size={16} />
                     </button>
                   </div>
 
                   <span className="flex items-center gap-1 text-xs text-dash-legend" title={p.website_url ? p.website_url : 'Aucun site web renseigné'}>
                     URL
                     {p.website_url ? (
-                      <FiCheck className="text-dash-success" size={14} />
+                      <IconYes className="text-dash-success" size={14} />
                     ) : (
-                      <FiX className="text-dash-danger" size={14} />
+                      <IconNo className="text-dash-danger" size={14} />
                     )}
                   </span>
                 </div>

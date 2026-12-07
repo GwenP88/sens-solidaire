@@ -1,7 +1,7 @@
 // ButtonLinksField.jsx
 // Saisie des boutons d'une section Éducation (tâche 172A) : texte + lien OU document importé, 3 au maximum — même présentation que YouTubeLinksField.
 
-import { FiTrash2 } from 'react-icons/fi'
+import { IconDelete } from '../../utils/icons'
 import AdminFileUpload from './AdminFileUpload'
 import { isValidButtonUrl } from '../../utils/validation'
 
@@ -107,7 +107,7 @@ function ButtonLinksField({ value, onChange, max = 3, error }) {
               aria-label="Retirer ce bouton"
               title="Retirer ce bouton"
             >
-              <FiTrash2 size={16} />
+              <IconDelete size={16} />
             </button>
           </div>
         )

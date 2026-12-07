@@ -25,7 +25,7 @@ import 'swiper/css'
 import 'swiper/css/pagination'
 
 // ── Icônes
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
+import { IconChevronLeft, IconChevronRight } from '../../utils/icons'
 
 function Carousel({ items, renderSlide, showPagination = false, color = 'primary' }) {
   const swiperRef = useRef(null)
@@ -50,7 +50,7 @@ function Carousel({ items, renderSlide, showPagination = false, color = 'primary
           color === 'surface' ? 'text-surface/50 hover:text-surface' : 'text-primary/50 hover:text-primary'
         }`}
       >
-        <FaChevronLeft aria-hidden="true" />
+        <IconChevronLeft aria-hidden="true" />
       </button>
 
       <Swiper
@@ -82,7 +82,7 @@ function Carousel({ items, renderSlide, showPagination = false, color = 'primary
           color === 'surface' ? 'text-surface/50 hover:text-surface' : 'text-primary/50 hover:text-primary'
         }`}
       >
-        <FaChevronRight aria-hidden="true" />
+        <IconChevronRight aria-hidden="true" />
       </button>
 
     </div>
