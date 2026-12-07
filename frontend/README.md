@@ -103,6 +103,7 @@ Toutes les pages sauf l'accueil sont chargées à la demande (`lazy()` dans `App
 - **Appels API** : uniquement via `services/api` (`import { ... } from '../services/api'`). Aucun `fetch()` dans les composants.
 - **Liens** : `<Link>` pour les liens internes, `<a target="_blank" rel="noopener noreferrer">` pour les liens externes. Un lien qui ressemble à un bouton : `<Button to="..." />` ou `<Button href="..." />`.
 - **Référencement** : chaque page publique appelle `useSEO({ title, description, image })` ; le dashboard est en `noindex`.
+- **Icônes** : toujours importées depuis `utils/icons.js`, nommées par leur sens (`IconDelete`, `IconClose`...), jamais directement depuis `react-icons`. Un seul dessin par concept (famille Feather pour la navigation et les actions). Exception : `components/admin/dashboardNav.js`, source unique des icônes du menu du dashboard.
 - **Images statiques** : référencer la version `.webp` produite par `scripts/optimize-images.js`.
 - **Dashboard** : formulaires construits avec `FormElements.jsx` et `AdminFileUpload` ; modales `DashboardModal`, `ConfirmModal`, `ErrorModal` (jamais d'`alert` ni de `window.confirm`) ; textes vouvoyés, sans vocabulaire technique.
 - **Règles dupliquées avec le backend** (`validation`, `youtube`, `odds`, `shortDescription`) : toute modification se fait des deux côtés. Le test `tests/unit/duplicatedRules.test.js` le vérifie.

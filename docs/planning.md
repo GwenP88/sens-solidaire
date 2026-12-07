@@ -307,7 +307,7 @@ Ordre décidé le 7 décembre : chaque étape s'appuie sur la précédente. Le b
 |---|---|---|---|
 | 189 | Gwen | Tous les appels HTTP passent par `services/api` : `ContactForm.jsx` utilise désormais `sendContactMessage` (`services/api/contact.js`) et affiche le message d'erreur du serveur | ✅ |
 | 190 | Gwen | Messages d'erreur conservés en production : `app.js` remplace aujourd'hui **tous** les messages par « Une erreur est survenue » quand `NODE_ENV=production`, y compris les erreurs de saisie (400, 409) dont la cliente a besoin. Ne masquer que les erreurs 500 → fait : `utils/errorResponse.js` (testé), plus de `code` technique sur une 500 | ✅ |
-| 191 | Gwen | Cohérence et redondance du code : imports directs de `react-icons` (16 fichiers) au lieu de `utils/icons.js`, code dupliqué, fichiers trop longs, conventions (en-têtes, commentaires), code mort | ❌ |
+| 191 | Gwen | Cohérence et redondance du code, en 6 étapes : **A** en-têtes manquants (11 fichiers) ✅ · **B** icônes centralisées dans `utils/icons.js` et harmonisées en famille Feather (fermer, menu, flèches, valider / refuser, lieu) ✅ · **C** code dupliqué (mesuré avec jscpd) · **D** code mort (mesuré avec knip ; garder `Dashboard.jsx` et `ModerationCard.jsx`) · **E** découpage des fichiers de plus de 400 lignes · **F** en-têtes raccourcis à 1-2 lignes (le détail va à côté du code concerné) | 🔵 |
 
 ### Étape 6 — Audits
 
