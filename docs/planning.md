@@ -292,7 +292,7 @@ Ordre décidé le 7 décembre : chaque étape s'appuie sur la précédente. Le b
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
 | 172E | Gwen | Pages `/france` et `/suisse` : filtre par pays dans l'API, tarif dans la devise du pays, encart « Liens financeurs » avec bouton Copier dans le dashboard | ❌ |
-| 184 | Gwen | Délégations : liste, pause et suppression dans le dashboard (aujourd'hui seulement créées et modifiées depuis un lieu ; supprimer un lieu laisse sa délégation orpheline) | ❌ |
+| 184 | Gwen | Délégations : liste, pause et suppression dans le dashboard (aujourd'hui seulement créées et modifiées depuis un lieu ; supprimer un lieu laisse sa délégation orpheline). Au 7 décembre : 2 délégations orphelines en base (Sénégal : « Campement de l'Ile d'Effrane », « ONG AGADA »), à garder ou supprimer avec Delphine | ❌ |
 | 185 | Gwen | Vue d'ensemble du dashboard (`/admin`, aujourd'hui « à construire ») | ❌ |
 | 186 | Gwen | Bouton « Réinitialiser mes préférences de cookies » sans effet : `Cookies.jsx` efface la clé `cookieConsent`, la bannière enregistre `cookie_consent` | ❌ |
 | 187 | Gwen | Case « Se souvenir de moi » (connexion) décorative : aucune logique branchée. La retirer ou la faire fonctionner | ❌ |
@@ -313,6 +313,7 @@ Ordre décidé le 7 décembre : chaque étape s'appuie sur la précédente. Le b
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
+| 201 | Gwen | Passer de Node.js 20 (plus maintenu depuis avril 2026) à une version LTS maintenue : Dockerfiles et CI, puis tous les tests (voir `veille.md`, 07/12) | ❌ |
 | 192 | Gwen | Audit de sécurité complet (après les changements des étapes 2 à 5) | ❌ |
 | 134 | Gwen | Audit Lighthouse (objectif > 90) — corrections faites, nouvelle mesure à faire | 🔵 |
 | 136 | Gwen | Accessibilité WCAG 2.1 AA — audit complet | ❌ |
@@ -321,13 +322,24 @@ Ordre décidé le 7 décembre : chaque étape s'appuie sur la précédente. Le b
 
 ### Étape 7 — Bloc F : remplir le site avec les données existantes
 
+Tout se saisit dans le dashboard, jamais dans le seed. **Urgent avant la fermeture de l'ancien site** : les fichiers encore hébergés sur WordPress (`wp-content`) disparaîtront avec lui.
+
+État de la base au 7 décembre : 8 missions, 9 lieux, 10 délégations, 3 témoignages, 10 rapports de mission, 5 rapports d'activité, 17 membres de l'équipe, 22 partenaires, 6 actions terrain, 6 articles, 3 sections et 4 cartes Éducation.
+
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 119A | Gwen | Équipe et rapports d'activité | ❌ |
-| 121C | Gwen | Rapports de mission et témoignages | ❌ |
-| 122A | Gwen | Actions terrain | ❌ |
-| 124A | Gwen | Articles (médias et actualités) | ❌ |
-| 172B | Gwen | Éducation | ❌ |
+| 119A | Gwen | Équipe et rapports d'activité (17 membres et 5 rapports en base : vérifier avec Delphine qu'il ne manque rien) | 🔵 |
+| 121C | Gwen | Rapports de mission et témoignages (10 rapports, 3 témoignages en base) | 🔵 |
+| 122A | Gwen | Actions terrain (6 en base) | 🔵 |
+| 124A | Gwen | Articles (médias et actualités, 6 en base) | 🔵 |
+| 172B | Gwen | Éducation (3 sections, 4 cartes en base) | 🔵 |
+| 164 | Gwen | Récupérer tous les PDF de l'ancien site (avancé depuis le backlog V2 : ils disparaîtront avec lui) | ❌ |
+| 195 | Gwen | Rapports d'activité : les 5 PDF pointent encore vers l'ancien site WordPress → les télécharger puis les renvoyer via le dashboard | ❌ |
+| 196 | Gwen | Fiches PDF des 4 cartes Éducation (ateliers) : encore sur l'ancien site → télécharger puis renvoyer | ❌ |
+| 197 | Gwen | 1 article dont la photo ou le lien pointe vers l'ancien site → télécharger puis renvoyer | ❌ |
+| 198 | Gwen | « Pays concerné » à renseigner : 6 actions terrain et 6 articles (aucun n'est renseigné) | ❌ |
+| 199 | Gwen | 4 cartes Éducation à réenregistrer une fois (recalcul de leur résumé, noté le 12 novembre — à vérifier) | ❌ |
+| 200 | Gwen | Contenus encore écrits dans le code, à fournir par Delphine : chiffres clés de l'accueil (StatsBar), page Soutenir, textes de la page À propos (valeurs, activités), texte et chiffres des pages `/france` et `/suisse` | ❌ |
 
 ### Étape 8 — Bloc G : déploiement et livraison
 
@@ -376,7 +388,7 @@ Ordre décidé le 7 décembre : chaque étape s'appuie sur la précédente. Le b
 | 161 | Gwen | `mission_id` sur MediaPost | ❌ |
 | 162 | Gwen | Seed non autonome — sans objet : le seed ne crée plus que le compte admin | ✅ |
 | 163 | Gwen | Recadrage d'image côté dashboard | ❌ |
-| 164 | Gwen | Récupérer tous les PDF de l'ancien site | ❌ |
+| 164 | Gwen | Récupérer tous les PDF de l'ancien site → avancé en Phase 4, étape 7 | ➡️ |
 | 165 | Gwen | HEIC non supporté par Sharp | ❌ |
 | 166 | Gwen | Compte admin + compte invité (rôles) | ❌ |
 | 167 | Gwen | Infobulles stylées dans le dashboard (au lieu du `title` natif) | ❌ |

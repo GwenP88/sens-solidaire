@@ -404,7 +404,7 @@ Gestion des erreurs HTTP (6 novembre) : les erreurs Prisma sont traduites dans l
 
 À conserver : Helmet en premier dans `app.js`, CORS restreint (localhost, ngrok, 192.168.x), refresh token en cookie HTTP-only, aucune donnée de `req.body` utilisée pour un champ que le serveur doit imposer.
 
-Dernier `npm audit` : 08/11/2026, `npm audit fix` front et back — plus aucune vulnérabilité critical ni high ; restent des moderate dans les outils de développement (`jest`, `nodemon`, `eslint`), corrigeables seulement avec `--force` (rétrogradations cassantes, à ne pas faire). Journal de veille : `docs/veille.md`.
+Dernier `npm audit` : 07/12/2026, `npm audit fix` front et back. Frontend : 0 vulnérabilité. Backend : restent 3 high (`effect`, via l'outil Prisma, corrigeable seulement en rétrogradant Prisma en v6 avec `--force` : à ne pas faire) et des moderate dans les outils de développement (`jest`, `nodemon`). **Node.js 20 n'est plus maintenu** (tâche 201). Journal de veille : `docs/veille.md`.
 
 **Avant la production** : changer le mot de passe admin.
 
