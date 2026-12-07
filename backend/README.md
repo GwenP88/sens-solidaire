@@ -126,7 +126,7 @@ Toutes les erreurs ont le même format JSON :
 | 413 | fichier trop lourd |
 | 500 | erreur inattendue |
 
-Les erreurs Prisma sont traduites une seule fois, dans le gestionnaire global de `app.js` (`utils/prismaErrors.js`). En production (`NODE_ENV=production`), le message est remplacé par un texte générique.
+Les erreurs Prisma sont traduites une seule fois, dans le gestionnaire global de `app.js` (`utils/prismaErrors.js`). En production (`NODE_ENV=production`), seules les erreurs 500 sont masquées (message générique, sans `code`) ; les erreurs de saisie (400, 404, 409, 413...) gardent leur message pour que la personne sache quoi corriger (`utils/errorResponse.js`).
 
 ## Base de données
 

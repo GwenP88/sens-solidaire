@@ -47,6 +47,7 @@ import adminFieldActionRoutes from "./routes/adminFieldActionRoutes.js"
 import adminEducationSectionRoutes from "./routes/adminEducationSectionRoutes.js"
 import adminEducationItemRoutes from "./routes/adminEducationItemRoutes.js"
 import { prismaErrorToHttp } from "./utils/prismaErrors.js"
+import { buildErrorResponse } from "./utils/errorResponse.js"
 
 
 // ── INITIALISATION EXPRESS ───────────────────────────────────────────────────
@@ -183,22 +184,11 @@ app.use((err, req, res, next) => {
     err.message = prismaHttp.message // message lisible, même en développement
   }
 
-  // Utilise le status attaché à l'erreur par le service (ex: 401, 404)
-  // Si pas de status défini → 500 Internal Server Error par défaut
-  const status = err.status || 500
-
-  // Ne jamais exposer les détails techniques en production
-  // En dev on affiche le message, en prod un message générique
-  const message = process.env.NODE_ENV === "production"
-    ? "Une erreur est survenue"
-    : err.message
-
-  res.status(status).json({
-    error: true,
-    message,
-    status,
-    ...(err.code && {code: err.code})
-  })
+  // Status posé par le service (ex: 400, 404, 409), 500 par défaut.
+  // Les messages des erreurs de saisie sont conservés en production ;
+  // seules les erreurs 500 sont masquées (détail : utils/errorResponse.js, tâche 190)
+  const { status, body } = buildErrorResponse(err, process.env.NODE_ENV === "production")
+  res.status(status).json(body)
 })
 
 
