@@ -1,48 +1,53 @@
 # Sens Solidaires
 
-Refonte complète du site web de **Sens Solidaires**, association humanitaire et environnementale, réalisée dans le cadre d'un projet de fin de formation à Holberton School (Thonon-les-Bains). Le projet couvre le site vitrine public et un dashboard d'administration permettant à l'association de gérer ses contenus en autonomie.
+Site web de **Sens Solidaires**, association humanitaire et environnementale : missions de volontariat international, Service Civique, groupes jeunes, congés solidaires, éducation à la citoyenneté mondiale et actions terrain.
+
+Le projet comprend le site public et un dashboard d'administration qui permet à l'association de gérer tous ses contenus en autonomie, sans développeur.
 
 ## Sommaire
 
 - [Stack technique](#stack-technique)
 - [Architecture](#architecture)
 - [Base de données](#base-de-données)
-- [Fonctionnalités principales](#fonctionnalités-principales)
+- [Fonctionnalités](#fonctionnalités)
 - [Installation](#installation)
-- [Structure du repo](#structure-du-repo)
+- [Structure du dépôt](#structure-du-dépôt)
 - [Tests](#tests)
-- [Équipe & rôles](#équipe--rôles)
+- [Auteures](#auteures)
 - [Liens](#liens)
 
 ## Stack technique
 
 | Côté | Technologies |
 |---|---|
-| **Frontend** | React 19 · Vite · Tailwind CSS v4 · React Router v7 · Swiper |
-| **Backend** | Node.js · Express · Prisma v7 · PostgreSQL |
-| **Authentification** | JWT (access + refresh token) · bcrypt |
-| **Emails** | Resend (formulaire de contact) |
-| **Infrastructure** | Docker Compose |
-| **Tests** | Jest + Supertest (API) · Vitest + React Testing Library (front) · Postman (runbook manuel) |
+| **Frontend** | React 19 · Vite 8 · Tailwind CSS v4 · React Router v7 · Swiper 12 |
+| **Backend** | Node.js (ES modules) · Express 5 · Prisma 7 · PostgreSQL 16 |
+| **Authentification** | JWT (access token 15 min + refresh token 7 jours en cookie HTTP-only) · bcrypt |
+| **Envoi de fichiers** | Multer + Sharp (redimensionnement et conversion WebP) |
+| **E-mails** | Resend (formulaire de contact) |
+| **Sécurité** | Helmet · CORS restreint · deux comptes PostgreSQL (moindre privilège) |
+| **Infrastructure** | Docker Compose · GitHub Actions (intégration continue) |
+| **Tests** | Jest + Supertest (API) · Vitest + React Testing Library (front) · Postman (manuel) |
 
 ## Architecture
 
 ```mermaid
 flowchart TB
     subgraph Client
-        Browser[Navigateur utilisateur]
+        Browser[Navigateur]
     end
 
     subgraph Docker["Docker Compose"]
         subgraph Frontend["Frontend — Vite :5173"]
             React[React 19 + Tailwind v4]
+            Proxy[Proxy /api et /uploads]
         end
 
-        subgraph Backend["Backend — Express :3000"]
+        subgraph Backend["Backend — Express :3000 (exposé sur 3001)"]
             Public[Routes publiques]
             AuthMW[Middleware JWT]
             Admin[Routes admin]
-            Prisma[Prisma Client v7]
+            Prisma[Prisma Client 7]
         end
 
         subgraph DB["PostgreSQL :5432"]
@@ -51,44 +56,46 @@ flowchart TB
     end
 
     subgraph External["Service externe"]
-        Resend[Resend — envoi d'emails]
+        Resend[Resend — envoi d'e-mails]
     end
 
     Browser -->|HTTP| React
-    React -->|fetch API| Public
-    React -->|fetch API + token| AuthMW
+    React --> Proxy
+    Proxy -->|API REST| Public
+    Proxy -->|API REST + token| AuthMW
     AuthMW --> Admin
     Public --> Prisma
     Admin --> Prisma
     Prisma -->|SQL| Postgres
-    Public -->|formulaire contact| Resend
+    Public -->|formulaire de contact| Resend
 ```
 
-Le frontend (React) et le backend (Express) sont deux applications indépendantes, chacune dans son propre conteneur Docker, communiquant exclusivement via une **API REST** en JSON.
+Le frontend et le backend sont deux applications indépendantes, chacune dans son conteneur, qui communiquent uniquement par une **API REST** en JSON.
 
-**Frontend** : une seule application React contient à la fois les pages publiques du site vitrine et le dashboard d'administration. Les routes admin (`/admin/...`) sont protégées côté client et ne s'affichent que si un token JWT valide est présent.
+**Frontend** : une seule application React contient le site public et le dashboard (`/admin/...`). Les appels à l'API sont faits en chemin relatif (`/api`, `/uploads`) ; en développement, le proxy de Vite les redirige vers le backend.
 
-**Backend** : Express expose les routes API, découpées en deux catégories :
-- routes **publiques** (missions, témoignages, contact...) accessibles sans authentification
-- routes **admin** (CRUD missions, modération...) protégées par un middleware qui vérifie le JWT
+**Backend** : découpage en trois couches pour chaque ressource :
+- **route** : déclare l'adresse et applique le middleware JWT pour les routes admin ;
+- **controller** : valide les données reçues et renvoie le bon code HTTP ;
+- **service** : logique métier et accès à la base (Prisma n'est utilisé nulle part ailleurs).
 
-**Authentification** : un système à deux tokens — un *access token* de courte durée (transmis dans le header) et un *refresh token* de longue durée (stocké en cookie HTTP-only, inaccessible en JavaScript) pour limiter les risques en cas de vol de token.
+**Authentification** : deux jetons. L'*access token* (15 minutes) circule dans l'en-tête `Authorization`. Le *refresh token* (7 jours) est stocké dans un cookie HTTP-only, inaccessible au JavaScript, et seulement sous forme hachée en base. Au premier refus (401), le frontend tente un renouvellement silencieux avant de déconnecter.
 
-**Base de données** : Prisma sert de couche d'accès entre le backend et PostgreSQL — il génère les requêtes SQL et garantit la cohérence du schéma (migrations versionnées).
-
-**Service externe** : Resend gère l'envoi d'emails depuis le formulaire de contact public — aucune donnée sensible n'y transite (pas d'authentification requise).
+**Base de données** : deux comptes PostgreSQL. `sensolidaire_owner` exécute les migrations (création et modification des tables) ; `sensolidaire_app`, utilisé par l'API, ne peut que lire et écrire les données.
 
 ## Base de données
 
-### Domaine 1 — Missions
+Schéma complet : [`backend/prisma/schema.prisma`](./backend/prisma/schema.prisma). Les diagrammes ci-dessous montrent les champs principaux.
+
+### Missions
 
 ```mermaid
 erDiagram
     Mission ||--o{ MissionPricing : "a des tarifs"
     Mission }o--o{ Location : "se déroule à"
-    Mission ||--o{ Testimonial : "reçoit"
-    Mission ||--o{ MissionReport : "génère"
-    Location }o--|| Delegation : "rattachée à"
+    Mission |o--o{ Testimonial : "reçoit"
+    Mission |o--o{ MissionReport : "génère"
+    Delegation |o--o{ Location : "représente"
 
     Mission {
         int id PK
@@ -100,60 +107,71 @@ erDiagram
     }
     MissionPricing {
         int id PK
+        int mission_id FK
         string duration_label
         decimal price
     }
     Location {
         int id PK
-        int mission_id FK
         int delegation_id FK
+        string slug UK
         string name
-        string map_url
+        string country
     }
     Delegation {
         int id PK
         string pays
-        string lieu
+        string flag_code
+        string contacts
     }
     Testimonial {
         int id PK
         int mission_id FK
         string author_name
         string status
+        boolean show_homepage
     }
     MissionReport {
         int id PK
         int mission_id FK
         string auteur
-        string destination
+        string type
         int annee
     }
 ```
 
-**Note d'architecture — FieldAction** : le lien entre une mission et les actions terrain associées (`FieldAction`) se fait par correspondance de pays (`Mission.country` / `FieldActionCountry`), sans relation FK en base. Ce choix est adapté au MVP, où seul le type "Volontariat individuel" est entièrement piloté par la BDD — les types Service Civique, Groupe jeunes et Congé solidaire restent des sections informatives partiellement codées en dur.
+- **Mission ↔ Location** : relation plusieurs-à-plusieurs (un lieu peut accueillir plusieurs missions).
+- **Témoignages et rapports de mission** : `mission_id` est facultatif. Un rapport peut exister sans mission en base ; ses champs texte `destination` et `type` servent alors de repli (redondance assumée quand la mission est renseignée).
+- **Missions ↔ actions terrain** : lien par correspondance de pays (`Mission.country` / `FieldActionCountry`), sans clé étrangère. Évolution prévue : une table de liaison `MissionFieldAction`.
 
-**Évolution prévue (V2)** : une fois le CRUD dashboard des actions terrain construit, la cliente pourra associer manuellement une action à une ou plusieurs missions d'un même pays, indépendamment de leur type (ex : un projet de jardin potager commencé par un groupe jeunes au Sénégal, puis poursuivi par des volontaires individuels dans ce même pays). Cela nécessitera une relation many-to-many explicite (`MissionFieldAction`), la card d'impact pouvant alors s'afficher sur plusieurs pages mission simultanément — toutes rattachées au même pays.
-
-**Redondance assumée — MissionReport** : les champs `destination` et `type` de `MissionReport` deviennent redondants avec `mission.country` / `mission.type` lorsque `mission_id` est renseigné. Ce choix est volontaire : `mission_id` est optionnel car un rapport peut exister sans mission liée en base (ex : retour d'expérience déposé par un enseignant sur un projet non fiché comme mission officielle). Les champs texte servent alors de repli pour ne pas perdre l'information dans ce cas.
-
-### Domaine 2 — Contenu éditorial
+### Contenu éditorial
 
 ```mermaid
 erDiagram
+    EducationSection |o--o{ EducationItem : "affiche"
+
     MediaPost {
         int id PK
         string slug UK
         string title
         string theme
         datetime date
-        boolean show_homepage
+        enum rattachement
     }
-    EducationItem {
+    EducationSection {
         int id PK
         string slug UK
         string title
-        string type
-        string public
+        string price_eur
+        string price_chf
+        enum rattachement
+        int display_order
+    }
+    EducationItem {
+        int id PK
+        int section_id FK
+        string slug UK
+        string title
     }
     ActivityReport {
         int id PK
@@ -162,17 +180,14 @@ erDiagram
     }
 ```
 
-**Note d'architecture** : ces 3 tables sont indépendantes — aucune relation FK entre elles ni vers `Mission`. Ce sont des contenus éditoriaux autonomes (articles, ateliers pédagogiques, rapports d'activité annuels).
+- **Page Éducation** : la cliente crée, ordonne et masque des sections ; chaque section affiche des cartes (ateliers…). Supprimer une section ne supprime pas ses cartes (`ON DELETE SET NULL`).
+- **Thèmes des articles** : pas de table dédiée, de simples suggestions tirées des articles existants.
 
-`MediaPost` et `EducationItem` peuvent avoir des médias attachés via la table polymorphique `Media` (voir Domaine 5), mais ce lien ne passe pas par une FK classique et n'est donc pas représenté ici.
-
-**Évolution prévue (V2) — MediaPost** : la cliente pourra publier un article directement rattaché à une mission spécifique (ex : un retour d'expérience terrain publié en actualité, lié à la mission Kenya). Cela nécessitera l'ajout d'une FK optionnelle `mission_id` sur `MediaPost`, suivant le même pattern que `Testimonial` et `MissionReport` — un article pouvant aussi rester indépendant de toute mission (actualités générales de l'association).
-
-### Domaine 3 — Impact terrain
+### Impact terrain
 
 ```mermaid
 erDiagram
-    FieldAction ||--o{ FieldActionCountry : "concerne"
+    FieldAction ||--o{ FieldActionCountry : "réalisée en"
     FieldAction ||--o{ FieldActionTag : "porte"
     FieldAction ||--o{ FieldActionODD : "contribue à"
 
@@ -180,7 +195,7 @@ erDiagram
         int id PK
         string slug UK
         string title
-        string description
+        enum rattachement
         boolean is_active
     }
     FieldActionCountry {
@@ -200,11 +215,9 @@ erDiagram
     }
 ```
 
-**Note d'architecture** : `FieldActionCountry` remplace un ancien champ `country: string` fragile — une action peut désormais concerner plusieurs pays (ex : projet transfrontalier Sénégal/France). `FieldActionODD` relie une action à un ou plusieurs des 17 Objectifs de Développement Durable de l'ONU.
+Une action peut avoir été réalisée dans plusieurs pays et contribuer à plusieurs des 17 Objectifs de Développement Durable de l'ONU.
 
-Aucune relation FK vers `Mission` dans ce domaine — voir la note d'architecture du **Domaine 1 — Missions** pour le lien actuel (par correspondance de pays) et son évolution prévue en V2 (relation many-to-many `MissionFieldAction`).
-
-### Domaine 4 — Communauté
+### Communauté, administration et médias
 
 ```mermaid
 erDiagram
@@ -213,27 +226,17 @@ erDiagram
         string nom
         string role
         string category
-        boolean is_active
     }
     Partner {
         int id PK
         string name
         string logo_url
-        string website_url
     }
-```
-
-**Note d'architecture** : `TeamMember` et `Partner` sont des tables indépendantes, sans relation FK entre elles ni vers `Mission`/`Delegation`. `TeamMember.category` distingue les membres par rôle dans l'association (direction, bureau, conseil d'administration, autres) — à ne pas confondre avec `Delegation`, qui représente les équipes locales rattachées à un pays et à des missions à l'étranger (voir Domaine 1).
-
-### Domaine 5 — Admin + Médias
-
-```mermaid
-erDiagram
     Admin {
         int id PK
         string email UK
         string password_hash
-        string role
+        string refresh_token_hash
     }
     Media {
         int id PK
@@ -244,45 +247,56 @@ erDiagram
     }
 ```
 
-**Note d'architecture — Media (polymorphique)** : `Media` ne possède aucune FK Prisma classique. Le champ `entity_type` (ex: `"mission"`, `"education_item"`) combiné à `entity_id` permet de rattacher un fichier à n'importe quelle entité du projet, sans dupliquer la table Media par domaine. Contrepartie assumée : l'intégrité référentielle n'est pas garantie par PostgreSQL/Prisma ici (pas de contrainte FK, pas de cascade automatique) — elle est gérée manuellement côté service (`mediaService.js`).
+- **`Media` polymorphique** : une seule table rattache photos, documents, liens et vidéos YouTube à n'importe quel contenu (`entity_type` + `entity_id`, par exemple `mission` / 12). Contrepartie : pas de clé étrangère, l'intégrité est gérée dans `mediaService.js` (les médias sont supprimés avec leur contenu).
+- **`Admin`** : un seul rôle (`admin`) pour l'instant ; le champ `role` prépare une gestion de plusieurs rôles.
 
-**Note d'architecture — Admin** : table simple, sans relation. Un seul rôle existe actuellement (`"admin"` par défaut) ; le champ `role` anticipe une éventuelle gestion multi-rôles future (ex: modérateur vs admin complet).
+### Pays concerné (France / Suisse)
 
-## Fonctionnalités principales
+L'enum `Rattachement` (`FRANCE`, `SUISSE`, `COMMUN`) indique sur quelle page financeurs un contenu est mis en avant. Il porte sur les sections Éducation, les actions terrain et les articles. Il est distinct du pays où une action a été réalisée : un puits construit au Sénégal avec des élèves suisses concerne la Suisse.
+
+## Fonctionnalités
 
 ### Site public
 
-- Page d'accueil connectée à l'API (missions, témoignages, actions terrain, partenaires)
-- Navbar dynamique — dropdown "Nos missions" connecté à l'API (destinations + "S'engager autrement")
-- Page missions (`/missions`) — 4 sections par type, filtres, navigation par ancres
-- Page détail mission (`/missions/:slug`) — programme (JSON), tarifs, lieux, témoignages, galerie BDD, infos pratiques en puces
-- Page détail lieu (`/lieux/:slug`) — contacts délégation, carte Google Maps, galerie
-- Page témoignages — soumission par les visiteurs (RGPD) + affichage des témoignages validés
-- Page contact — formulaire + envoi d'email (Resend)
-- Page Éducation & sensibilisation — ODD, ateliers, Éco-École, correspondances
-- Pages institutionnelles : à propos, équipe, rapports d'activité, soutenir
-- Pages légales : mentions, confidentialité, cookies
-- Responsive mobile-first (375 / 768 / 1024 / 1440)
+- Accueil : missions, chiffres clés, témoignages, actions terrain, actualités, partenaires
+- Menu « Nos missions » alimenté par l'API
+- Missions (`/missions`) : 4 types (volontariat individuel, Service Civique, groupes jeunes, congé solidaire), filtres, menu d'ancres
+- Détail d'une mission : programme, tarifs, lieux, témoignages, galerie, infos pratiques
+- Détail d'un lieu : délégation, carte, galerie
+- Témoignages et rapports de mission, avec dépôt d'un témoignage par les visiteurs (consentement RGPD)
+- Notre impact : actions terrain filtrables par pays, thème et ODD
+- Médias et actualités : articles, liens, documents, audio, vidéos YouTube (lecteur chargé seulement au clic)
+- Éducation et sensibilisation : page entièrement construite depuis le dashboard
+- À propos, équipe et délégations, rapports d'activité, soutenir, contact (envoi d'e-mail)
+- Pages légales : mentions légales, confidentialité, cookies
+- Responsive (375 / 768 / 1024 / 1440), référencement par page (titre, description, aperçu réseaux sociaux), chargement des pages à la demande
 
-> **Interface en français uniquement pour la V1.** La version bilingue français / anglais figurait au périmètre initial : elle est repoussée après la V1, la cliente n'ayant pas encore arbitré entre une traduction rédigée en interne et une traduction automatique. La structure de la base anticipe les deux scénarios.
+> **Langue** : interface en français. La version français / anglais est à l'étude.
 
-### Dashboard administrateur
+### Dashboard d'administration
 
-- Authentification sécurisée (JWT access + refresh token)
-- CRUD missions complet — formulaire en 9 blocs : informations, visuel, contenu détaillé, programme, tarifs, logistique, comment partir, infos pratiques, galerie photos
-- Gestion des tarifs par mission (ajout/modification/suppression dynamique)
-- Gestion de la galerie et du PDF par mission
-- Modération des témoignages (validation / refus, règle RGPD sur refus → retrait page d'accueil)
+- Connexion sécurisée, session renouvelée automatiquement
+- Missions : formulaire par blocs, tarifs, lieux, galerie, Service Civique
+- Lieux et délégations
+- Témoignages : modération, mise en avant sur l'accueil ; rapports de mission (PDF)
+- Médias et actualités : article, lien externe ou fichier, vidéos YouTube, audio
+- Actions terrain : pays, thèmes, ODD, galerie
+- Page Éducation : sections (ordre, visibilité, tarifs en euros et en francs suisses, boutons) et cartes
+- À propos : équipe, partenaires, rapports d'activité
+- Galeries par type de mission
+- « Pays concerné » (France / Suisse) sur les sections Éducation, les actions terrain et les articles
+- Photos redimensionnées et converties en WebP à l'envoi (20 Mo maximum par fichier)
+- Sur téléphone : modération des témoignages et publication d'articles
 
 ## Installation
 
 ### Prérequis
 
-- Docker et Docker Compose installés — sous Windows : **Docker Engine installé directement dans WSL** (`curl -fsSL https://get.docker.com | sudo sh`, puis `sudo usermod -aG docker $USER`) ; Docker Desktop fonctionne aussi mais consomme beaucoup plus de ressources
+- Docker et Docker Compose. Sous Windows : Docker Engine installé directement dans WSL (`curl -fsSL https://get.docker.com | sudo sh`, puis `sudo usermod -aG docker $USER`) ; Docker Desktop fonctionne aussi mais consomme beaucoup plus de ressources.
 - Git
-- Port **5432** libre : si un PostgreSQL est déjà installé sur la machine, l'arrêter (`sudo systemctl stop postgresql`)
+- Port **5432** libre : si un PostgreSQL est déjà installé sur la machine, l'arrêter (`sudo systemctl stop postgresql`).
 
-### 1. Cloner le repo
+### 1. Cloner le dépôt
 
 ```bash
 git clone https://github.com/GwenP88/sens-solidaire.git
@@ -291,7 +305,7 @@ cd sens-solidaire
 
 ### 2. Variables d'environnement
 
-Deux fichiers `.env` sont nécessaires. Copier les fichiers d'exemple puis renseigner les valeurs :
+Deux fichiers `.env` sont nécessaires. Copier les modèles puis renseigner les valeurs :
 
 ```bash
 cp .env.example .env
@@ -311,17 +325,13 @@ docker compose up -d --build
 
 ### 4. Créer les comptes PostgreSQL
 
-L'application utilise deux comptes distincts (principe du moindre privilège) :
-`sensolidaire_owner` pour les migrations, `sensolidaire_app` pour l'API.
-Les mots de passe doivent être identiques à `DB_OWNER_PASSWORD` et `DB_APP_PASSWORD` du `.env` racine.
+À faire une seule fois, à la première installation. Les mots de passe doivent être ceux de `DB_OWNER_PASSWORD` et `DB_APP_PASSWORD` du `.env` racine.
 
 ```bash
 docker compose exec -T postgres psql -U postgres -d sensolidaire \
   -v owner_password='MOT_DE_PASSE_OWNER' -v app_password='MOT_DE_PASSE_APP' \
   < backend/prisma/roles.sql
 ```
-
-À exécuter une seule fois, à la première installation.
 
 ### 5. Préparer la base de données
 
@@ -331,200 +341,138 @@ docker compose exec backend npx prisma generate
 docker compose exec backend node prisma/seed.js
 ```
 
+Le seed crée uniquement le compte administrateur. Tous les contenus se saisissent ensuite dans le dashboard.
+
 ### 6. Accéder à l'application
 
-| Service | URL |
+| Service | Adresse |
 |---|---|
-| Frontend | http://localhost:5173 |
-| Backend API | http://localhost:3001/api/health |
-| Prisma Studio | http://localhost:5555 |
+| Site | http://localhost:5173 |
+| Dashboard | http://localhost:5173/admin |
+| API (santé) | http://localhost:3001/api/health |
 
-L'API écoute sur le port 3000 dans son conteneur, exposé sur le port 3001 de la machine hôte.
+Pour consulter la base directement : `docker compose exec postgres psql -U postgres -d sensolidaire` (Prisma Studio ne fonctionne pas dans Docker avec Prisma 7).
 
-### Connexion au dashboard admin
+### Connexion au dashboard
 
-Un compte administrateur est créé automatiquement par le seed :
+- **E-mail** : `admin@sensolidaire.org`
+- **Mot de passe** : celui défini dans `ADMIN_PASSWORD` (`backend/.env`)
 
-- **Email** : `admin@sensolidaire.org`
-- **Mot de passe** : celui défini dans `ADMIN_PASSWORD` (voir `backend/.env`)
-
-## Structure du repo
+## Structure du dépôt
 
 ```
 sens-solidaire/
-├── frontend/                  # Application React (Vite)
+├── frontend/                  Application React (voir frontend/README.md)
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── layout/        # Navbar, Footer, Layout
-│   │   │   ├── ui/            # Composants réutilisables (Button, Badge, Carousel...)
-│   │   │   ├── admin/         # Composants spécifiques au dashboard
-│   │   │   └── testimonials/  # Composants témoignages
-│   │   ├── pages/             # Une page par route
-│   │   │   └── admin/         # Pages du dashboard
-│   │   ├── services/api/      # Appels HTTP : un fichier par ressource + client.js (authFetch) + index.js
-│   │   ├── hooks/             # useCountUp, useSEO (titre, description, Open Graph par page)
-│   │   └── utils/             # Constantes partagées (filtres, icônes, footerCta...)
-│   ├── tests/                 # Vitest + RTL : unit/, components/, pages/
-│   └── public/images/         # Images statiques, classées par contexte métier
+│   │   ├── components/        layout, ui, admin, missions, navigation, media, education...
+│   │   ├── pages/             une page par route (admin/ : pages du dashboard)
+│   │   ├── services/api/      appels HTTP : un fichier par ressource + client.js + index.js
+│   │   ├── hooks/             useSEO, useCountUp, useRefreshOnFocus
+│   │   ├── utils/             fonctions et constantes partagées
+│   │   └── index.css          design system (Tailwind v4 : @theme et @utility)
+│   ├── tests/                 Vitest + React Testing Library
+│   ├── scripts/               optimisation des images statiques
+│   └── public/images/         images statiques
 │
-├── backend/                   # API Node.js / Express
-│   ├── src/
-│   │   ├── routes/            # Définition des endpoints
-│   │   ├── controllers/       # Validation + formatage réponse
-│   │   ├── services/          # Logique métier + accès Prisma
-│   │   ├── middlewares/       # authMiddleware (JWT), uploadMiddleware (Multer)
-│   │   ├── utils/             # Fonctions pures (validation, slugify, youtube, prismaErrors...)
-│   │   └── config/            # Connexion DB
-│   ├── prisma/
-│   │   ├── schema.prisma      # Schéma de base de données
-│   │   ├── migrations/        # Historique des migrations
-│   │   └── seed.js            # Données de test
-│   └── tests/                 # Jest : unit/ (sans base) + intégration Supertest (helpers/adminCrud.js)
+├── backend/                   API Express (voir backend/README.md)
+│   ├── src/                   routes, controllers, services, middlewares, utils, config
+│   ├── prisma/                schema.prisma, migrations SQL, roles.sql, seed.js
+│   ├── public/uploads/        fichiers envoyés depuis le dashboard
+│   └── tests/                 Jest : unit/ (sans base) + intégration Supertest
 │
-├── .github/workflows/ci.yml   # Intégration continue (lint, tests, build, intégration sur base jetable)
-│
-├── docs/                      # Documentation du projet — voir docs/README.md
-│   ├── README.md              # Sommaire de la documentation
-│   ├── journal-de-bord/       # Journal de bord, un fichier par jour
-│   ├── planning.md            # Sprint planning
-│   ├── veille.md              # Journal de veille sécurité
-│   ├── modif-en-cours-de-dev.md  # Écarts assumés par rapport aux guides initiaux
-│   ├── guide-de-style.md      # Design system
-│   └── test_postman_back.md   # Runbook de tests API
-│
-└── docker-compose.yml         # Orchestration des 3 services
+├── docs/                      documentation (voir docs/README.md)
+├── .github/workflows/ci.yml   intégration continue
+└── docker-compose.yml         les 3 services : postgres, backend, frontend
 ```
 
 ## Tests
 
-Environ **415 tests automatisés** : 279 côté backend (90 unitaires + 189 d'intégration), 136 côté frontend. Ils sont tous lancés automatiquement par la CI (voir plus bas).
+**Plus de 430 tests automatisés** : 90 unitaires et plus de 190 d'intégration côté backend, 153 côté frontend.
 
 | Commande | Ce qu'elle lance | Base de données |
 |---|---|---|
-| `docker exec sensolidaire_backend npm run test:unit` | Tests unitaires backend (`tests/unit/`) — quelques secondes | Non |
-| `docker exec sensolidaire_backend npm run test:integration` | Tests d'intégration backend (routes HTTP réelles via Supertest) | **Oui** |
-| `docker exec sensolidaire_backend npm test` | Tous les tests backend | **Oui** |
-| `docker exec sensolidaire_frontend npm run test:run` | Tous les tests frontend, une seule fois | Non |
-| `cd frontend && npm run test:run` (sur le poste) | Idem + test de cohérence front / back (voir plus bas) | Non |
+| `docker exec sensolidaire_backend npm run test:unit` | tests unitaires backend (90) | Non |
+| `docker exec sensolidaire_backend npm run test:integration` | tests d'intégration backend (routes HTTP réelles) | **Oui** |
+| `docker exec sensolidaire_frontend npm run test:run` | tests frontend (153) | Non |
+| `cd frontend && npm run test:run` (sur le poste) | idem + test de cohérence front / back | Non |
 
-> **Avant de lancer les tests d'intégration** : faire une sauvegarde de la base ([`docs/sauvegarde-restauration.md`](./docs/sauvegarde-restauration.md)).
-> Ils tournent sur la vraie base du conteneur, mais ne créent, modifient et suppriment **que** des enregistrements marqués `jest-test`
-> (nettoyés avant et après chaque fichier). Ils se connectent avec le compte admin : une session ouverte dans le dashboard devra se reconnecter.
-> Aucun test n'envoie de vrai e-mail (le formulaire de contact n'est testé que sur ses refus).
+> **Avant de lancer les tests d'intégration en local** : faire une sauvegarde de la base ([`docs/sauvegarde-restauration.md`](./docs/sauvegarde-restauration.md)).
+> Ils tournent sur la vraie base, mais ne créent, modifient et suppriment **que** des enregistrements marqués `jest-test`, nettoyés avant et après.
+> Ils se connectent avec le compte admin : une session ouverte dans le dashboard devra se reconnecter.
+> Aucun test n'envoie de vrai e-mail.
 
-### Backend — tests unitaires (`backend/tests/unit/`, Jest)
-
-Fonctions pures et middleware, sans serveur ni base :
+### Backend — tests unitaires (`backend/tests/unit/`)
 
 | Fichier | Ce qui est vérifié |
 |---|---|
-| `validation.test.js` | `isFilled`, `isValidYear` (bornes 2000 → année prochaine), `isValidSlug` |
-| `slugify.test.js` | accents, ponctuation, longueur max 80, valeur de secours ; toute adresse générée passe `isValidSlug` |
-| `shortDescription.test.js` | repère `---` (retiré du texte complet), coupe à la dernière phrase, jamais en plein mot |
+| `validation.test.js` | `isFilled`, `isValidYear`, `isValidSlug` |
+| `slugify.test.js` | accents, ponctuation, longueur maximale, adresse toujours valide |
+| `shortDescription.test.js` | repère `---`, coupe en fin de phrase, jamais en plein mot |
 | `odds.test.js` | les 17 ODD ont une catégorie, dédoublonnage des thèmes |
-| `countries.test.js` | code drapeau (Sumatra → Indonésie), nom inconnu → `null`, tri à la française |
-| `youtube.test.js` | formats de liens acceptés (watch, youtu.be, shorts, embed), liens piégés refusés |
-| `prismaErrors.test.js` | traduction des erreurs Prisma : `P2025` → 404, `P2002` → 409 |
-| `jwt.test.js` | access token 15 min / refresh token 7 j, secrets distincts, jeton expiré ou falsifié refusé |
-| `authMiddleware.test.js` | 401 sans jeton / format invalide / jeton invalide, 403 si rôle différent d'admin, `req.user` renseigné |
+| `countries.test.js` | code drapeau, pays inconnu, tri à la française |
+| `youtube.test.js` | formats de liens acceptés, liens piégés refusés |
+| `prismaErrors.test.js` | `P2025` → 404, `P2002` → 409 |
+| `jwt.test.js` | durées des jetons, secrets distincts, jeton expiré ou falsifié refusé |
+| `authMiddleware.test.js` | 401 sans jeton ou jeton invalide, 403 si le rôle n'est pas admin |
 
-### Backend — tests d'intégration (`backend/tests/`, Jest + Supertest)
+### Backend — tests d'intégration (`backend/tests/`)
 
-**CRUD du dashboard** — un scénario commun ([`tests/helpers/adminCrud.js`](./backend/tests/helpers/adminCrud.js)) joué sur 7 ressources
-(`MediaPosts`, `FieldActions`, `Locations`, `TeamMembers`, `Partners`, `ActivityReports`, `MissionReports`) :
-401 sans jeton · 400 champ obligatoire manquant · 201 création · lecture par id · 404 sur id inexistant (lecture, modification, pause, suppression) ·
-modification · visible sur le site public si actif · invisible une fois en pause · réactivation · suppression définitive.
-Cas propres en plus : page publique d'un contenu en pause → 404 (médias, actions, lieux), vidéos YouTube d'un article,
-adresse d'action déjà prise → 409, deux rapports d'activité la même année → 409.
+Un scénario commun ([`tests/helpers/adminCrud.js`](./backend/tests/helpers/adminCrud.js)) est joué sur chaque ressource du dashboard (articles, actions terrain, lieux, équipe, partenaires, rapports d'activité, rapports de mission, sections et cartes Éducation) : refus sans jeton, champ obligatoire manquant, création, lecture, 404 sur un identifiant inexistant, modification, visibilité sur le site public, mise en pause, réactivation, suppression.
 
 | Fichier | Ce qui est vérifié |
 |---|---|
-| `Auth.integration.test.js` | login (400 / 401 / 200), même message pour un e-mail inconnu et un mauvais mot de passe, cookie refresh `HttpOnly` + `SameSite=Strict`, rotation du refresh token (l'ancien est refusé), déconnexion |
-| `Public.integration.test.js` | routes publiques : formats, filtres missions (type / pays / longueur), aucun contenu en pause ni témoignage non approuvé exposé, pages détail inexistantes → 404 |
-| `Security.integration.test.js` | en-têtes Helmet, CORS (origine autorisée / inconnue → 403), toutes les routes admin fermées sans jeton, jeton falsifié |
-| `Contact.integration.test.js` | validation serveur du formulaire de contact (champs manquants, trop longs, e-mail invalide) |
-| `Missions.admin.test.js` | CRUD missions : création, 400 / 401 / 409, modification partielle, soft delete |
-| `Testimonials.admin.test.js` | modération : approbation, JWT altéré, protection contre le mass assignment |
-| `Upload.security.test.js` | non-régression de l'audit : path traversal, type refusé en 400, upload admin sans jeton |
+| `Auth.integration.test.js` | connexion, même message pour un e-mail inconnu et un mauvais mot de passe, cookie `HttpOnly` + `SameSite=Strict`, rotation du refresh token, déconnexion |
+| `Public.integration.test.js` | routes publiques : formats, filtres, aucun contenu en pause ni témoignage non validé exposé |
+| `Security.integration.test.js` | en-têtes Helmet, CORS, toutes les routes admin fermées sans jeton |
+| `Contact.integration.test.js` | validation du formulaire de contact |
+| `Missions.admin.test.js` | CRUD des missions |
+| `Testimonials.admin.test.js` | modération, protection contre l'affectation de champs non autorisés |
+| `Upload.security.test.js` | nom de fichier piégé, type refusé, envoi admin sans jeton |
+| `*.admin.test.js` (autres) | scénario commun + cas propres à chaque ressource (doublons → 409, vidéos YouTube…) |
 
-### Frontend — Vitest + React Testing Library (`frontend/tests/`)
+### Frontend (`frontend/tests/`)
 
 | Dossier | Ce qui est vérifié |
 |---|---|
-| `unit/` | référencement (`useSEO` : titre, description nettoyée, robots, image de partage), validation, aperçu du résumé, ODD (chaque catégorie correspond à un filtre de Notre Impact), filtres pays, messages d'erreur du dashboard (vouvoiement, pas de jargon) |
-| `unit/duplicatedRules.test.js` | les règles **dupliquées volontairement** entre front et back (slug, année, ODD, YouTube, résumé) donnent les mêmes résultats. Exécuté sur le poste uniquement : le conteneur frontend ne voit pas `backend/` (exclusion automatique dans `vite.config.js`) |
-| `components/` | accessibilité (bouton-lien sans `<button>` imbriqué, modale annoncée comme dialogue avec gestion du focus, icônes des réseaux sociaux nommées), `Modal`, `ConfirmModal`, `ErrorModal`, `DashboardTable`, `FormElements`, `FilterSelect`, `YouTubeLinksField`, navigation du dashboard (barre mobile, avertissement « prévue pour un ordinateur », `ProtectedRoute`) |
-| `pages/` | avec API simulée : `Testimonials` (filtre destination des rapports), `Impact` (pays dérivés des actions), `LocationsPage` (modale d'erreur au lieu d'un `alert`), `MediaPostFormPage` (validation et envoi des vidéos YouTube) |
-| racine | `LignesToPuces`, `Button`, `TestimonialForm` (consentement RGPD, erreur d'envoi), `LoginAdmin`, `filters`, `youtube` |
+| `unit/` | référencement (`useSEO`), validation, résumé automatique, ODD, texte mis en forme, appels API de la page Éducation, messages d'erreur du dashboard |
+| `unit/duplicatedRules.test.js` | les règles dupliquées entre front et back donnent les mêmes résultats (exécuté sur le poste uniquement : le conteneur ne voit pas `backend/`) |
+| `components/` | accessibilité, modales, tableau et navigation du dashboard, éléments de formulaire, filtres, liens YouTube |
+| `pages/` | avec API simulée : Témoignages, Notre impact, Éducation, liste des lieux, formulaire d'article |
+| racine | `Button`, `LignesToPuces`, `TestimonialForm`, `LoginAdmin`, filtres, YouTube |
 
 ### Intégration continue (GitHub Actions)
 
-Fichier [`.github/workflows/ci.yml`](./.github/workflows/ci.yml). Déclenchée à chaque push sur `dev-front`, `dev` et `main`, et à chaque pull request vers `dev` ou `main`. Trois blocs en parallèle :
+Fichier [`.github/workflows/ci.yml`](./.github/workflows/ci.yml), déclenché à chaque push sur `dev-front`, `dev` et `main`, et à chaque pull request vers `dev` ou `main`. Trois blocs en parallèle :
 
 | Bloc | Étapes |
 |---|---|
-| Frontend (lint, tests, build) | `npm ci` → `npm run lint` (0 erreur exigée) → `npm run test:run` (test de cohérence front / back inclus) → `npm run build` |
-| Backend (tests unitaires) | `npm ci` → `npm run test:unit` |
-| Backend (tests d'intégration) | base **PostgreSQL 16 jetable** → `prisma migrate deploy` → `roles.sql` (les 2 comptes) → seed → `npm run test:integration -- --runInBand` |
+| Frontend | `npm ci` → lint (0 erreur exigée) → tests → build |
+| Backend (unitaires) | `npm ci` → `npm run test:unit` |
+| Backend (intégration) | base PostgreSQL 16 **jetable** → `prisma migrate deploy` → `roles.sql` → seed → `npm run test:integration -- --runInBand` |
 
-- Les tests d'intégration de la CI ne touchent **jamais** aux données réelles : la base est créée vide puis détruite à chaque passage, avec des mots de passe factices.
-- Ils vérifient aussi que les migrations **reconstruisent la base depuis zéro**, comme il faudra le faire en production.
-- `--runInBand` : un fichier de test à la fois, car tous partagent le compte admin (une seule session active).
+- La base de la CI est créée vide puis détruite à chaque passage : aucune donnée réelle n'est touchée. Elle vérifie aussi que les migrations reconstruisent la base depuis zéro, comme en production.
 - La branche `main` est protégée : on n'y arrive que par pull request, mergeable seulement si les 3 blocs sont verts.
 
-### Tests manuels (Postman)
+### Tests manuels
 
-Un runbook complet est disponible dans [`docs/test_postman_back.md`](./docs/test_postman_back.md), couvrant le démarrage de l'environnement, la préparation de la base de données et les scénarios de test par endpoint.
-
-### Stratégie de test adoptée
-
-| Type | Usage |
-|---|---|
-| **Jest — unitaires (backend)** | Fonctions pures et middleware, sans base : rapides, lancés à chaque modification |
-| **Jest + Supertest (backend)** | Routes HTTP réelles sur la base Docker : CRUD, authentification, sécurité, visibilité publique |
-| **Vitest + RTL (frontend)** | Fonctions pures, composants, règles métier UI, appels API mockés |
-| **Postman (manuel)** | Exploration et validation des nouveaux endpoints avant automatisation |
-| **GitHub Actions (CI)** | Rejoue tout automatiquement à chaque push, base jetable pour l'intégration |
+Runbook Postman : [`docs/test_postman_back.md`](./docs/test_postman_back.md).
 
 ### Sécurité des dépendances
 
-Audit via `npm audit` (frontend et backend) avant chaque merge sur `dev`.
-Dernier audit : **08/11/2026** — 1 critical (`proxy-addr`, via Express) et 16 high (front + back) corrigées par `npm audit fix`, sans `--force`. Restent uniquement des vulnérabilités *moderate* dans les outils de développement (`jest`, `nodemon`, `eslint`), jamais installés en production : leur correction imposerait des rétrogradations cassantes. Résultats consignés dans [`docs/veille.md`](./docs/veille.md).
+`npm audit` (frontend et backend) avant chaque merge sur `dev`. Suivi dans [`docs/veille.md`](./docs/veille.md).
 
-## Équipe & rôles
+## Auteures
 
-Projet réalisé en binôme dans le cadre de la formation Holberton School (Thonon-les-Bains).
-
-| Rôle | Personne | Périmètre |
-|---|---|---|
-| **Développement Frontend** | Gwen Pichot (principal) · Alison Amblard (dashboard) | React, Tailwind, design system, intégration API |
-| **Développement Backend** | Alison Amblard (principal) · Gwen Pichot (certains items) | Node.js, Express, Prisma, base de données |
-| **Conception UX / UI** | Gwen Pichot | Personas, parcours utilisateurs, wireframes et maquettes Figma |
-| **Project Manager** | Gwen & Alison | Sprint planning, suivi d'avancement (voir `docs/journal-de-bord/`, `docs/planning.md`) |
-| **Source Control Manager (SCM)** | Gwen & Alison | Gestion des branches, revue mutuelle avant merge sur `dev` |
-| **Quality Assurance (QA)** | Gwen & Alison | Tests manuels croisés, Postman, Jest, Vitest |
-
-### Répartition front/back
-
-La répartition principale (Gwen → frontend, Alison → backend) n'était pas cloisonnée : chacune a travaillé ponctuellement sur le périmètre de l'autre — Alison sur le front du dashboard admin, Gwen sur certains items backend — dans une logique d'apprentissage mutuel. Ces incursions se faisaient toujours en décalé (une seule personne à la fois sur un même périmètre), afin d'éviter les conflits Git et de garder une attribution claire des tâches.
-
-La conception d'interface (personas, parcours, wireframes, maquettes Figma) a été portée par Gwen ; Alison a intégré les maquettes du dashboard d'administration.
-
-### Méthode de travail
-
-- **Sprints** d'une semaine, détaillés dans `docs/planning.md`
-- **Branches** : `main` (production), `dev` (intégration), `dev-front` (Gwen), `dev-back` (Alison)
-- **Suivi quotidien** dans `docs/journal-de-bord/` (un fichier par jour) — décisions, bugs, avancement
-- **Merge** systématique `dev-front`/`dev-back` → `dev` après chaque groupe de tâches cohérent
+| Personne | Rôle |
+|---|---|
+| Gwen Pichot | conception UX / UI (maquettes Figma), développement frontend et dashboard, développement depuis septembre 2026 |
+| Alison Amblard | développement backend et dashboard, audit de sécurité (jusqu'à fin août 2026) |
 
 ## Liens
 
-- **Dépôt GitHub** (public) : [github.com/GwenP88/sens-solidaire](https://github.com/GwenP88/sens-solidaire)
-- **Sommaire de la documentation** : [`docs/README.md`](./docs/README.md)
-- **Journal de bord** : [`docs/journal-de-bord/`](./docs/journal-de-bord/README.md)
-- **Journal de veille sécurité** : [`docs/veille.md`](./docs/veille.md)
-- **Sprint planning** : [`docs/planning.md`](./docs/planning.md)
+- **Dépôt GitHub** : [github.com/GwenP88/sens-solidaire](https://github.com/GwenP88/sens-solidaire)
+- **Documentation** : [`docs/README.md`](./docs/README.md)
+- **Planning** : [`docs/planning.md`](./docs/planning.md)
 - **Design system** : [`docs/guide-de-style.md`](./docs/guide-de-style.md)
-- **Runbook de tests API** : [`docs/test_postman_back.md`](./docs/test_postman_back.md)
 
-> **Environnement de production** : non déployé à ce stade — mise en production prévue sur un VPS OVH après la finalisation du dashboard, voir `docs/planning.md`.
+> **Production** : pas encore déployé. Mise en ligne prévue sur un VPS OVH (domaine `sensolidaire.org`).

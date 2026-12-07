@@ -1,117 +1,121 @@
 # Frontend — Sens Solidaires
 
-Application React du site vitrine public et du dashboard d'administration de Sens Solidaires.
+Application React qui contient le site public et le dashboard d'administration de Sens Solidaires.
 
 ## Stack
 
 | Élément | Technologie |
 |---|---|
 | Framework | React 19 |
-| Build tool | Vite 8 |
-| Style | Tailwind CSS v4 |
-| Routing | React Router v7 |
-| Carousel | Swiper v12 |
+| Outil de build | Vite 8 |
+| Style | Tailwind CSS v4 (`@tailwindcss/vite`) |
+| Routage | React Router v7 |
+| Carrousels | Swiper 12 |
+| Icônes | react-icons, react-world-flags |
 | Tests | Vitest + React Testing Library |
 
-## Scripts disponibles
+## Scripts
 
 | Commande | Rôle |
 |---|---|
-| `npm run dev` | Démarre le serveur de développement Vite |
-| `npm run build` | Build de production |
-| `npm run preview` | Prévisualise le build de production |
-| `npm run lint` | Vérifie le code avec ESLint |
-| `npm test` | Lance les tests Vitest |
+| `npm run dev` | serveur de développement Vite |
+| `npm run build` | build de production (`dist/`) |
+| `npm run preview` | sert le build de production (port 4173, utilisé pour les mesures Lighthouse) |
+| `npm run lint` | vérification ESLint (0 erreur exigée par la CI) |
+| `npm test` | tests Vitest en mode surveillance |
+| `npm run test:run` | tests Vitest, une seule fois |
 
-> En développement, ces commandes s'exécutent **dans le conteneur Docker** (`docker exec sensolidaire_frontend npm run dev`), jamais directement sur la machine hôte.
+En développement, tout tourne dans Docker : le serveur Vite démarre avec le conteneur `sensolidaire_frontend`. Ne pas lancer `npm run dev` sur la machine hôte (un second serveur prendrait le port 5174). Exemple : `docker exec sensolidaire_frontend npm run test:run`.
 
-## Structure des dossiers
+## Structure
 
 ```
 frontend/
 ├── src/
 │   ├── components/
-│   │   ├── layout/        # Navbar, Footer, Layout, HeroPage
-│   │   ├── ui/             # Composants réutilisables (Button, Carousel, LignesToPuces...)
-│   │   ├── admin/          # Composants spécifiques au dashboard
-│   │   ├── missions/        # Composants métier missions
-│   │   ├── testimonials/    # Composants métier témoignages
-│   │   ├── navigation/       # AnchorNav, FilterChips, Filters, ProtectedRoute
-│   │   └── forms/             # ContactForm
-│   ├── pages/               # Une page par route
-│   │   └── admin/             # Pages du dashboard
-│   ├── services/               # api.js — tous les appels HTTP centralisés
-│   ├── hooks/                    # Hooks custom (useCountUp...)
-│   └── utils/                      # Constantes partagées (filtres, icônes, footerCta, missions)
-├── tests/                            # Tests Vitest + React Testing Library
-└── public/images/                      # Images statiques, classées par contexte métier
+│   │   ├── layout/        Navbar, Footer, Layout, Hero, HeroPage, StatsBar
+│   │   ├── ui/            Button, Modal, Carousel, Section, CTASection, cartes de base,
+│   │   │                  SectionODD, BandeauODD, TexteMisEnForme, CookieBanner, PageLoader...
+│   │   ├── admin/         composants du dashboard : DashboardLayout, DashboardTable,
+│   │   │                  FormElements, AdminFileUpload, modales, RattachementField...
+│   │   ├── navigation/    AnchorNav, filtres, ProtectedRoute, RouteScrollReset
+│   │   ├── missions/ media/ education/ actions/ team/ locations/ testimonials/ forms/
+│   ├── pages/             une page par route publique
+│   │   └── admin/         pages du dashboard
+│   ├── services/api/      tous les appels HTTP : un fichier par ressource,
+│   │                      client.js (authFetch), index.js qui réexporte tout
+│   ├── hooks/             useSEO, useCountUp, useRefreshOnFocus
+│   ├── utils/             fonctions et constantes partagées (filtres, validation, ODD, YouTube...)
+│   └── index.css          design system : @theme (couleurs, polices) et @utility
+├── tests/                 unit/, components/, pages/ (+ quelques tests à la racine)
+├── scripts/               optimize-images.js : photos statiques en WebP
+└── public/images/         images statiques
 ```
 
 ## Routes
 
-### Routes publiques (avec Navbar + Footer)
+### Site public
 
 | Route | Page |
 |---|---|
 | `/` | Accueil |
-| `/missions` | Liste des missions |
+| `/missions` | Missions (4 types) |
 | `/missions/:slug` | Détail d'une mission |
-| `/lieux/:slug` | Détail d'un lieu partenaire |
-| `/temoignages` | Témoignages & rapports de mission |
-| `/contact` | Formulaire de contact |
-| `/soutenir` | Soutenir l'association |
-| `/rapports-activite` | Rapports d'activité annuels |
-| `/a-propos` | À propos de l'association |
-| `/equipe` | Équipe & délégations |
-| `/notre-impact` | Actions terrain (liste) |
+| `/lieux/:slug` | Détail d'un lieu |
+| `/temoignages` | Témoignages et rapports de mission |
+| `/notre-impact` | Actions terrain |
 | `/notre-impact/:slug` | Détail d'une action terrain |
-| `/medias-et-actualites` | Actualités (liste) |
+| `/medias-et-actualites` | Médias et actualités |
 | `/medias/:slug` | Détail d'un article |
-| `/education-sensibilisation` | Éducation & sensibilisation (liste) |
-| `/education-sensibilisation/:slug` | Détail d'un atelier |
+| `/education-sensibilisation` | Éducation et sensibilisation |
+| `/education-sensibilisation/:slug` | Détail d'une carte (atelier…) |
+| `/a-propos` | À propos |
+| `/equipe` | Équipe et délégations |
+| `/rapports-activite` | Rapports d'activité |
+| `/soutenir` | Soutenir l'association |
+| `/contact` | Contact |
 | `/mentions-legales`, `/confidentialite`, `/cookies` | Pages légales |
 
-### Routes admin (sans Navbar/Footer, protégées)
+### Dashboard (protégé par `ProtectedRoute`, sauf la connexion)
 
-| Route | Page | Protection |
-|---|---|---|
-| `/admin/login` | Connexion admin | Publique |
-| `/admin` | Vue d'ensemble dashboard | `ProtectedRoute` (JWT requis) |
-| `/admin/temoignages` | Modération des témoignages | `ProtectedRoute` |
-| `/admin/missions` | Liste des missions (CRUD) | `ProtectedRoute` |
-| `/admin/missions/new` | Création d'une mission | `ProtectedRoute` |
-| `/admin/missions/:id/edit` | Édition d'une mission | `ProtectedRoute` |
+| Route | Page |
+|---|---|
+| `/admin/login` | Connexion |
+| `/admin` | Accueil du dashboard (vue d'ensemble à construire) |
+| `/admin/temoignages-rapports` | Témoignages (modération) et rapports de mission |
+| `/admin/missions` (+ `new`, `:id/edit`) | Missions |
+| `/admin/service-civique/new`, `/:id/edit` | Mission Service Civique |
+| `/admin/lieux` (+ `new`, `:id/edit`) | Lieux et délégations |
+| `/admin/medias` (+ `new`, `:id/edit`) | Médias et actualités |
+| `/admin/actions-terrain` (+ `new`, `:id/edit`) | Actions terrain |
+| `/admin/education` | Page Éducation |
+| `/admin/education/sections/new`, `/:id/edit` | Section de la page Éducation |
+| `/admin/education/cartes/new`, `/:id/edit` | Carte de la page Éducation |
+| `/admin/a-propos` | Équipe, partenaires, rapports d'activité |
+| `/admin/a-propos/equipe/new`, `/:id/edit` | Membre de l'équipe |
+| `/admin/galerie` | Galeries par type de mission |
 
-## Conventions du projet
+Toutes les pages sauf l'accueil sont chargées à la demande (`lazy()` dans `App.jsx`).
 
-### Tailwind CSS v4
+## Conventions
 
-Pas de `tailwind.config.js` — configuration via le bloc `@theme` dans `index.css` (palette, typographie).
-
-**Couleurs dynamiques** : Tailwind ne génère pas de classes à la volée. Toute couleur calculée à l'exécution (ex : badge ODD selon un numéro) passe par `style={{}}` inline, jamais par une classe Tailwind construite dynamiquement.
-
-### Imports
-
-Groupés par catégorie, dans cet ordre : React → Router → API → Composants layout → Composants UI → Composants métier → Utils.
-
-### Commentaires
-
-En français, sur tous les fichiers `.jsx`/`.js`. Jamais de commentaire redondant avec un nom de variable déjà explicite.
-
-### Appels API
-
-Centralisés dans `services/api.js` — aucun composant ne fait de `fetch()` directement vers une route métier.
-
-**Exception connue** : `LoginAdmin.jsx` fait un `fetch()` direct au lieu de passer par `services/api.js` (qui possède pourtant sa propre fonction `loginAdmin`). C'est une incohérence identifiée, pas un choix délibéré — dette technique à corriger.
+- **Tailwind v4** : pas de `tailwind.config.js`, toute la configuration est dans `src/index.css`. Toujours utiliser les tokens de couleur, jamais de code hexadécimal en dur. Une couleur venant de la base passe par `style={{ }}` (Tailwind ne génère pas de classe à l'exécution).
+- **Appels API** : uniquement via `services/api` (`import { ... } from '../services/api'`). Aucun `fetch()` dans les composants (exception à corriger : `components/forms/ContactForm.jsx`).
+- **Liens** : `<Link>` pour les liens internes, `<a target="_blank" rel="noopener noreferrer">` pour les liens externes. Un lien qui ressemble à un bouton : `<Button to="..." />` ou `<Button href="..." />`.
+- **Référencement** : chaque page publique appelle `useSEO({ title, description, image })` ; le dashboard est en `noindex`.
+- **Images statiques** : référencer la version `.webp` produite par `scripts/optimize-images.js`.
+- **Dashboard** : formulaires construits avec `FormElements.jsx` et `AdminFileUpload` ; modales `DashboardModal`, `ConfirmModal`, `ErrorModal` (jamais d'`alert` ni de `window.confirm`) ; textes vouvoyés, sans vocabulaire technique.
+- **Règles dupliquées avec le backend** (`validation`, `youtube`, `odds`, `shortDescription`) : toute modification se fait des deux côtés. Le test `tests/unit/duplicatedRules.test.js` le vérifie.
+- **Commentaires** en français, avec un en-tête de 1 à 2 lignes en haut de chaque fichier.
 
 ## Design system
 
-Référence complète (palette, typographie, composants, règles d'espacement) : [`docs/guide-de-style.md`](../docs/guide-de-style.md).
+Référence : [`docs/guide-de-style.md`](../docs/guide-de-style.md) et `src/index.css`.
 
 ## Tests
 
 ```bash
-docker exec sensolidaire_frontend npm test
+docker exec sensolidaire_frontend npm run test:run
 ```
 
-Couvre une fonction utilitaire pure, un composant présentationnel, une règle métier UI et un composant avec appel API mocké (voir le [README racine](../README.md#tests) pour le détail).
+Détail des tests : [README racine](../README.md#tests).

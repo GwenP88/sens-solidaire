@@ -1,6 +1,6 @@
 # Journal de bord — Sens Solidaires
 
-*Pichot Gwen & Amblard Alison (jusqu'à fin août 2026) · Holberton School — Thonon-les-Bains*
+*Gwen Pichot · Alison Amblard (jusqu'à fin août 2026)*
 
 Un fichier par jour de travail, nommé par sa date (`AAAA-MM-JJ.md`), pour un tri chronologique automatique.
 Quelques entrées anciennes couvrent plusieurs jours ou une semaine : elles ont été conservées telles quelles (`AAAA-MM-JJ_au_JJ.md`).
