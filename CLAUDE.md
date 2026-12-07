@@ -3,7 +3,7 @@
 Ce fichier est lu automatiquement par Claude au début de chaque session dans ce dépôt.
 Il décrit le projet, la façon de travailler attendue, ce qui a été fait, pourquoi, et ce qui reste à faire.
 
-Dernière mise à jour : 6 novembre 2026 (état du dépôt : branche `dev-front` — tâches 123 à 129 et 170 livrées, suite de tests étendue).
+Dernière mise à jour : 7 décembre 2026 (état du dépôt : branche `dev-front` — Phase 4 « finalisation avant livraison » démarrée : documentation nettoyée de tout ce qui concernait la formation, plan en 8 étapes dans `docs/planning.md`).
 
 ---
 
@@ -16,14 +16,14 @@ Ces règles sont **fermes**. Elles priment sur les habitudes par défaut de Clau
 - **Tout en français** : réponses, commentaires de code, messages de commit, documentation.
 - Gwen a un **TDAH** : messages **courts, aérés, structurés**. **Une seule chose par message.** Pas de bloc « au passage, voici 3 autres trucs ».
 - Pas d'emojis dans les documents professionnels (docs, dossiers, README).
-- Gwen est **étudiante** (titre DWWM, Holberton School) : **expliquer ce qui est fait et pourquoi** à chaque morceau de code. Privilégier la pédagogie, pas le « clé en main ».
+- **Expliquer ce qui est fait et pourquoi** à chaque morceau de code. Privilégier la pédagogie, pas le « clé en main ».
 
 ### Rythme
 
 - **Une étape à la fois.** Proposer l'étape, l'expliquer, **attendre la validation** avant de passer à la suivante.
 - **Validation à chaque commande terminal** : proposer la commande, attendre le OK, puis l'exécuter (ou la laisser l'exécuter).
 - **Ne jamais supposer** qu'une étape précédente a été faite sans confirmation explicite. Vérifier (lire le fichier, `git status`, requête SQL) plutôt que présumer.
-- Gwen travaille par **petites sessions d'environ 30 minutes** : en fin de session, commits + push seulement (pas de JDB à chaque session, un JDB de la semaine en fin de semaine).
+- Gwen travaille par **petites sessions d'environ 30 minutes**. En fin de journée : **entrée du jour dans le journal de bord** (`docs/journal-de-bord/AAAA-MM-JJ.md`, modèle dans le `README.md` du dossier, ligne ajoutée à son index) + commandes de commit à donner à Gwen (c'est elle qui commit et push).
 
 ### Modifications de fichiers
 
@@ -36,7 +36,6 @@ Ces règles sont **fermes**. Elles priment sur les habitudes par défaut de Clau
 
 ### Ce que Claude ne fait PAS
 
-- **Ne jamais écrire ni modifier les dossiers de formation** (dossier DWWM, dossier professionnel, diaporama de soutenance) : dire quoi mettre et où, c'est Gwen qui rédige.
 - **Ne jamais lancer `npx prisma migrate dev`** (voir section 10).
 - **Ne jamais lancer `npm run dev` hors Docker** : tout tourne dans Docker Compose.
 - **Ne jamais `docker compose down -v`** sans l'avoir explicitement signalé : ça **supprime la base de données** (volume `postgres_data`), y compris les contenus réels saisis via le dashboard.
@@ -58,19 +57,17 @@ Le dashboard est utilisé par la **cliente, qui n'est pas développeuse**. Tous 
 - **Projet** : refonte complète du site de **Sens Solidaires**, association humanitaire et environnementale (missions de volontariat international, Service Civique, groupes jeunes, congés solidaires, éducation à la citoyenneté mondiale, actions terrain).
 - **Nom** : anciennement « Sens Solidaire », désormais **« Sens Solidaires »** (avec un s). Le code et certains docs contiennent encore les deux formes ; le domaine reste `sensolidaire.org`.
 - **Cliente** : Delphine Thibaut, fondatrice de l'association.
-- **Cadre** : projet de fin de formation **DWWM (titre RNCP niveau 5)**, Holberton School Thonon-les-Bains.
-- **Équipe** : réalisé en binôme avec **Alison Amblard** (backend + dashboard) jusqu'à fin août 2026. **Gwen (Gwenaëlle Pichot) travaille seule depuis le 18/09/2026.**
+- **Équipe** : développé avec **Alison Amblard** (backend + dashboard) jusqu'à fin août 2026. **Gwen (Gwenaëlle Pichot) travaille seule depuis le 18/09/2026.**
 - **Ancien site** : WordPress (Elementor / WPBakery) sur `sensolidaire.org`, hébergé chez OVH. Ses fichiers `wp-content` disparaîtront avec lui : tout média encore référencé par une URL WordPress doit être re-téléchargé puis renvoyé via le dashboard.
 
 ### Périmètre
 
 - **Site public** : accueil, missions (liste + détail), lieux, témoignages, notre impact (actions terrain), éducation & sensibilisation, médias & actualités, à propos, équipe, rapports d'activité, soutenir / dons, contact, pages légales.
 - **Dashboard admin** : authentification JWT, CRUD des contenus (missions, Service Civique, lieux, délégations, équipe, partenaires, rapports, témoignages, actions terrain, médias/articles, galerie), modération des témoignages.
-- **Interface en français uniquement en V1.** Le bilingue FR/EN est repoussé (la cliente n'a pas tranché entre traduction interne et automatique).
+- **Bilingue français / anglais** : important pour Delphine, prévu avant la livraison (planning, tâche 135). Méthode à choisir avec elle (traduction rédigée par l'association ou automatique) **avant** la revue de la base, car il ajoute des champs dans la plupart des tables.
 
 ### Échéances
 
-- **Soutenance DWWM** : semaine du **23 au 27 novembre 2026** (épreuve écrite + oral d'environ 2 h, diaporama de 26 diapositives / 35 min). Le dossier DWWM est terminé.
 - **Livraison à la cliente** : souhaitée **avant fin 2026**.
 - Le site **n'est pas encore en production**.
 
@@ -100,7 +97,11 @@ Le dashboard est utilisé par la **cliente, qui n'est pas développeuse**. Tous 
 
 ## 4. Environnement local
 
-Gwen travaille sous **Windows + WSL**, avec **Docker Desktop**, repo dans `~/sens-solidaire`.
+Gwen travaille sous **Windows + WSL (Ubuntu 24.04)**, repo dans `~/sens-solidaire`.
+
+- **Docker est installé directement dans WSL** (Docker Engine + plugin Compose, depuis le 8 novembre) : **Docker Desktop n'est plus utilisé** (trop gourmand). Le service Docker démarre tout seul avec WSL ; `docker` fonctionne sans `sudo` (groupe `docker`). Site toujours sur `localhost:5173` depuis Windows.
+- Docker Desktop est encore installé (base d'origine dans son propre volume, plus utilisée) : à désinstaller quand tout est validé. **Ne pas réactiver son intégration WSL** : les deux Docker se marcheraient dessus.
+- Un **PostgreSQL natif** est installé dans WSL (autres projets) : **désactivé au démarrage** (`systemctl disable`) car il occupe le port 5432. Pour s'en servir : `docker compose stop` puis `sudo systemctl start postgresql`.
 
 ### Services Docker
 
@@ -126,15 +127,15 @@ docker compose logs -f backend
 # Accès SQL direct (Prisma Studio ne fonctionne pas dans Docker avec Prisma v7)
 docker compose exec postgres psql -U postgres -d sensolidaire
 
-# Tests
-docker exec sensolidaire_backend npm test
-docker exec sensolidaire_frontend npm test
+# Tests (détail : section 13)
+docker exec sensolidaire_backend npm run test:unit
+docker exec sensolidaire_frontend npm run test:run
 
 # Après ajout d'une dépendance : resynchroniser le volume node_modules
 docker exec sensolidaire_backend npm install
 
-# Conversion des images placeholder PNG -> WebP (toujours via ce script, dans Docker)
-docker compose exec frontend node scripts/optimize-placeholders.js
+# Optimisation des images statiques (photos -> WebP, logos partenaires recompressés), dans Docker
+docker compose exec --user "$(id -u):$(id -g)" frontend node scripts/optimize-images.js
 ```
 
 ### Variables d'environnement
@@ -158,7 +159,7 @@ sens-solidaire/
 │   │   ├── components/
 │   │   │   ├── layout/        Navbar, Footer*, Hero, HeroPage, Layout, StatsBar
 │   │   │   ├── ui/            Button, Modal, Carousel, Section, CTASection, BaseContentCard,
-│   │   │   │                  BaseOverlayCard, BadgeODD, RapportCard, LignesToPuces, CookieBanner...
+│   │   │   │                  BaseOverlayCard, BadgeODD, SectionODD, BandeauODD, RapportCard, LignesToPuces, CookieBanner, PageLoader...
 │   │   │   ├── admin/         DashboardLayout, DashboardSidebar, DashboardMobileNav, dashboardNav.js (liens partagés),
 │   │   │   │                  DashboardTable, DashboardModal, ConfirmModal, ErrorModal, FormElements,
 │   │   │   │                  AdminFileUpload, YouTubeLinksField, *EditModal, ModerationCard (non branché)
@@ -173,10 +174,10 @@ sens-solidaire/
 │   │   │                      index.js qui réexporte tout (on importe toujours `from '../services/api'`)
 │   │   ├── utils/             constantes et fonctions partagées (filters, validation, shortDescription, odds,
 │   │   │                      youtube, adminErrors...)
-│   │   ├── hooks/             useCountUp
+│   │   ├── hooks/             useCountUp, useSEO (titre / description / Open Graph par page)
 │   │   └── index.css          design system Tailwind v4 (@theme + @utility)
 │   ├── tests/                 Vitest + RTL : unit/, components/, pages/ (+ anciens tests à la racine)
-│   ├── scripts/optimize-placeholders.js
+│   ├── scripts/optimize-images.js   photos statiques → WebP, logos partenaires recompressés (tâche 131)
 │   └── public/images/         images statiques, classées par contexte métier
 ├── backend/
 │   ├── src/
@@ -196,6 +197,7 @@ sens-solidaire/
 │   ├── public/uploads/        fichiers envoyés (images, documents, videos, audios)
 │   └── tests/                 Jest : unit/ (sans base) + intégration Supertest (*.admin.test.js,
 │                              *.integration.test.js, helpers/adminCrud.js)
+├── .github/workflows/ci.yml   intégration continue GitHub Actions (voir section 9)
 ├── docs/                      documentation de suivi et de conception (voir section 14)
 └── docker-compose.yml
 ```
@@ -212,6 +214,11 @@ sens-solidaire/
 - Une seule application React pour le site public **et** le dashboard (`/admin/...`, protégé par `ProtectedRoute`).
 - `services/api/client.js` : `authFetch` ajoute le token, et au premier 401 tente un **refresh silencieux** via le cookie avant de déconnecter. Les erreurs réseau sont remplacées par un message compréhensible.
 - **Liens internes** : `<Link>` (React Router). **Liens externes** : `<a target="_blank" rel="noopener noreferrer">`.
+- **Lien qui ressemble à un bouton** : `<Button to="/contact" />` (interne) ou `<Button href="https://…" />` (externe, nouvel onglet). **Jamais** de `<Button>` à l'intérieur d'un `<a>` ou d'un `<Link>` (HTML invalide, double arrêt au clavier).
+- **Référencement** : chaque page publique appelle `useSEO({ title, description, image })` (`hooks/useSEO.js`) **avant** ses `return` de chargement ; pages du dashboard : `noindex: true`. Les robots des réseaux sociaux n'exécutant pas JavaScript, `index.html` garde des valeurs Open Graph par défaut.
+- **Lazy loading** : toutes les pages sauf `Home` sont chargées à la demande (`lazy()` dans `App.jsx`, `Suspense` + `PageLoader` dans `Layout` et `DashboardLayout`). Toute nouvelle page : `const X = lazy(() => import('./pages/X'))`. Images du site public : `loading="lazy"` (sauf logo de la Navbar).
+- **Images statiques** (`public/images/design/`, logo) : toujours référencer la version **`.webp`** produite par `scripts/optimize-images.js` (nouvelle image : la déposer en JPG/PNG puis relancer le script). Exceptions : `logo-partners/` (adresses enregistrées en base dans `Partner.logo_url` → recompressés sur place, même nom) et `og-default.jpg` (aperçu réseaux sociaux, JPEG 1200 × 630).
+- **Accessibilité** : lien d'évitement « Aller au contenu » (`Layout`, cible `#contenu`), contour `:focus-visible` global (`index.css`), modales en `role="dialog"` avec gestion du focus, `aria-label` sur toute icône seule (bouton ou lien).
 - Règles **dupliquées volontairement** entre front et back (ils ne partagent pas de code) : `utils/validation.js`, `utils/youtube.js`, `utils/odds.js` (correspondance ODD → catégorie), `utils/shortDescription.js`. Toute modification doit être faite **des deux côtés** — le test `frontend/tests/unit/duplicatedRules.test.js` (lancé sur le poste) échoue si les deux copies divergent.
 - `/admin` (accueil du dashboard) affiche volontairement « Vue d'ensemble — à construire » : la vue sera construite prochainement. `pages/admin/Dashboard.jsx` et `ModerationCard.jsx` ne sont pas branchés pour l'instant — **ne pas les supprimer**.
 
@@ -221,7 +228,7 @@ sens-solidaire/
 
 ### Routes dashboard
 
-`/admin/login`, `/admin` (Dashboard), `temoignages-rapports`, `missions` (+ `new`, `:id/edit`), `service-civique/new|:id/edit`, `lieux` (+ formulaire), `medias` (+ formulaire), `equipe/...`, `a-propos` (équipe, délégations, partenaires, rapports d'activité), `galerie`, `actions-terrain` (+ formulaire).
+`/admin/login`, `/admin` (Dashboard), `temoignages-rapports`, `missions` (+ `new`, `:id/edit`), `service-civique/new|:id/edit`, `lieux` (+ formulaire), `medias` (+ formulaire), `equipe/...`, `a-propos` (équipe, délégations, partenaires, rapports d'activité), `galerie`, `actions-terrain` (+ formulaire), `education` (+ `education/sections/new|:id/edit`, `education/cartes/new|:id/edit`).
 
 ---
 
@@ -232,7 +239,7 @@ Schéma : `backend/prisma/schema.prisma`. Diagrammes Mermaid à jour dans `READM
 | Domaine | Modèles |
 |---|---|
 | Missions | `Mission`, `MissionPricing`, `Location` (many-to-many avec Mission), `Delegation`, `Testimonial`, `MissionReport` |
-| Contenu éditorial | `MediaPost`, `EducationItem`, `ActivityReport` |
+| Contenu éditorial | `MediaPost`, `EducationSection`, `EducationItem` (carte, rattachée à une section), `ActivityReport` |
 | Impact terrain | `FieldAction`, `FieldActionCountry`, `FieldActionTag`, `FieldActionODD` |
 | Communauté | `TeamMember`, `Partner` |
 | Admin / médias | `Admin`, `Media` (polymorphique) |
@@ -247,6 +254,8 @@ Schéma : `backend/prisma/schema.prisma`. Diagrammes Mermaid à jour dans `READM
 - **Thèmes de `MediaPost`** : pas de table, simples suggestions (`normalizeTheme` limite les doublons, majuscule imposée sur la 1re lettre côté serveur). Limite connue : impossible de corriger la casse d'un thème depuis le formulaire si ce post est le seul à l'utiliser → correction en SQL.
 - **Slug** : généré automatiquement, **jamais modifié** ensuite (un lien partagé reste valable). La cliente ne voit jamais le mot « slug » (« Adresse de la page »).
 - **Vidéos YouTube des articles** : `Media` avec `file_type = 'youtube'` et le lien dans `file_url` (pas de migration, `file_type` est un texte libre ; `video` reste réservé aux fichiers vidéo). Max 5 par article, lien validé des deux côtés.
+- **Page Éducation** : un seul type de section générique (`EducationSection`) que la cliente crée, ordonne (`display_order`) et masque. Photos et boutons d'une section dans `Media` (`entity_type 'education_section'`, `file_type 'image'` / `'link'`, `label` = texte du bouton). Tarif en texte libre, en euros **et** en francs suisses (`price_eur` / `price_chf`). Mise en page écrite dans le texte (ligne vide = paragraphe, « - » = puce) : `TexteMisEnForme`. Supprimer une section ne supprime pas ses cartes (`ON DELETE SET NULL`). Résumé d'une carte déduit du repère `---` (200 caractères max).
+- **Rattachement France / Suisse** (`enum Rattachement { FRANCE SUISSE COMMUN }`) sur `EducationSection`, `FieldAction`, `MediaPost` : colonne **facultative en base** (contenus anciens = « À renseigner » dans le dashboard), **obligatoire dans les formulaires** (2 cases « France » / « Suisse », les deux = `COMMUN` : `RattachementField`, `RattachementBadge`). Dans le dashboard on dit « Pays concerné » ; pour les actions terrain, à ne pas confondre avec les pays où le projet a été réalisé.
 - **Valeurs calculées à la lecture, non stockées** : résumé de carte (200 caractères pour les médias), temps de lecture (~200 mots/min).
 - **Description courte** : marqueur `---` dans le texte long (`utils/shortDescription.js`, des deux côtés). Si le repère est trop loin, l'aperçu `ShortDescriptionPreview` avertit ; pour les actions terrain l'enregistrement est **bloqué** (sinon perte de texte).
 
@@ -276,7 +285,7 @@ Trois palettes existent dans `index.css` ; **seule la palette 2 (bleu-vert / ter
 
 Le **dashboard a sa propre palette** : `dash-action`, `dash-editorial`, `dash-success`, `dash-warning`, `dash-danger`, `dash-title`, `dash-text`, `dash-legend`.
 
-Le `guide-de-style.md` décrit encore l'ancienne palette verte pour les valeurs : se fier à `index.css`.
+Le `guide-de-style.md` est à jour (7 décembre) ; en cas d'écart, `index.css` fait foi.
 
 ### Typographie
 
@@ -290,14 +299,16 @@ Lora (`font-heading`, titres) + Source Sans 3 (`font-body`, corps).
 
 ### Règles UI
 
+- **Contraste des textes (WCAG AA, 4,5 pour 1)** : sur fond clair, `text-primary/90` minimum (`/80` ne passe pas sur `surface`) ; sur fond `primary`, `text-surface/80` minimum. Logo et nouvelles images : attributs `width` / `height` (place réservée, pas de décalage de la page).
 - Tailwind v4 ne génère pas de classes dynamiques : pour une couleur venant de la BDD, utiliser `style={{ ... }}`.
 - Témoignages limités à **280 caractères** ; `TestimonialCard` à hauteur fixe `h-[270px]` + `line-clamp`.
 - Carousel (Swiper) : navigation custom via `swiperRef.current?.slidePrev()/slideNext()` (le module Navigation officiel entre en conflit), `observer`/`observeParents`, `loop` seulement si `items.length >= 6`, contrôles masqués si peu d'éléments.
 - `react-scroll` est incompatible avec React 19 : utiliser le `smoothScrollTo` custom (`requestAnimationFrame`).
 - Composants de formulaire du dashboard : **toujours** passer par `components/admin/FormElements.jsx` (`FormSection`, `Field`, `TextareaField`, `FormActionBar` collante, `ShortDescriptionPreview`) et `AdminFileUpload` (prop `error`). Erreurs **par champ**, astérisques sur les champs obligatoires.
-- Modales du dashboard : `DashboardModal` / `ConfirmModal` / `ErrorModal` — **jamais** de `window.confirm` ni d'`alert`. Les messages d'erreur d'action viennent de `utils/adminErrors.js` (`ADMIN_ERRORS.toggle / delete / update / save`).
+- Modales du dashboard : `DashboardModal` / `ConfirmModal` / `ErrorModal` (dialogue accessible : titre relié, focus géré) — **jamais** de `window.confirm` ni d'`alert`. Les messages d'erreur d'action viennent de `utils/adminErrors.js` (`ADMIN_ERRORS.toggle / delete / update / save`).
 - Dashboard sur téléphone : seules la modération des témoignages et la publication d'articles sont prévues (`mobile: true` dans `dashboardNav.js`). Barre de navigation **en haut** (le bas est pris par `FormActionBar`). Colonne de tableau masquable sur mobile : `hideOnMobile: true` dans la config de colonnes de `DashboardTable`.
 - Filtres pays du site : jamais de liste figée — `buildCountryOptions()` (`utils/filters.js`) à partir des données chargées.
+- Section ODD : composant partagé `SectionODD` (Notre impact, Éducation : 17 icônes officielles de l'ONU sur 2 lignes, libellés français, bouton vers le site de l'ONU) et `BandeauODD` (accueil, version compacte). Libellés et adresse des icônes : `utils/odds.js`. Ne pas recopier le bloc dans une page.
 - Vidéos : `YouTubeSlide` (miniature, aucun lecteur avant le clic) + `YouTubeModal` (lecteur `youtube-nocookie`, portrait conservé pour les Shorts).
 
 ---
@@ -318,7 +329,9 @@ Lora (`font-heading`, titres) + Source Sans 3 (`font-body`, corps).
 - **Commits thématiques** : un commit par changement logique (pas un par session).
 - Format des messages : `type(portée): description en français`, ex. `feat(admin): ...`, `fix(api): ...`, `docs: ...`, `chore(seed): ...`, `refactor(medias): ...`.
 - Gwen utilise un alias personnel **`git acp "message"`** (add + commit + push).
-- Merge `dev-front` → `dev` en fin de session ou par groupe logique ; `npm audit` (front et back) avant chaque merge sur `dev`.
+- Merge `dev-front` → `dev` en fin de session ou par groupe logique (en local, puis `git push`) ; `npm audit` (front et back) avant chaque merge sur `dev`.
+- **`main` est protégée** (ruleset GitHub « Protection main ») : pas de push direct ; `dev` → `main` **uniquement par pull request**, mergeable seulement si la CI est verte.
+- **CI GitHub Actions** (`.github/workflows/ci.yml`) à chaque push sur `dev-front`, `dev`, `main` et à chaque PR vers `dev` / `main` — 3 blocs en parallèle : *Frontend* (lint, tests, build), *Backend (tests unitaires)*, *Backend (tests d'intégration)* sur une **base PostgreSQL jetable** (migrations `prisma migrate deploy` + `roles.sql` + seed, mots de passe factices). Le lint doit rester à **0 erreur** (les avertissements ne bloquent pas).
 - Piège : `git checkout dev` peut échouer à cause de fichiers créés par Docker (propriétaire `root`) → `sudo chown -R $USER:$USER <dossier>` avant.
 
 ---
@@ -363,11 +376,9 @@ Rappels :
 
 ## 11. Seed
 
-`backend/prisma/seed.js` ne crée plus que :
-- le compte **admin** (`admin@sensolidaire.org`, mot de passe = `ADMIN_PASSWORD`) ;
-- les **`EducationItem`** (la page Éducation n'a pas encore de CRUD).
+`backend/prisma/seed.js` ne crée plus que le compte **admin** (`admin@sensolidaire.org`, mot de passe = `ADMIN_PASSWORD`).
 
-Missions, lieux, délégations, témoignages, médias, équipe, partenaires, rapports, actions terrain sont **gérés via le dashboard** et ne doivent **jamais** revenir dans le seed.
+**Tous** les contenus (missions, lieux, délégations, témoignages, médias, équipe, partenaires, rapports, actions terrain, sections et cartes Éducation) sont **gérés via le dashboard** et ne doivent **jamais** revenir dans le seed.
 
 **Règle** : dès qu'un CRUD dashboard existe pour une ressource, retirer son bloc du seed (et la ligne du récap final). Un `deleteMany({})` dans le seed effacerait les vraies données de la cliente.
 
@@ -393,7 +404,7 @@ Gestion des erreurs HTTP (6 novembre) : les erreurs Prisma sont traduites dans l
 
 À conserver : Helmet en premier dans `app.js`, CORS restreint (localhost, ngrok, 192.168.x), refresh token en cookie HTTP-only, aucune donnée de `req.body` utilisée pour un champ que le serveur doit imposer.
 
-Dernier `npm audit` backend : 22/09/2026 (4 vulnérabilités restantes, indirectes via Prisma). Journal de veille : `docs/veille.md`.
+Dernier `npm audit` : 07/12/2026, `npm audit fix` front et back. Frontend : 0 vulnérabilité. Backend : restent 3 high (`effect`, via l'outil Prisma, corrigeable seulement en rétrogradant Prisma en v6 avec `--force` : à ne pas faire) et des moderate dans les outils de développement (`jest`, `nodemon`). **Node.js 20 n'est plus maintenu** (tâche 201). Journal de veille : `docs/veille.md`.
 
 **Avant la production** : changer le mot de passe admin.
 
@@ -401,16 +412,16 @@ Dernier `npm audit` backend : 22/09/2026 (4 vulnérabilités restantes, indirect
 
 ## 13. Tests
 
-Environ **400 tests** (détail complet : `README.md`, section Tests).
+Plus de **430 tests** (détail complet : `README.md`, section Tests).
 
 | Commande | Contenu | Base |
 |---|---|---|
 | `docker exec sensolidaire_backend npm run test:unit` | 90 tests unitaires backend (`tests/unit/` : utils, jwt, authMiddleware) | Non |
-| `docker exec sensolidaire_backend npm run test:integration` | ~190 tests Supertest : CRUD des 7 ressources du dashboard (scénario commun `tests/helpers/adminCrud.js`), missions, témoignages, upload, auth, routes publiques, sécurité, contact | **Oui** |
-| `docker exec sensolidaire_frontend npm run test:run` | ~120 tests Vitest : `unit/`, `components/`, `pages/` (API simulée) | Non |
+| `docker exec sensolidaire_backend npm run test:integration` | plus de 190 tests Supertest : CRUD des ressources du dashboard (dont sections et cartes Éducation) (scénario commun `tests/helpers/adminCrud.js`), missions, témoignages, upload, auth, routes publiques, sécurité, contact | **Oui** |
+| `docker exec sensolidaire_frontend npm run test:run` | 153 tests Vitest (7 décembre) : `unit/` (dont `useSEO`), `components/` (dont accessibilité), `pages/` (API simulée) | Non |
 
 Règles :
-- **Les tests d'intégration tournent sur la vraie base** (contenus de la cliente). Ils ne touchent qu'aux enregistrements marqués `jest-test`, nettoyés avant et après. Tout nouveau test doit respecter ce marqueur et ne **jamais** faire de suppression en masse. Faire un `pg_dump` avant le premier lancement.
+- **Dans la CI**, les tests d'intégration tournent sur une base jetable (aucun risque). **En local**, ils tournent sur la vraie base (contenus de la cliente) : ils ne touchent qu'aux enregistrements marqués `jest-test`, nettoyés avant et après. Tout nouveau test doit respecter ce marqueur et ne **jamais** faire de suppression en masse. Faire un `pg_dump` avant le premier lancement.
 - Ils se connectent avec le compte admin : la session du dashboard doit ensuite se reconnecter (un seul refresh token actif).
 - Aucun test ne doit envoyer de vrai e-mail (contact testé uniquement sur ses refus).
 - Nouveau CRUD dashboard → appeler `describeAdminCrud()` dans un nouveau `Xxx.admin.test.js`.
@@ -425,20 +436,18 @@ Règles :
 |---|---|
 | `README.md` | Installation, architecture, diagrammes BDD à jour, tests |
 | `docs/planning.md` | **Source de vérité de ce qui reste à faire** (numéros de tâches, statuts) |
-| `docs/JDB.md` | Journal de bord : décisions, bugs, justification de chaque choix récent (semaine par semaine) |
-| `docs/modif-en-cours-de-dev.md` | Écarts par rapport aux guides de conception initiaux, avec justification |
+| `backend/README.md`, `frontend/README.md` | Routes, format des erreurs, procédure de migration, conventions de chaque côté |
+| `docs/journal-de-bord/` | Journal de bord, **un fichier par jour** (`AAAA-MM-JJ.md`, index et modèle dans `README.md`) : décisions, bugs, justification de chaque choix |
+| `docs/decisions.md` | Choix techniques et fonctionnels faits en cours de développement, avec leur justification (anciennement `modif-en-cours-de-dev.md`) |
 | `docs/bugTracker.md` | Bugs déjà rencontrés et leur solution — **à consulter avant de déboguer** |
-| `docs/guide-de-style.md` | Design system (attention : valeurs de palette anciennes, voir section 7) |
+| `docs/guide-de-style.md` | Design system (couleurs, utilitaires, composants) — `index.css` fait foi en cas d'écart |
 | `docs/questions-cliente.md` | Points en attente de réponse de la cliente |
-| `docs/helper-sql.md` | Aide-mémoire SQL / psql + questions probables du jury |
+| `docs/commandes.md` | Démarrage / arrêt de l'environnement, Git, tests, `psql`, ngrok |
 | `docs/sauvegarde-restauration.md` | Procédure `pg_dump` / restauration |
 | `docs/veille.md` | Journal de veille sécurité |
-| `docs/sprintReviews.md`, `docs/sprintRetrospectives.md` | Bilans de sprint |
-| `docs/routine_quotidienne.md` | Démarrage / arrêt de l'environnement, ngrok |
 | `docs/test_postman_back.md` | Runbook des tests API manuels |
-| `docs/schema-physique.sql` | Schéma physique SQL |
-| `docs/guide1-*.docx`, `docs/guide2-*.docx`, `docs/guide3-*.docx` | Conception initiale (contexte, architecture, BDD/sécurité, API/séquences/responsive, livraison) |
-| `docs/Diagram.pdf` | Diagramme d'architecture |
+
+Les documents liés à la formation (guides de conception, annexes, bilans de sprint, schéma physique) ont été retirés du dépôt le 7 décembre 2026 ; Gwen en garde une copie hors du dépôt.
 
 ---
 
@@ -466,32 +475,32 @@ Règles :
 - **Bloc B — CRUD manquants (terminé)** : Location, Delegation, TeamMember, ActivityReport (envoi du PDF depuis l'ordinateur), Partner, Testimonial + MissionReport, FieldAction (+ pays, tags, ODD), MediaPost (formulaire unique lien/fichier/article, auteur, source, temps de lecture, photos unifiées, audio mp3/m4a). Seed nettoyé en conséquence.
 - Harmonisation du vocabulaire du dashboard (vouvoiement, « Adresse de la page »), erreurs par champ, `FormActionBar` collante, `ShortDescriptionPreview` partagé (4 formulaires), liens internes en `<Link>`.
 - Règle `isValidSlug` commune front/back.
-- **6 novembre — priorité 1 avant soutenance** : modales d'erreur au lieu des `alert` (127), filtres pays dérivés des données (170), découpage de `api.js` (128), dashboard sur téléphone (125), vidéos YouTube dans les articles (123), ménage du code (129), erreurs Prisma → 404 / 409, suite de tests unitaires + intégration (126). Bugs corrigés au passage : BUG-56 à BUG-65 (`docs/bugTracker.md`).
+- **6 novembre — priorités qualité** : modales d'erreur au lieu des `alert` (127), filtres pays dérivés des données (170), découpage de `api.js` (128), dashboard sur téléphone (125), vidéos YouTube dans les articles (123), ménage du code (129), erreurs Prisma → 404 / 409, suite de tests unitaires + intégration (126). Bugs corrigés au passage : BUG-56 à BUG-65 (`docs/bugTracker.md`).
+- **8 novembre — outillage et finitions** : Docker installé dans WSL à la place de Docker Desktop (sauvegarde + restauration de la base), CI GitHub Actions (lint, tests, build, tests d'intégration sur base jetable) et protection de `main`, `npm audit fix`, accessibilité (173 : boutons-liens, lien d'évitement, focus visible, modales, icônes nommées), SEO (174 : `useSEO` sur les 19 pages publiques), lazy loading (130 : JavaScript initial divisé par 2). Bugs : BUG-67 à BUG-72.
+- **10 novembre** : images statiques en WebP (131), corrections issues de Lighthouse (134 : libellés du formulaire de contact, contraste, décalage de page, port 4173 pour mesurer la version de production).
+- **11-12 novembre — Bloc C** : page Éducation générée depuis le dashboard (sections, cartes, menu d'ancres automatique), « Pays concerné » France / Suisse (172D), seed réduit au compte admin, journal de bord découpé par jour, section ODD partagée (178).
 
 ---
 
 ## 16. Ce qui reste à faire
 
-Référence : `docs/planning.md` (toujours vérifier les statuts là-bas, ils peuvent avoir évolué).
+Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts là-bas). Ordre décidé avec Gwen le 7 décembre, chaque étape s'appuyant sur la précédente :
 
-### Priorité 1 — avant la soutenance (23 novembre)
+| Étape | Contenu | Tâches |
+|---|---|---|
+| 1 | Documentation et dépôt : docs nettoyées, journal des 21-23 novembre, merge `dev-front` → `dev` → `main` | 179, 180, 181 |
+| 2 | Bilingue français / anglais : méthode à choisir avec Delphine, puis conception | 135 |
+| 3 | Revue de la base : contraintes SQL sur tout le schéma (longueurs, valeurs autorisées, bornes, unicités, index, `onDelete`) | 183 |
+| 4 | Fonctionnalités restantes : pages `/france` et `/suisse`, délégations (liste, pause, suppression), vue d'ensemble du dashboard, bouton cookies, « Se souvenir de moi », `maxLength`, `PageLayout`, avertissements lint, RNA | 172E, 184-188, 132, 133, 129B |
+| 5 | Revue de code : tous les appels HTTP via `services/api` (`ContactForm.jsx`), messages d'erreur conservés en production (seules les 500 masquées), cohérence et redondance | 189, 190, 191 |
+| 6 | Audits : sécurité, Lighthouse, accessibilité WCAG AA, SEO, responsive | 192, 134, 136, 193, 194 |
+| 7 | Remplir le site avec les vraies données (Bloc F) | 119A, 121C, 122A, 124A, 172B |
+| 8 | Déploiement et livraison (Bloc G) | 138 à 147 |
 
-Tâches 123, 125, 126, 127, 128, 129 et 170 **terminées le 6 novembre** (voir `docs/planning.md`). Reste :
-
-| N° | Tâche |
-|---|---|
-| — | Lancer la suite de tests d'intégration dans Docker et corriger ce qui échoue (jamais exécutée sur la base à ce jour) |
-| — | Purge du CV dans l'historique Git (BUG-66) — en attente de décision |
-| 129B | 20 avertissements lint `react-hooks` (`useEffect`) — après la soutenance |
-
-### Bloc C — Page Éducation & sensibilisation
-
-Actuellement **entièrement codée en dur** (seul `EducationItem` vient du seed). À faire : contenu dynamique, CRUD dashboard, tests, retrait du bloc `EducationItem` du seed une fois le CRUD en place.
-
-#### Fonctionnalité à venir — Rattachement pays (France / Suisse)
+### Rattachement pays (France / Suisse) — conception
 
 > Besoin exprimé par Delphine au rdv du 04/11/2026.
-> Statut : **conception validée**, développement **après la soutenance DWWM** (livraison visée avant fin 2026).
+> Statut : BDD, API (enregistrement) et dashboard faits (172D). **Reste : filtre par pays dans l'API, pages `/france` et `/suisse`, encart « Liens financeurs » (172E).**
 
 #### Besoin
 
@@ -507,7 +516,7 @@ Actuellement **entièrement codée en dur** (seul `EducationItem` vient du seed)
   - `COMMUN` = apparaît sur `/france` **et** `/suisse`
   - Pas de table de liaison : un contenu n'a qu'un seul rattachement (un financeur ne finance pas si l'autre l'a déjà fait — à faire confirmer par Delphine)
 - **Le rattachement ≠ le lieu de l'action.** Ex : puits au Sénégal construit par des élèves suisses → lieu Sénégal, rattachement `SUISSE`.
-- **Dans le dashboard** : un simple menu déroulant à la création / édition.
+- **Dans le dashboard** : deux cases « France » / « Suisse » (les deux cochées = `COMMUN`), au moins une obligatoire.
 
 #### Contenus concernés (3 seulement)
 
@@ -542,11 +551,11 @@ Actuellement **entièrement codée en dur** (seul `EducationItem` vient du seed)
 #### Découpage
 
 1. Conception ✅
-2. Inventaire des modèles existants (`schema.prisma`) — **prochaine étape**
-3. BDD : enum + champ sur les modèles concernés *(Alison)*
-4. API : filtre par pays *(Alison)*
-5. Dashboard : menu déroulant + encart liens financeurs *(Alison)*
-6. Front : pages `/france` et `/suisse` *(Gwen)*
+2. Inventaire des modèles ✅ (sections Éducation, actions terrain, articles)
+3. BDD : enum + champ sur les modèles concernés ✅ (11 novembre)
+4. API : rattachement enregistré et validé ✅ — **filtre par pays à faire**
+5. Dashboard : cases « France » / « Suisse » + colonne « Pays concerné » ✅ — **encart « Liens financeurs » à faire**
+6. Front : pages `/france` et `/suisse` (prix en euros sur `/france`, en francs suisses sur `/suisse`)
 7. Validation avec Delphine
 
 #### Questions ouvertes pour Delphine
@@ -562,39 +571,20 @@ Actuellement **entièrement codée en dur** (seul `EducationItem` vient du seed)
 - Relation BDD actu ↔ action terrain
 - Encourager Delphine à publier une actu + photo après chaque atelier (preuve pour les financeurs + SEO)
 
-### Bloc D / E — Finitions front et qualité
-
-Accessibilité basique puis audit WCAG 2.1 AA, SEO basique (`SEOHead` : title, meta description, Open Graph par page), lazy loading (routes et images), optimisation des images de production, `maxLength={280}` sur le textarea des témoignages (partiel), factorisation `PageLayout`, audit Lighthouse (objectif > 90).
-
-### Bloc F — Remplir le site avec les vraies données
-
-Équipe + rapports d'activité, rapports de mission + témoignages, actions terrain, blog/médias, éducation.
-
-### Bloc G — Déploiement et livraison
+### Déploiement et livraison (étape 8)
 
 - Cible : **VPS OVH** (la cliente est chez OVH, le domaine `sensolidaire.org` y reste).
 - Dockerfiles de production (multi-stage), Nginx + SSL, variables d'environnement et secrets de prod, monitoring (UptimeRobot), tests en production, guide utilisateur du dashboard (PDF), remise des accès.
 - **Migration des données** (plan retenu) : `pg_dump` de la base locale → création de la base de prod → `prisma migrate deploy` (structure) → import des données. **Étape par étape, jamais en une seule commande automatique.**
-- Ne pas oublier : `VITE_API_URL` / proxy (le proxy Vite n'existe qu'en dev), `FRONTEND_URL` pour CORS, mot de passe admin, fichiers de `backend/public/uploads/` à transférer.
+- Ne pas oublier : `VITE_API_URL` / proxy (le proxy Vite n'existe qu'en dev), `FRONTEND_URL` pour CORS, mot de passe admin, fichiers de `backend/public/uploads/` à transférer, messages d'erreur en production (tâche 190).
 
-### Nouveau besoin cliente (rendez-vous du 04/11/2026) — non commencé
+### Points ouverts
 
-Pour les demandes de subventions, les financeurs **suisses** et **français** demandent des liens vers le site. Le site doit pouvoir montrer **séparément** les actions liées à la Suisse et celles liées à la France :
-
-- éducation : ateliers pédagogiques, correspondance scolaire, relais Éco-École (France uniquement) ;
-- actions terrain ;
-- événements : plaidoyer Genève, ONU, « La ville est à nous », salons…
-
-Contraintes connues : une action est rattachée à **un seul pays** (un financeur ne finance pas si l'autre l'a fait) ; la cliente préfère que les Suisses ne voient pas forcément tout ce qui est fait en France, et inversement. Piste de Gwen : marquer le contenu dynamique concerné comme **FR, CH ou les deux**. Lien avec la tâche V2 158 (filtrage par zone). **À concevoir avec Gwen avant tout code** (modèle de données, URL partageables par zone, impact sur la page Éducation).
-
-### Points ouverts à clarifier
-
-- Bouton « Se souvenir de moi » sur `LoginAdmin.jsx` : comprendre ce qu'il fait réellement (stockage navigateur ? redondant avec l'auto-remplissage ?) puis décider de le garder, clarifier ou retirer.
-- `docs/questions-cliente.md` : plusieurs réponses encore vides (logo blanc, SIRET, photos HD, droits à l'image…).
+- `docs/questions-cliente.md` : plusieurs réponses encore vides (logo blanc, SIRET, RNA, photos HD, droits à l'image…).
 
 ### Backlog V2 (après livraison)
 
-Galerie 15-20 photos, contenu générique éditable, Buffer API (brouillon réseaux sociaux à la publication d'un article), Instagram oEmbed, latitude/longitude + embed Google Maps propre, `location_id` sur `Delegation`, sélection manuelle des actions terrain de l'accueil, éditeur riche TipTap, compteurs `StatsBar` éditables, congé solidaire Sumatra, `MissionFieldAction`, `mission_id` sur `MediaPost`, recadrage d'image, récupération des PDF de l'ancien site, support HEIC, rôles admin/invité, tooltips stylées, restauration du scroll après F5, fabrique `createResourceApi`, unification des images de mission dans `Media`, bilingue FR/EN.
+Galerie 15-20 photos, contenu générique éditable, Buffer API (brouillon réseaux sociaux à la publication d'un article), Instagram oEmbed, latitude/longitude + embed Google Maps propre, `location_id` sur `Delegation`, sélection manuelle des actions terrain de l'accueil, éditeur riche TipTap, compteurs `StatsBar` éditables, congé solidaire Sumatra, `MissionFieldAction`, `mission_id` sur `MediaPost`, recadrage d'image, récupération des PDF de l'ancien site, support HEIC, rôles admin/invité, tooltips stylées, restauration du scroll après F5, fabrique `createResourceApi`, unification des images de mission dans `Media`.
 
 ---
 
@@ -607,16 +597,20 @@ Galerie 15-20 photos, contenu générique éditable, Buffer API (brouillon rése
 - **`npx prisma generate` + `docker compose restart backend`** sont nécessaires après toute modification du schéma.
 - **Fichiers en propriétaire root** créés par Docker (migrations, dossiers) → `chown`.
 - `vite.config.js` : `allowedHosts` contient l'URL ngrok actuelle ; la changer si ngrok est relancé.
-- Le `README.md` mentionne Prisma Studio sur `:5555` : il ne fonctionne pas (voir ci-dessus).
+- `docker-compose.yml` expose encore le port 5555 (Prisma Studio) : il ne sert à rien (voir ci-dessus).
 - **Tests backend hors Docker** : le client Prisma du poste (`backend/node_modules`) est périmé → `prisma.xxx` undefined. Les tests d'intégration se lancent dans le conteneur ; `npm run test:unit` fonctionne partout.
 - **Vitest** refuse un import calculé (chemin dans une variable) hors de `frontend/` : écrire le chemin relatif en entier.
 - `git acp` ajoute **tout** : pour des commits thématiques, `git add <fichiers>` puis `git commit`.
+- **`ports are not available … 5432`** au démarrage de la base : le PostgreSQL natif de WSL tourne → `sudo systemctl stop postgresql` (BUG-67).
+- **Build Vite hors Docker : `EACCES … frontend/dist`** : le dossier a été créé par Docker (propriétaire `root`) → `sudo chown -R $USER:$USER frontend/dist`. Sans effet sur la CI.
+- **Restaurer un `pg_dump` dans une base neuve** : recréer d'abord les 2 comptes (`roles.sql`), qu'une sauvegarde ne contient pas (voir `docs/sauvegarde-restauration.md`).
+- **Lien vers une ancre d'une autre page** (`/soutenir#don`) : `RouteScrollReset` remonte en haut de page, l'ancre n'est pas atteinte → lier la page seule.
 
 ---
 
 ## 18. Points d'attention relevés dans le dépôt (à traiter avec Gwen)
 
-- Fichiers de test et CV retirés du suivi Git et du disque (6 novembre). Le CV reste dans l'**historique** du dépôt public (commit `d432efa`) tant qu'il n'est pas réécrit (BUG-66).
+- Fichiers de test et CV retirés du suivi Git et du disque (6 novembre). Le CV reste dans l'**historique** du dépôt public (commit `d432efa`) : **décision du 8 novembre de ne pas réécrire l'historique** (BUG-66, risque accepté). Ne pas reproposer la purge.
 - Avant la production : si Nginx ajoute une Content-Security-Policy, autoriser `i.ytimg.com` (images) et `www.youtube-nocookie.com` (iframe) ; mentionner YouTube sur la page Cookies.
 - `docker-compose.yml` définit `VITE_API_URL: http://localhost:3000` alors que `api.js` utilise `/api` en relatif (variable inutilisée) et que le backend est exposé sur 3001.
-- Numérotation en doublon dans `docs/planning.md` (127, 128, 129 utilisés deux fois pour des tâches différentes) : préciser le bloc quand on cite un numéro.
+- Numérotation du planning dédoublonnée le 8 novembre : 127, 128 et 129 désignent les tâches **terminées** (alert, `api.js`, ménage) ; Bloc C → 172 (172A/B/C), accessibilité → 173, SEO → 174.

@@ -3,6 +3,7 @@
 
 // ── React
 import { useState, useEffect } from 'react'
+import useRefreshOnFocus from '../hooks/useRefreshOnFocus'
 
 // ── API
 import { fetchTestimonials, fetchFieldActions, fetchPartners, fetchMediaPosts } from '../services/api'
@@ -26,7 +27,10 @@ import TestimonialCard from '../components/testimonials/TestimonialCard'
 import TestimonialForm from '../components/testimonials/TestimonialForm'
 
 // ── Utils
-import { ODDS } from '../utils/odds'
+import BandeauODD from '../components/ui/BandeauODD'
+
+// ── Référencement
+import useSEO from '../hooks/useSEO'
 
 // ── Données statiques — 4 types de missions (contenu fixe, non géré en BDD)
 const MISSION_TYPES = [
@@ -34,7 +38,7 @@ const MISSION_TYPES = [
     slug: 'volontariat-individuel',
     title: 'Partir en mission individuel',
     description: 'Partez seul, à deux ou à plusieurs et participez à des projets concrets de préservation de la biodiversité aux côtés des communautés locales et des acteurs de terrain.',
-    image: '/images/design/hero/hero-missions.jpg',
+    image: '/images/design/hero/hero-missions.webp',
     badge: 'Volontariat individuel',
     duration: '10 jours à 4 semaines',
     ctaLabel: 'Découvrir →',
@@ -44,7 +48,7 @@ const MISSION_TYPES = [
     slug: 'service-civique',
     title: 'Effectuer un service civique à l\'international',
     description: 'Une expérience engagée pour les 16-25 ans qui permet de développer de nouvelles compétences tout en agissant pour l\'environnement et la solidarité internationale.',
-    image: '/images/design/service-civique.jpg',
+    image: '/images/design/service-civique.webp',
     badge: 'Service civique',
     duration: '3 à 12 mois',
     ctaLabel: 'Découvrir →',
@@ -54,7 +58,7 @@ const MISSION_TYPES = [
     slug: 'groupe-jeune',
     title: 'Rejoindre un chantier solidaire jeunes',
     description: 'Des missions solidaires conçues pour les établissements scolaires, MJC et associations souhaitant vivre une aventure collective porteuse de sens.',
-    image: '/images/design/groupe-jeune-2.jpg',
+    image: '/images/design/groupe-jeune-2.webp',
     badge: 'Groupe jeunes',
     duration: '10 jours à 3 semaines',
     ctaLabel: 'Découvrir →',
@@ -64,7 +68,7 @@ const MISSION_TYPES = [
     slug: 'conge-solidaire',
     title: 'Partir en congé de solidarité',
     description: 'Donnez du sens à vos congés en vivant une expérience solidaire unique, au service de la biodiversité et des communautés locales.',
-    image: '/images/design/conge-solidaire-2.jpg',
+    image: '/images/design/conge-solidaire-2.webp',
     badge: 'Congé de solidarité',
     duration: '10 jours à 4 semaines',
     ctaLabel: 'Découvrir →',
@@ -73,12 +77,16 @@ const MISSION_TYPES = [
 ]
 
 function Home() {
+  // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
+  useSEO({})
+
   const [testimonials, setTestimonials] = useState([])
   const [actions, setActions] = useState([])
   const [partners, setPartners] = useState([])
   const [mediaPosts, setMediaPosts] = useState([])
   const [modalOpen, setModalOpen] = useState(false)
 
+  const refreshKey = useRefreshOnFocus()
   useEffect(() => {
     fetchTestimonials()
       .then(data => setTestimonials(data.filter(t => t.show_homepage)))
@@ -100,7 +108,7 @@ function Home() {
     fetchMediaPosts()
       .then(data => setMediaPosts(data.slice(0, 6)))
       .catch(console.error)
-  }, [])
+  }, [refreshKey])
 
   return (
     <div>
@@ -148,6 +156,7 @@ function Home() {
               quote={t.content}
               name={t.author_name}
               mission={t.mission?.title || ''}
+              avatar={t.avatar_url || undefined}
             />
           )}
           showPagination={true}
@@ -166,22 +175,8 @@ function Home() {
         subtitle="Depuis plus de 20 ans, nous menons des projets en faveur des Objectifs de Développement Durable (ODD), un cadre international regroupant 17 objectifs fixés par les Nations Unies."
         cta={{ label: "Voir toutes les actions →", href: "/notre-impact" }}
       >
-        {/* ── Ligne ODD ── */}
-        <div className="flex flex-col items-center gap-sm my-8">
-          <div className="flex flex-wrap justify-center gap-xs">
-            {ODDS.map(odd => (
-              <img
-                key={odd.n}
-                src={`https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-${String(odd.n).padStart(2, '0')}.jpg`}
-                alt={`ODD ${odd.n}`}
-                className="w-12 h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 rounded object-cover"
-              />
-            ))}
-          </div>
-          <a href="https://sdgs.un.org/goals" target="_blank" rel="noopener noreferrer">
-            <Button variant="secondary" label="En savoir plus sur les ODD →" />
-          </a>
-        </div>
+        {/* ── Ligne ODD (composant partagé, version compacte) ── */}
+        <BandeauODD />
 
         <Carousel
           items={actions}
@@ -236,6 +231,7 @@ function Home() {
           {partners.map(partner => {
             const logo = (
               <img 
+                loading="lazy" 
                 src={partner.logo_url} alt={`Logo de ${partner.name}`}
                 className="w-full h-full object-contain p-2" />
             )

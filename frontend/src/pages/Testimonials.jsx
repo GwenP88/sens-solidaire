@@ -3,6 +3,7 @@
 
 // ── React
 import { useState, useEffect, useMemo } from 'react'
+import useRefreshOnFocus from '../hooks/useRefreshOnFocus'
 
 // ── Router
 import { useSearchParams } from 'react-router-dom'
@@ -28,7 +29,13 @@ import RapportCard from '../components/ui/RapportCard'
 // ── Utils
 import { buildCountryOptions, getFilterConfigTemoignages } from '../utils/filters'
 
+// ── Référencement
+import useSEO from '../hooks/useSEO'
+
 function Testimonials() {
+  // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
+  useSEO({ title: 'Témoignages', description: "Ils sont partis en mission avec Sens Solidaires : lisez les témoignages et rapports de mission de nos volontaires, ou racontez votre expérience." })
+
   const [searchParams] = useSearchParams()
   const [filters, setFilters] = useState({
     type: searchParams.get('type') || null,
@@ -39,10 +46,11 @@ function Testimonials() {
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
 
+  const refreshKey = useRefreshOnFocus()
   useEffect(() => {
     fetchTestimonials().then(setTestimonials).catch(console.error).finally(() => setLoading(false))
     fetchMissionReports().then(setRapports).catch(console.error)
-  }, [])
+  }, [refreshKey])
 
   const handleFilter = (key, value) => {
     setFilters(prev => {
@@ -84,7 +92,7 @@ function Testimonials() {
     <div className="bg-surface min-h-screen">
 
       <HeroPage
-        image="/images/design/groupe-jeune-2.jpg"
+        image="/images/design/groupe-jeune-2.webp"
         title="Paroles de volontaires"
         subtitle="Ils sont partis, ils ont vécu l'aventure. Découvrez leurs récits et rapports de mission."
       />

@@ -1,14 +1,15 @@
 # Planning de développement — Sens Solidaires
-*Pichot Gwen & Amblard Alison (jusqu'à fin août) · Pichot Gwen seule à partir du 18/09/2026*
-*Holberton School — Thonon-les-Bains*
+*Gwen Pichot · Alison Amblard (jusqu'à fin août 2026)*
 
-**Légende** : ✅ Fait · 🔵 Partiel · ❌ Pas fait
+**Légende** : ✅ Fait · 🔵 Partiel · ❌ Pas fait · ➡️ Repris dans une autre tâche (numéro indiqué)
+
+Ce qui reste à faire est regroupé dans la **[Phase 4](#phase-4--finalisation-avant-livraison-à-partir-du-7-décembre-2026)**, dans l'ordre de réalisation.
 
 ---
 
 ## Phase 1 — MVP (28 mai › 3 juillet 2026)
 
-### S1 — 28 › 30 mai · Initialisation
+### Semaine 1 — 28 › 30 mai · Initialisation
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
@@ -19,7 +20,7 @@
 | 5 | Ensemble | Docker Compose + Dockerfiles dev | ✅ |
 | 6 | Ensemble | .env + .gitignore + test docker compose up | ✅ |
 
-### S2 — 2 › 6 juin · Fondations frontend + Auth backend
+### Semaine 2 — 2 › 6 juin · Fondations frontend + authentification
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
@@ -36,7 +37,7 @@
 | 17 | Alison | Seed BDD — données de test | ✅ |
 | 18 | Ensemble | Test connexion front ↔ back + Docker | ✅ |
 
-### S3 — 9 › 13 juin · Missions
+### Semaine 3 — 9 › 13 juin · Missions
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
@@ -48,7 +49,7 @@
 | 24 | Alison | GET /api/missions/:slug complet | ✅ |
 | 25 | Alison | Service + Controller missions | ✅ |
 
-### S4 — 16 › 20 juin · Témoignages + Contact + Pages secondaires
+### Semaine 4 — 16 › 20 juin · Témoignages + Contact + Pages secondaires
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
@@ -66,7 +67,7 @@
 | 37 | Alison | PATCH modération témoignages | ✅ |
 | 38 | Ensemble | Flux soumission → modération → affichage | ✅ |
 
-### S5 — 23 › 27 juin · Dashboard + Responsive
+### Semaine 5 — 23 › 27 juin · Dashboard + Responsive
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
@@ -76,7 +77,7 @@
 | 42 | Gwen | Responsive mobile-first toutes pages MVP | ✅ |
 | 43 | Gwen | Harmonisation CSS | ✅ |
 
-### S6 — 30 juin › 3 juillet · Sprint final MVP
+### Semaine 6 — 30 juin › 3 juillet · Finalisation du MVP
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
@@ -89,7 +90,7 @@
 | 50 | Gwen | Renommage "Sens Solidaire" → "Sens Solidaires" | ✅ |
 | 51 | Gwen | Home — CTA + actualités + logos partenaires | ✅ |
 | 52 | Ensemble | Merge dev-front → dev | ✅ |
-| 53 | Ensemble | 🎯 LIVRAISON MVP | ✅ |
+| 53 | Ensemble | Livraison du MVP (validé par la cliente en démo) | ✅ |
 | 54 | Gwen | Navbar dropdown missions dynamique | ✅ |
 | 55 | Gwen | MissionFormPage complet (9 blocs) | ✅ |
 | 56 | Gwen | pricingService + mediaService + routes | ✅ |
@@ -98,22 +99,22 @@
 
 ---
 
-## Phase 2 — Dashboard complet + finitions (7 juillet › 1er août 2026)
+## Phase 2 — Dashboard étendu + qualité (7 juillet › 1er août 2026)
 
-### S7 — 7 › 11 juillet · Dashboard étendu
+### Semaine 7 — 7 › 11 juillet · Dashboard étendu
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 59 | Alison | Dashboard : gestion médias | 🔵 |
-| 60 | Alison | Dashboard : gestion équipe (CRUD) | ❌ |
-| 61 | Alison | Dashboard : gestion rapports d'activité | ❌ |
-| 62 | Alison | Dashboard : CRUD actions terrain + pays + tags | ❌ |
-| 63 | Alison | Dashboard : responsive | ❌ |
-| 64 | Alison | APIs restantes : locations, équipe | ❌ |
+| 59 | Alison | Dashboard : gestion médias → repris en 124 | ➡️ |
+| 60 | Alison | Dashboard : gestion équipe (CRUD) → repris en 118 | ➡️ |
+| 61 | Alison | Dashboard : gestion rapports d'activité → repris en 119 | ➡️ |
+| 62 | Alison | Dashboard : CRUD actions terrain + pays + tags → repris en 122 | ➡️ |
+| 63 | Alison | Dashboard : responsive → repris en 125 | ➡️ |
+| 64 | Alison | APIs restantes : locations, équipe → repris en 116 et 118 | ➡️ |
 | 65 | Gwen | Upload Multer | ✅ |
-| 66 | Alison | Tests d'intégration dashboard | 🔵 |
+| 66 | Alison | Tests d'intégration dashboard → repris en 126 | ➡️ |
 
-### S7 (suite) — 5 juillet · Documentation, qualité & dette technique
+### Semaine 7 (suite) · Documentation, qualité et dette technique
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
@@ -124,20 +125,20 @@
 | 71 | Gwen | Tests unitaires frontend | ✅ |
 | 72 | Gwen | Résolution vulnérabilité npm audit | ✅ |
 
-### S8 — 14 › 18 juillet · Finitions front + freeze
+### Semaine 8 — 14 › 18 juillet · Finitions front
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 73 | Gwen | Accessibilité basique | ❌ |
-| 74 | Gwen | SEO basique (SEOHead) | ❌ |
-| 75 | Gwen | Lazy loading | ❌ |
-| 76 | Gwen | maxLength 280 textarea témoignage | 🔵 |
-| 77 | Gwen | Buffer API (V2) | ❌ |
-| 78 | Gwen | PageLayout — factorisation | ❌ |
-| 79 | Ensemble | Corrections bugs post-recette | ❌ |
-| 80 | Ensemble | Code freeze — pause estivale (18 juillet) | ✅ |
+| 73 | Gwen | Accessibilité basique → repris en 173 | ➡️ |
+| 74 | Gwen | SEO basique → repris en 174 | ➡️ |
+| 75 | Gwen | Lazy loading → repris en 130 | ➡️ |
+| 76 | Gwen | maxLength 280 textarea témoignage → repris en 132 | ➡️ |
+| 77 | Gwen | Buffer API (V2) → repris en 150 | ➡️ |
+| 78 | Gwen | PageLayout — factorisation → repris en 133 | ➡️ |
+| 79 | Ensemble | Corrections bugs post-recette → repris en 191 (revue de code) | ➡️ |
+| 80 | Ensemble | Gel du code — pause estivale (18 juillet) | ✅ |
 
-### S9 — 1er août · Reprise post-pause
+### 1er août · Reprise
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
@@ -150,7 +151,7 @@
 | 87 | Gwen | Garde-fou type Mission/ServiceCiviqueDetail | ✅ |
 | 88 | Gwen | FormElements.jsx — composants formulaire partagés | ✅ |
 
-### Pause estivale — Août 2026
+### Août 2026
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
@@ -158,7 +159,7 @@
 
 ---
 
-## Phase 3 — Développement solo (à partir du 18/09/2026)
+## Phase 3 — Développement solo (18 septembre › 23 novembre 2026)
 
 ### Bloc A — UX dashboard
 
@@ -183,163 +184,214 @@
 | 106 | Gwen | Refonte galerie — migration BDD | ✅ |
 | 107 | Gwen | Refonte galerie — MissionFormPage simplifié | ✅ |
 | 108 | Gwen | Refonte galerie — nouvelle page Galerie dashboard | ✅ |
-| 109 | Gwen | ~~Passer de 10 à 15-20 photos galerie publique (à voir avec la cliente)~~ | 🔵 |
+| 109 | Gwen | Passer de 10 à 15-20 photos galerie publique → repris en 148 | ➡️ |
 | 110 | Gwen | Fusionner Service Civique dans Missions (sidebar) | ✅ |
 | 111 | Gwen | Supprimer MissionForm.jsx (code mort) | ✅ |
 | 112 | Gwen | Pré-remplir tarifs/inclus standards | ✅ |
-| 113 | Gwen | formulaire témoigange avec pays service civique et ancres demo à supprimer | ✅ |
+| 113 | Gwen | Formulaire témoignage avec pays Service Civique, ancres de démo supprimées | ✅ |
 | 115 | Gwen | Galerie Groupe jeunes / Congé solidaire | ✅ |
 
-### Bloc B — Dashboard CRUD manquant
+### Bloc B — Dashboard : CRUD manquants
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
 | 116 | Gwen | CRUD Location (admin) | ✅ |
-| 117 | Gwen | CRUD Delegation (admin) | ✅ |
+| 117 | Gwen | Délégation créée et modifiée depuis le formulaire d'un lieu (liste, pause et suppression : voir 184) | 🔵 |
 | 117A | Gwen | Réintégrer en base les vraies données Lieux/Délégations via le dashboard | ✅ |
 | 117B | Gwen | Nettoyer `seed.js` (délégation, ancres, lieux) | ✅ |
-| 117C | Gwen | Page Lieu détail — bloc infos pratiques étiré sur toute la hauteur des 2 blocs de gauche (contenu réparti, plus de trou en bas) | ✅ |
+| 117C | Gwen | Page Lieu détail — bloc infos pratiques étiré sur toute la hauteur des 2 blocs de gauche | ✅ |
 | 118 | Gwen | CRUD TeamMember (admin) | ✅ |
 | 119 | Gwen | CRUD ActivityReport (admin) | ✅ |
 | 120 | Gwen | CRUD Logo/partenaire (admin) | ✅ |
-| 120A | Gwen | remplir le site : logo | ✅ |
+| 120A | Gwen | Remplir le site : logos | ✅ |
 | 121 | Gwen | CRUD Testimonial + rapport de mission (admin) | ✅ |
 | 121A | Gwen | Bouton « Vous êtes partis en mission ? Racontez-nous » sur la page Témoignages | ✅ |
-| 121B | Gwen | Bouton « Vous êtes partis en mission ? Racontez-nous » sur la page Témoignages et sur MissionDetail (visible même sans témoignage, fond accent-2, espacements ajustés) | ✅ |
-| 121D | Gwen | Nettoyage code mort : suppression des pages ServiceCiviqueDetail (public) et ServiceCiviquePage (dashboard), devenues inaccessibles depuis la fusion Service Civique dans Missions | ✅ |
+| 121B | Gwen | Même bouton sur MissionDetail (visible même sans témoignage) | ✅ |
+| 121D | Gwen | Code mort retiré : pages ServiceCiviqueDetail (public) et ServiceCiviquePage (dashboard), inaccessibles depuis la fusion Service Civique dans Missions | ✅ |
 | 122 | Gwen | CRUD FieldAction + pays + tags (admin) | ✅ |
 | 124 | Gwen | CRUD MediaPost / articles (admin) | ✅ |
 
-## 🔴 À finir en priorité 
-
-### 1. Petites tâches (≤ 1 session chacune)
+### Priorités de novembre
 
 | N° | Qui | Tâche | Statut |
 |---|---|---|---|
-| 124B | Gwen | Vérifier que l'envoi de fichiers accepte mp3 / mp4 + adresse réelle d'un fichier envoyé (`isUploadedFile` dans `MediaPostFormPage`) — en premier : conditionne 124A et 123 | ✅ |
+| 124B | Gwen | Envoi de fichiers mp3 / mp4 + adresse réelle d'un fichier envoyé (`isUploadedFile`) | ✅ |
 | 124C | Gwen | `MediaCard` / `MediaDetail` : `<a href>` → `<Link>` pour les liens internes | ✅ |
-| 127 | Gwen | `LocationsPage` (et autres listes) : `alert('... Réessaie.')` → vouvoiement — `ErrorModal` + messages `ADMIN_ERRORS` (8 pages) ; formulaire témoignage public : erreur affichée dans le formulaire | ✅ |
+| 127 | Gwen | `alert()` remplacés par `ErrorModal` + messages `ADMIN_ERRORS` (8 pages) ; formulaire témoignage public : erreur affichée dans le formulaire | ✅ |
+| 170 | Gwen | Filtres pays dérivés des vraies données (`buildCountryOptions`) au lieu d'une liste figée, sans nouvelle route (voir décision 60) | ✅ |
+| 128 | Gwen | Découper `services/api.js` (1 125 lignes) en un fichier par ressource dans `services/api/` + `index.js` | ✅ |
+| 125 | Gwen | Dashboard sur téléphone — modération des témoignages et publication d'articles, barre de navigation en haut, avertissement sur les autres pages | ✅ |
+| 126 | Gwen | Tests d'intégration (CRUD du dashboard, auth, routes publiques, sécurité, contact) + tests unitaires back / front | ✅ |
+| 126B | Gwen | Erreur 500 → 404 sur un id inexistant (erreurs Prisma traduites dans `app.js`) ; CORS refusé → 403 | ✅ |
+| 129 | Gwen | Ménage : commentaires traduits, imports inutilisés, fichiers de test et CV retirés du suivi Git | ✅ |
+| 123 | Gwen | Vidéos YouTube dans le carrousel des articles (miniature, lecteur youtube-nocookie au clic, portrait conservé) | ✅ |
+| 175 | Gwen | Docker installé directement dans WSL : sauvegarde `pg_dump`, recréation des comptes PostgreSQL, restauration | ✅ |
+| 176 | Gwen | Intégration continue GitHub Actions (lint, tests, build, tests d'intégration sur base jetable) ; `main` protégée | ✅ |
+| 177 | Gwen | `npm audit fix` front et back : plus aucune vulnérabilité critical ni high | ✅ |
 
-### 2. Fonctionnalité
-
-| N° | Qui | Tâche | Statut |
-|---|---|---|---|
-| 170 | Gwen | Filtres pays dynamiques sur /notre-impact et /temoignages (dérivés des vraies données en base — missions + actions terrain) au lieu de FILTERS_COUNTRY figée dans utils/filters.js — **réalisé sans nouvelle route** : pays dérivés des données déjà chargées par chaque page (`buildCountryOptions`), voir modif. 60 | ✅ |
-
-### 3. Qualité du code
-
-| N° | Qui | Tâche | Statut |
-|---|---|---|---|
-| 128 | Gwen | Découper `services/api.js` (1 125 lignes) en un fichier par ressource dans `services/api/` + `index.js` qui réexporte tout — avant la soutenance | ✅ |
-
-### 4. Dashboard et tests (à découper)
-
-| N° | Qui | Tâche | Statut |
-|---|---|---|---|
-| 125 | Gwen | Dashboard mobile — uniquement modération des témoignages et publication d'articles (Médias) — barre de navigation en haut sur téléphone, avertissement sur les autres pages | ✅ |
-| 126 | Gwen | Tests d'intégration — CRUD des 7 ressources du dashboard, auth, routes publiques, sécurité, contact + tests unitaires back / front (≈ 400 tests, voir README § Tests) | ✅ |
-| 126B | Gwen | Erreur 500 → 404 sur PATCH / DELETE d'un id inexistant (traduction globale des erreurs Prisma dans `app.js`) ; CORS refusé → 403 | ✅ |
-
-### 5. Finitions
-
-| N° | Qui | Tâche | Statut |
-|---|---|---|---|
-| 129 | Gwen | Ménage fichiers et commentaires en anglais — juste avant le rendu (commentaires traduits, imports inutilisés, fichiers de test et CV retirés du suivi Git) | ✅ |
-| 129B | Gwen | Lint : 20 avertissements `react-hooks` restants (`set-state-in-effect`, dépendances des `useEffect`) — refonte des chargements de données, après la soutenance | ❌ |
-| 123 | Gwen | Ajouter des vidéos au carrousel (icône play, pas d'autoplay, ouverture en modal au clic, format portrait/paysage préservé) — vidéos YouTube par lien (miniature automatique, lecteur youtube-nocookie chargé au clic), mélangées aux photos ; permet un article avec texte + vidéo — **articles Médias** ; extension possible aux missions / actions terrain (composants réutilisables) | ✅ |
-
----
-
-### Bloc C — Page Éducation & sensibilisation
+### Bloc C — Page Éducation et sensibilisation
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 127 | Gwen | Refonte contenu dynamique | ❌ |
-| 127A | Gwen | CRUD gestion dashboard | ❌ |
-
-| 127C | Gwen | Tests d'intégration  | ❌ |
+| 172 | Gwen | Contenu dynamique — **une section type** (`EducationSection`) que la cliente crée, ordonne, masque : petit titre, titre, texte mis en forme, infos pratiques (public, tarif en € et en CHF), 3 boutons max (lien ou PDF), photos et cartes en carrousel. Fixes : hero, menu d'ancres, bloc ODD, appel à contacter | ✅ |
+| 172A | Gwen | CRUD dashboard — formulaire de section, cartes créées à part et reliées à une section | ✅ |
+| 172C | Gwen | Tests d'intégration (sections, cartes, rattachement) + tests front | ✅ |
+| 172D | Gwen | Rattachement France / Suisse / Commun sur les sections Éducation, les actions terrain et les articles — « Pays concerné » dans les 3 formulaires et les 3 listes | ✅ |
+| 172E | Gwen | Pages `/france` et `/suisse` → Phase 4, étape 4 | ➡️ |
+| 178 | Gwen | Section ODD partagée : `SectionODD` (Notre impact, Éducation) et `BandeauODD` (accueil) | ✅ |
 
 ### Bloc D — Finitions front
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 128 | Gwen | Accessibilité basique | ❌ |
-| 129 | Gwen | SEO basique (SEOHead) | ❌ |
-| 130 | Gwen | Lazy loading | ❌ |
-| 131 | Gwen | Optimisations WebP + images production | ❌ |
-| 132 | Gwen | maxLength 280 textarea témoignage | 🔵 |
-| 133 | Gwen | PageLayout — factorisation | ❌ |
+| 173 | Gwen | Accessibilité basique (boutons-liens, lien d'évitement, focus visible, modales, icônes nommées) | ✅ |
+| 174 | Gwen | SEO basique (`useSEO` sur toutes les pages publiques) | ✅ |
+| 130 | Gwen | Lazy loading des pages et des images | ✅ |
+| 131 | Gwen | Images statiques en WebP | ✅ |
+| 132 | Gwen | maxLength des textarea → Phase 4, étape 4 | ➡️ |
+| 133 | Gwen | PageLayout — factorisation → Phase 4, étape 4 | ➡️ |
+| 137 | Gwen | ~~Seed avec les contenus réels~~ — abandonné : les contenus se saisissent dans le dashboard (Bloc F) | ➡️ |
 
-### Bloc E — Polishing + SEO avancé
+### 21 › 23 novembre · Corrections après démonstration
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 134 | Gwen | Audit Lighthouse (objectif > 90) | ❌ |
-| 135 | Gwen | Bilingue FR/EN (react-i18next, si décision cliente) | ❌ |
+| — | Gwen | Rechargement silencieux : témoignages à modérer (retour sur l'onglet + toutes les 60 s), pages publiques au retour sur l'onglet (`useRefreshOnFocus`) | ✅ |
+| — | Gwen | Adresse de page déjà utilisée : message clair et champ encadré en rouge (formulaire mission) | ✅ |
+| — | Gwen | Photo des témoignages dans le carrousel de l'accueil ; galerie de la page mission masquée sans photo | ✅ |
+| — | Gwen | Déconnexion révoquée côté serveur (refresh token effacé en base, cookie supprimé), déconnexion locale garantie même si le serveur ne répond pas | ✅ |
+
+---
+
+## Phase 4 — Finalisation avant livraison (à partir du 7 décembre 2026)
+
+Ordre décidé le 7 décembre : chaque étape s'appuie sur la précédente. Le bilingue passe avant la revue de la base, car il ajoute des champs dans la plupart des tables.
+
+### Étape 1 — Documentation et dépôt
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 179 | Gwen | Retrait des documents liés à la formation, README réécrits, docs nettoyées (`decisions.md`, guide de style, commandes, planning, CLAUDE.md) | 🔵 |
+| 180 | Gwen | Journal de bord des 21 › 23 novembre (commits non documentés) | ✅ |
+| 181 | Gwen | Merge `dev-front` → `dev` → `main` (pull request, CI verte) | ❌ |
+
+### Étape 2 — Bilingue français / anglais
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 135 | Gwen | Choisir la méthode avec Delphine (traduction rédigée par l'association ou automatique), puis conception : textes fixes du site, contenus saisis dans le dashboard, adresses des pages, sélecteur de langue | ❌ |
+
+### Étape 3 — Revue de la base de données (Prisma)
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 183 | Gwen | Contraintes SQL sur tout le schéma : longueur maximale des textes (`@db.VarChar`), valeurs autorisées (enums ou `CHECK` : type de mission, statut des témoignages, catégories…), bornes (ODD 1-17, mois 1-12, années), unicités (ex. un ODD une seule fois par action), index sur les clés étrangères, comportement à la suppression (`onDelete`). Migrations en SQL, données existantes vérifiées avant chaque contrainte | ❌ |
+
+### Étape 4 — Fonctionnalités restantes
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 172E | Gwen | Pages `/france` et `/suisse` : filtre par pays dans l'API, tarif dans la devise du pays, encart « Liens financeurs » avec bouton Copier dans le dashboard | ❌ |
+| 184 | Gwen | Délégations : liste, pause et suppression dans le dashboard (aujourd'hui seulement créées et modifiées depuis un lieu ; supprimer un lieu laisse sa délégation orpheline). Au 7 décembre : 2 délégations orphelines en base (Sénégal : « Campement de l'Ile d'Effrane », « ONG AGADA »), à garder ou supprimer avec Delphine | ❌ |
+| 185 | Gwen | Vue d'ensemble du dashboard (`/admin`, aujourd'hui « à construire ») | ❌ |
+| 186 | Gwen | Bouton « Réinitialiser mes préférences de cookies » sans effet : `Cookies.jsx` efface la clé `cookieConsent`, la bannière enregistre `cookie_consent` | ❌ |
+| 187 | Gwen | Case « Se souvenir de moi » (connexion) décorative : aucune logique branchée. La retirer ou la faire fonctionner | ❌ |
+| 132 | Gwen | `maxLength` sur les textarea publics (témoignage fait ; formulaire de contact à faire) | 🔵 |
+| 133 | Gwen | PageLayout — factorisation des pages publiques | ❌ |
+| 129B | Gwen | Lint : 21 avertissements `react-hooks` (`set-state-in-effect`, dépendances des `useEffect`) — refonte des chargements de données | ❌ |
+| 188 | Gwen | Mentions légales : vrai numéro RNA (en attente de la cliente, voir `questions-cliente.md`) | ❌ |
+
+### Étape 5 — Revue de code
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 189 | Gwen | Tous les appels HTTP passent par `services/api` : `ContactForm.jsx` fait encore son propre `fetch()` | ❌ |
+| 190 | Gwen | Messages d'erreur conservés en production : `app.js` remplace aujourd'hui **tous** les messages par « Une erreur est survenue » quand `NODE_ENV=production`, y compris les erreurs de saisie (400, 409) dont la cliente a besoin. Ne masquer que les erreurs 500 | ❌ |
+| 191 | Gwen | Cohérence et redondance du code : imports directs de `react-icons` (16 fichiers) au lieu de `utils/icons.js`, code dupliqué, fichiers trop longs, conventions (en-têtes, commentaires), code mort | ❌ |
+
+### Étape 6 — Audits
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 201 | Gwen | Passer de Node.js 20 (plus maintenu depuis avril 2026) à une version LTS maintenue : Dockerfiles et CI, puis tous les tests (voir `veille.md`, 07/12) | ❌ |
+| 192 | Gwen | Audit de sécurité complet (après les changements des étapes 2 à 5) | ❌ |
+| 134 | Gwen | Audit Lighthouse (objectif > 90) — corrections faites, nouvelle mesure à faire | 🔵 |
 | 136 | Gwen | Accessibilité WCAG 2.1 AA — audit complet | ❌ |
-| 137 | Gwen | Seed BDD — contenus réels finaux | ❌ |
+| 193 | Gwen | SEO : audit complet (sitemap, robots.txt, balises, pages pays, version anglaise) | ❌ |
+| 194 | Gwen | Responsive : vérification de toutes les pages et du dashboard (375 / 768 / 1024 / 1440) | ❌ |
 
-### Bloc F — Remplir le site avec les données existantes
-| 119A | Gwen | remplir le site : team et rapport d'activité | ❌ |
-| 121C | Gwen | remplir le site : rapport de mission et témoignages| ❌ |
-| 122A | Gwen | remplir le site : actions terrain| ❌ |
-| 124A | Gwen | remplir le site : blog | ❌ |
-| 127B | Gwen | remplir le site : éducation | ❌ |
+### Étape 7 — Bloc F : remplir le site avec les données existantes
 
-### Bloc G — Déploiement & livraison
+Tout se saisit dans le dashboard, jamais dans le seed. **Urgent avant la fermeture de l'ancien site** : les fichiers encore hébergés sur WordPress (`wp-content`) disparaîtront avec lui.
+
+État de la base au 7 décembre : 8 missions, 9 lieux, 10 délégations, 3 témoignages, 10 rapports de mission, 5 rapports d'activité, 17 membres de l'équipe, 22 partenaires, 6 actions terrain, 6 articles, 3 sections et 4 cartes Éducation.
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 119A | Gwen | Équipe et rapports d'activité (17 membres et 5 rapports en base : vérifier avec Delphine qu'il ne manque rien) | 🔵 |
+| 121C | Gwen | Rapports de mission et témoignages (10 rapports, 3 témoignages en base) | 🔵 |
+| 122A | Gwen | Actions terrain (6 en base) | 🔵 |
+| 124A | Gwen | Articles (médias et actualités, 6 en base) | 🔵 |
+| 172B | Gwen | Éducation (3 sections, 4 cartes en base) | 🔵 |
+| 164 | Gwen | Récupérer tous les PDF de l'ancien site (avancé depuis le backlog V2 : ils disparaîtront avec lui) | ❌ |
+| 195 | Gwen | Rapports d'activité : les 5 PDF pointent encore vers l'ancien site WordPress → les télécharger puis les renvoyer via le dashboard | ❌ |
+| 196 | Gwen | Fiches PDF des 4 cartes Éducation (ateliers) : encore sur l'ancien site → télécharger puis renvoyer | ❌ |
+| 197 | Gwen | 1 article dont la photo ou le lien pointe vers l'ancien site → télécharger puis renvoyer | ❌ |
+| 198 | Gwen | « Pays concerné » à renseigner : 6 actions terrain et 6 articles (aucun n'est renseigné) | ❌ |
+| 199 | Gwen | 4 cartes Éducation à réenregistrer une fois (recalcul de leur résumé, noté le 12 novembre — à vérifier) | ❌ |
+| 200 | Gwen | Contenus encore écrits dans le code, à fournir par Delphine : chiffres clés de l'accueil (StatsBar), page Soutenir, textes de la page À propos (valeurs, activités), texte et chiffres des pages `/france` et `/suisse` | ❌ |
+
+### Étape 8 — Bloc G : déploiement et livraison
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
 | 138 | Gwen | Dockerfile production (multi-stage) | ❌ |
 | 139 | Gwen | VPS + Docker + Nginx + SSL | ❌ |
-| 140 | Gwen | Variables d'env production + secrets | ❌ |
-| 141 | Gwen | Migration BDD production | ❌ |
-| 142 | Gwen | UptimeRobot monitoring + tests HTTPS | ❌ |
+| 140 | Gwen | Variables d'environnement de production + secrets | ❌ |
+| 141 | Gwen | Migration BDD production (voir le point d'attention ci-dessous) | ❌ |
+| 142 | Gwen | Surveillance (UptimeRobot) + tests HTTPS | ❌ |
 | 143 | Gwen | Tests complets en production | ❌ |
-| 144 | Gwen | Guide utilisateur dashboard (PDF) | ❌ |
+| 144 | Gwen | Guide utilisateur du dashboard (PDF) | ❌ |
 | 145 | Gwen | Remise des accès à la cliente | ❌ |
 | 146 | Gwen | Corrections finales | ❌ |
-| 147 | Gwen | 🎉 LIVRAISON OFFICIELLE | ❌ |
+| 147 | Gwen | Livraison officielle | ❌ |
 
 ---
 
-> ⚠️ **Point d'attention — Données & déploiement (à ne pas oublier)**
+> **Point d'attention — Données et déploiement**
 >
-> - Les données saisies actuellement (missions, lieux, délégations, témoignages...) vivent dans PostgreSQL via `DATABASE_URL` — le dashboard n'est qu'une interface, pas un stockage à part.
-> - **Une migration Prisma ≠ un transfert de données.** Appliquer les migrations en production recrée la STRUCTURE des tables (schéma), mais ne transfère jamais le contenu (missions, lieux, textes...) — deux opérations totalement distinctes.
-> - Base actuelle : PostgreSQL en local (conteneur Docker, host `postgres`), persistée via le volume `postgres_data` — les données survivent à un `docker compose down` + `up`, mais **pas** à une suppression volontaire du volume (`down -v` ou équivalent). Ne jamais faire ça sans y penser à deux fois.
-> - Au déploiement, la base de production sera une **base neuve**, distincte de celle en local — le contenu actuel ne s'y retrouve pas tout seul.
-> - **Plan retenu pour #139 (Migration BDD production)** : export de la base PostgreSQL locale actuelle → création/config de la base de prod → application des migrations (structure) → import des données exportées. Étape par étape, jamais en une seule commande automatique.
->
-> **Pour l'instant** : rien à changer dans la façon de travailler — continuer de remplir le dashboard normalement, rien n'est perdu. Juste garder ce plan en tête le jour venu.
+> - Les données saisies (missions, lieux, témoignages...) vivent dans PostgreSQL : le dashboard n'est qu'une interface, pas un stockage à part.
+> - **Une migration Prisma n'est pas un transfert de données.** Appliquer les migrations en production recrée la structure des tables, jamais leur contenu.
+> - Base actuelle : PostgreSQL dans Docker, volume `postgres_data`. Les données survivent à `docker compose down`, mais **pas** à la suppression du volume (`down -v`).
+> - Au déploiement, la base de production sera une **base neuve** : le contenu actuel ne s'y retrouve pas tout seul.
+> - **Plan retenu pour 141** : export de la base locale → création de la base de production → application des migrations (structure) → import des données. Étape par étape, jamais en une seule commande automatique.
 
 ---
 
-## Backlog V2 — Post-livraison
+## Backlog V2 — Après la livraison
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-
-| 148 | Gwen | Passer de 10 à 15-20 photos galerie publique (à voir avec la cliente) | 🔵 |
+| 148 | Gwen | Passer de 10 à 15-20 photos dans la galerie publique (à voir avec la cliente) | 🔵 |
 | 149 | Gwen | Contenu générique éditable | ❌ |
-| 150 | Gwen | Buffer API — auto-draft réseaux sociaux | ❌ |
+| 150 | Gwen | Buffer API — brouillon réseaux sociaux à la publication d'un article | ❌ |
 | 151 | Gwen | Instagram oEmbed | ❌ |
-| 152 | Gwen | latitude/longitude sur Location | ❌ |
-| 153 | Gwen | embed Google Maps propre | ❌ |
-| 154 | Gwen | location_id FK sur Delegation | ❌ |
-| 155 | Gwen | Sélection manuelle actions terrain home | ❌ |
+| 152 | Gwen | Latitude / longitude sur Location | ❌ |
+| 153 | Gwen | Intégration Google Maps propre | ❌ |
+| 154 | Gwen | `location_id` sur Delegation | ❌ |
+| 155 | Gwen | Sélection manuelle des actions terrain de l'accueil | ❌ |
 | 156 | Gwen | TipTap — éditeur riche | ❌ |
-| 157 | Gwen | Compteurs StatsBar depuis dashboard | ❌ |
-| 158 | Gwen | Suisse vs France éducation (filtrage zone) | ❌ |
+| 157 | Gwen | Chiffres clés de l'accueil (StatsBar) modifiables depuis le dashboard | ❌ |
+| 158 | Gwen | Suisse / France sur l'éducation → repris en 172D et 172E | ➡️ |
 | 159 | Gwen | Congé solidaire Sumatra | ❌ |
-| 160 | Gwen | MissionFieldAction (many-to-many) | ❌ |
-| 161 | Gwen | mission_id sur MediaPost | ❌ |
-| 162 | Gwen | Seed non autonome (dépendance création manuelle) | ❌ |
+| 160 | Gwen | `MissionFieldAction` (many-to-many) | ❌ |
+| 161 | Gwen | `mission_id` sur MediaPost | ❌ |
+| 162 | Gwen | Seed non autonome — sans objet : le seed ne crée plus que le compte admin | ✅ |
 | 163 | Gwen | Recadrage d'image côté dashboard | ❌ |
-| 164 | Gwen | Récupérer tous les PDF de l'ancien site | ❌ |
+| 164 | Gwen | Récupérer tous les PDF de l'ancien site → avancé en Phase 4, étape 7 | ➡️ |
 | 165 | Gwen | HEIC non supporté par Sharp | ❌ |
 | 166 | Gwen | Compte admin + compte invité (rôles) | ❌ |
-| 167 | Gwen | Tooltips stylées dashboard (au lieu du title natif du navigateur) | ❌ |
-| 168 | Gwen | Scroll restauré au mauvais endroit sur F5 (pages avec chargement API/images dynamique, ex: Home) | ❌ |
-| 169 | Gwen | Découper api.js en plusieurs fichiers par domaine (services/api/missions.js, locations.js, etc. + client.js commun pour authFetch) — pas nécessaire mais plus propre/maintenable pour un vrai projet (+ autre fichier de + de 300-500 lignes selon les bonnes pratiques) | ❌ |
-| 171 | Gwen | Fabrique générique createResourceApi('team-members') pour générer les 6 fonctions CRUD standard (fetch/create/update/toggle/hardDelete) au lieu de les dupliquer par domaine — plus avancé, pas nécessaire pour la taille actuelle du projet | ❌ |
+| 167 | Gwen | Infobulles stylées dans le dashboard (au lieu du `title` natif) | ❌ |
+| 168 | Gwen | Défilement restauré au mauvais endroit après F5 (pages à chargement dynamique) | ❌ |
+| 169 | Gwen | Découper `api.js` par domaine → fait en 128 | ➡️ |
+| 171 | Gwen | Fabrique générique `createResourceApi('team-members')` pour les fonctions CRUD standard | ❌ |

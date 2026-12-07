@@ -3,9 +3,10 @@
 
 // ── React
 import { useState, useEffect, useRef } from 'react'
+import useRefreshOnFocus from '../hooks/useRefreshOnFocus'
 
 // ── Router
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 
 // ── API ──
 import { fetchMissions, fetchTestimonials, fetchFieldActions, fetchServiceCiviqueGallery, fetchTypeGallery } from '../services/api'
@@ -36,7 +37,13 @@ import {
   IconHand, IconPeople, IconHeart, IconLeaf, IconPayment
 } from '../utils/icons'
 
+// ── Référencement
+import useSEO from '../hooks/useSEO'
+
 function Missions() {
+  // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
+  useSEO({ title: 'Nos missions', description: "Volontariat international, Service Civique, groupes jeunes et congés solidaires : découvrez les missions humanitaires et environnementales proposées par Sens Solidaires.", image: '/images/design/hero/hero-missions.webp' })
+
   const [missions, setMissions] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -66,6 +73,7 @@ function Missions() {
     }, 50)
   }
 
+  const refreshKey = useRefreshOnFocus()
   useEffect(() => {
     const loadMissions = async () => {
       try {
@@ -78,15 +86,15 @@ function Missions() {
       }
     }
     loadMissions()
-  }, [])
+  }, [refreshKey])
 
   useEffect(() => {
     fetchTestimonials().then(setTestimonials).catch(console.error)
-  }, [])
+  }, [refreshKey])
 
   useEffect(() => {
     fetchFieldActions().then(setActions).catch(console.error)
-  }, [])
+  }, [refreshKey])
 
   useEffect(() => {
     if (activeFilter) {
@@ -96,15 +104,15 @@ function Missions() {
 
   useEffect(() => {
     fetchServiceCiviqueGallery().then(setServiceCiviqueGallery).catch(console.error)
-  }, [])
+  }, [refreshKey])
 
   useEffect(() => {
     fetchTypeGallery('groupe_jeunes').then(setGroupeJeunesGallery).catch(console.error)
-  }, [])
+  }, [refreshKey])
 
   useEffect(() => {
     fetchTypeGallery('conge_solidaire').then(setCongeSolidaireGallery).catch(console.error)
-  }, [])
+  }, [refreshKey])
 
   if (loading) return <p className="text-body text-primary/50 italic p-12">Chargement...</p>
   if (error) return <p className="text-body text-accent p-12">Erreur : {error}</p>
@@ -180,7 +188,7 @@ function Missions() {
 
       {/* ── Hero immersif ── */}
       <HeroPage
-        image="/images/design/hero/hero-missions.jpg"
+        image="/images/design/hero/hero-missions.webp"
         title="Partez en mission et agissez concrètement"
         subtitle="Parce que l'engagement est ouvert à tous, nos missions s'adaptent à chaque profil : seul, à deux, en groupe, en famille ou avec votre entreprise, vivez une expérience humaine et solidaire au service de projets utiles et durables."
       />
@@ -225,7 +233,7 @@ function Missions() {
           title="Je pars en mission individuelle"
           audience="Pour les volontaires individuels"
           description="Vivez une expérience utile, authentique et accessible à tous."
-          decorImage="/images/design/ui/one-line-1.png"
+          decorImage="/images/design/ui/one-line-1.webp"
           image="/images/placeholders/placeholder-photo.webp"
           imageAlt="Volontariat individuel"
           carouselTitle="Où partir ?"
@@ -278,7 +286,7 @@ function Missions() {
           title="Je m'engage en Service Civique à l'international"
           audience="Pour les 16 à 25 ans"
           description="Vivez une expérience de plusieurs mois en France et à l'international tout en développant vos compétences et votre engagement."
-          decorImage="/images/design/ui/one-line-2.png"
+          decorImage="/images/design/ui/one-line-2.webp"
           image="/images/placeholders/placeholder-photo.webp"
           imageAlt="Service civique"
           introSlot={
@@ -346,9 +354,7 @@ function Missions() {
                     Découvrez les retours de nos volontaires en service civique.
                   </p>
                 </div>
-                <Link to="/temoignages?type=service_civique">
-                  <Button label="Voir tous les témoignages →" variant="primary" />
-                </Link>
+                <Button to="/temoignages?type=service_civique" label="Voir tous les témoignages →" variant="primary" />
               </div>
               <Carousel
                 items={testimonialsServiceCivique.slice(0, 10)}
@@ -404,7 +410,7 @@ function Missions() {
                 showPagination={true}
                 color="primary"
                 renderSlide={(item) => (
-                  <img src={item.file_url} alt={item.label || ''} className="w-full h-56 object-cover rounded-xl" />
+                  <img loading="lazy" src={item.file_url} alt={item.label || ''} className="w-full h-56 object-cover rounded-xl" />
                 )}
               />
             </div>
@@ -418,6 +424,7 @@ function Missions() {
             >
               <div className="flex flex-col lg:flex-row gap-md">
                 <img
+                  loading="lazy"
                   src={selectedCountryCard.photo_hero_url}
                   alt={selectedCountryCard.photo_hero_alt || selectedCountryCard.title}
                   className="w-full lg:w-[280px] h-64 object-cover rounded-xl shrink-0"
@@ -442,7 +449,7 @@ function Missions() {
           title="Je pars avec mon groupe"
           audience="Pour les lycées, MJC et structures de jeunesse"
           description="Construisez avec votre établissement ou votre structure jeunesse un projet collectif de solidarité internationale au Kenya ou au Sénégal."
-          decorImage="/images/design/ui/one-line-3.png"
+          decorImage="/images/design/ui/one-line-3.webp"
           image="/images/placeholders/placeholder-photo.webp"
           imageAlt="Mission groupe jeunes"
           introSlot={
@@ -497,9 +504,7 @@ function Missions() {
                     Rencontres, découvertes, projets de terrain, moments de partage... découvrez quelques souvenirs de nos missions de groupe au Kenya et au Sénégal.
                   </p>
                 </div>
-                <Link to="/temoignages?type=groupe_jeunes">
-                  <Button label="Voir tous les témoignages →" variant="primary" />
-                </Link>
+                <Button to="/temoignages?type=groupe_jeunes" label="Voir tous les témoignages →" variant="primary" />
               </div>
               <Carousel
                 items={testimonialsGroupeJeunes.slice(0, 10)}
@@ -555,7 +560,7 @@ function Missions() {
                 showPagination={true}
                 color="primary"
                 renderSlide={(item) => (
-                  <img src={item.file_url} alt={item.label || ''} className="w-full h-56 object-cover rounded-xl" />
+                  <img loading="lazy" src={item.file_url} alt={item.label || ''} className="w-full h-56 object-cover rounded-xl" />
                 )}
               />
             </div>
@@ -572,7 +577,7 @@ function Missions() {
           title="J'agis avec mon entreprise"
           audience="Pour les salariés et les entreprises"
           description="Une expérience humaine forte pour les salariés et un engagement concret pour les entreprises."
-          decorImage="/images/design/ui/one-line-4.png"
+          decorImage="/images/design/ui/one-line-4.webp"
           image="/images/placeholders/placeholder-photo.webp"
           imageAlt="Congé de solidarité"
           introSlot={
@@ -608,9 +613,7 @@ function Missions() {
                     Découvrez quelques moments vécus lors de nos missions solidaires réalisées avec des entreprises partenaires au Kenya et au Sénégal.
                   </p>
                 </div>
-                <Link to="/temoignages?type=conge_solidaire">
-                  <Button label="Voir tous les témoignages →" variant="primary" />
-                </Link>
+                <Button to="/temoignages?type=conge_solidaire" label="Voir tous les témoignages →" variant="primary" />
               </div>
               <Carousel
                 items={testimonialsCongeSolidaire.slice(0, 10)}
@@ -666,7 +669,7 @@ function Missions() {
                 showPagination={true}
                 color="primary"
                 renderSlide={(item) => (
-                  <img src={item.file_url} alt={item.label || ''} className="w-full h-56 object-cover rounded-xl" />
+                  <img loading="lazy" src={item.file_url} alt={item.label || ''} className="w-full h-56 object-cover rounded-xl" />
                 )}
               />
             </div>

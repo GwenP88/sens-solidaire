@@ -3,6 +3,7 @@
 
 // ── React
 import { useState, useEffect } from 'react'
+import useRefreshOnFocus from '../hooks/useRefreshOnFocus'
 
 // ── Router
 import { useParams } from 'react-router-dom'
@@ -17,18 +18,26 @@ import HeroPage from '../components/layout/HeroPage'
 import Button from '../components/ui/Button'
 import ScrollToTop from '../components/ui/ScrollToTop'
 import CTASection from '../components/ui/CTASection'
+import TexteMisEnForme from '../components/ui/TexteMisEnForme'
+
+// ── Référencement
+import useSEO from '../hooks/useSEO'
 
 function EducationDetail() {
   const { slug } = useParams()
   const [item, setItem] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  const refreshKey = useRefreshOnFocus()
   useEffect(() => {
     fetchEducationItemBySlug(slug)
       .then(setItem)
       .catch(console.error)
       .finally(() => setLoading(false))
-  }, [slug])
+  }, [slug, refreshKey])
+
+  // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
+  useSEO({ title: item?.title, description: item?.content, image: item?.image_url })
 
   if (loading) return <p className="text-body text-primary/50 italic p-12">Chargement...</p>
   if (!item) return (
@@ -43,7 +52,7 @@ function EducationDetail() {
 
       {/* ── Hero immersif ── */}
       <HeroPage
-        image={item.image_url || '/images/design/hero/hero-education.jpg'}
+        image={item.image_url || '/images/design/hero/hero-education.webp'}
         title={item.title}
         tags={item.public?.split(',').map(p => p.trim())}
       />
@@ -62,10 +71,9 @@ function EducationDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
 
           {/* Colonne contenu — 2/3 */}
-          <div className="lg:col-span-2 flex flex-col gap-sm">
-            {item.content?.split('\n\n').map((para, i) => (
-              <p key={i} className="text-body text-primary/80">{para}</p>
-            ))}
+          {/* Même mise en forme que les sections : ligne vide = paragraphe, « - » = puce */}
+          <div className="lg:col-span-2">
+            <TexteMisEnForme texte={item.content} />
           </div>
 
           {/* Aside — infos clés + CTA */}
@@ -78,13 +86,9 @@ function EducationDetail() {
               {item.duration && <p><strong>Durée :</strong> {item.duration}</p>}
             </div>
             {item.external_url && (
-              <a href={item.external_url} target="_blank" rel="noopener noreferrer">
-                <Button label="Télécharger la fiche →" variant="primary" fullWidth />
-              </a>
+              <Button href={item.external_url} label="Télécharger la fiche →" variant="primary" fullWidth />
             )}
-            <a href="/contact">
-              <Button label="Nous contacter →" variant="secondary" fullWidth />
-            </a>
+            <Button to="/contact" label="Nous contacter →" variant="secondary" fullWidth />
           </aside>
 
         </div>

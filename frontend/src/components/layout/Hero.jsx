@@ -6,7 +6,7 @@ import Button from '../ui/Button'
 
 function Hero() {
   return (
-    <section className="relative w-full h-screen flex items-end" style={{ backgroundImage: `url(/images/design/hero/hero-home.jpg)`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <section className="relative w-full h-screen flex items-end" style={{ backgroundImage: `url(/images/design/hero/hero-home.webp)`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Overlay sombre */}
       <div className="absolute inset-0 bg-black/50"></div>
       {/* gap-sm gère l'espacement entre tous les enfants — text-eyebrow et text-lead
@@ -30,9 +30,7 @@ function Hero() {
 
         {/* Boutons CTA */}
         <div className="flex gap-sm">
-          <a href="/missions">
-            <Button label="Partir en mission →" variant="primary" />
-          </a>
+          <Button to="/missions" label="Partir en mission →" variant="primary" />
         </div>
 
       </div>

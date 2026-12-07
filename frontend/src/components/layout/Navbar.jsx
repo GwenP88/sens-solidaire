@@ -7,6 +7,7 @@
 
 // ── React
 import { useState, useRef, useEffect } from 'react'
+import useRefreshOnFocus from '../../hooks/useRefreshOnFocus'
 
 // ── Router
 import { useLocation, Link } from 'react-router-dom'
@@ -66,11 +67,12 @@ function Navbar() {
   const isOnApropos  = location.pathname.startsWith('/a-propos') || location.pathname.startsWith('/equipe')
 
   // ── Fetch des missions volontariat individuel au montage ──
+  const refreshKey = useRefreshOnFocus()
   useEffect(() => {
     fetchMissions({ type: 'volontariat_individuel' })
       .then(data => setMissionsNav(data ?? []))
       .catch(() => {}) // silencieux — la navbar ne doit jamais planter
-  }, [])
+  }, [refreshKey])
 
   // ── Fermeture complète du menu mobile ──
   const handleMobileNav = () => {
@@ -92,7 +94,8 @@ function Navbar() {
         {/* ── Logo ── */}
         <Link to="/">
           <div className="bg-white/40 rounded-full p-1">
-            <img src="/logo.png" alt="Sens Solidaires" className="h-12 md:h-14" />
+            {/* width / height : réservent la place du logo avant son chargement (pas de décalage de la page) */}
+            <img src="/logo.webp" alt="Sens Solidaires" width="160" height="160" className="h-12 md:h-14 w-auto" />
           </div>
         </Link>
 
@@ -104,9 +107,10 @@ function Navbar() {
           {/* ── Accueil ── */}
           <Link
             to="/"
+            aria-label="Accueil"
             className={`link-nav text-surface hover:text-accent font-bold ${location.pathname === '/' ? 'underline underline-offset-4' : ''}`}
           >
-            <GrHomeRounded />
+            <GrHomeRounded aria-hidden="true" />
           </Link>
 
           {/* ── DROPDOWN "NOS MISSIONS" — 2 colonnes ── */}
@@ -215,9 +219,7 @@ function Navbar() {
             FR <IoChevronDownSharp className="text-xs" />
           </button>
           */}
-          <Link to="/soutenir">
-            <Button label="Faire un don" variant="primary" />
-          </Link>
+          <Button to="/soutenir" label="Faire un don" variant="primary" />
           <button
             className="lg:hidden text-surface text-2xl"
             onClick={() => {

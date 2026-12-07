@@ -1,18 +1,46 @@
-# Guide de style — Sens Solidaire
-## Système de design · Frontend React + Tailwind CSS v4
+# Guide de style — Sens Solidaires
+
+Design system du site (React + Tailwind CSS v4). Source de vérité : `frontend/src/index.css` (bloc `@theme` pour les couleurs et polices, blocs `@utility` pour les styles réutilisables). En cas d'écart entre ce guide et `index.css`, c'est `index.css` qui fait foi.
 
 ---
 
-## Palette de couleurs
+## Couleurs du site public
+
+Trois palettes sont écrites dans `index.css` ; seule la **palette 2 (bleu-vert et terracotta)** est active, les deux autres sont en commentaire. Toujours utiliser les tokens, jamais de code hexadécimal en dur.
 
 | Token | Valeur | Usage |
 |---|---|---|
-| `primary` | `#143601` | Textes, titres, bordures |
-| `accent` | `#A44A2F` | Terracotta — boutons primaires, icônes non inclus, bordures programme |
-| `accent-2` | `#2F8A3A` | Vert — boutons secondaires, icônes inclus, pourcentages frais |
-| `surface` | `#F8F6F1` | Fond clair principal |
-| `surface-mid` | `#E8DFD1` | Fond clair secondaire |
-| `surface-dark` | `#D9CBB8` | Fond clair tertiaire, bordures subtiles |
+| `primary` | `#2F5D62` | textes, titres, fonds sombres, boutons secondaires |
+| `accent` | `#A44A2F` | terracotta : boutons principaux (appels à l'action) |
+| `accent-2` | `#1F4D3A` | accent secondaire, fonds de sections foncées |
+| `dark` | `#0D2B30` | fond très sombre (pied de page) |
+| `surface` | `#F8F6F1` | fond clair principal |
+| `surface-mid` | `#E8DFD1` | fond clair secondaire |
+| `surface-dark` | `#D9CBB8` | fond clair tertiaire, bordures discrètes |
+
+## Couleurs du dashboard
+
+Le dashboard a sa propre palette, plus neutre :
+
+| Token | Usage |
+|---|---|
+| `dash-action` | action principale, navigation |
+| `dash-editorial` | médias, contenu éditorial |
+| `dash-success` | actif, publié, succès |
+| `dash-warning` | attention, temporaire |
+| `dash-danger` | danger, erreur |
+| `dash-title` | titres |
+| `dash-text` | texte courant, libellés |
+| `dash-legend` | texte secondaire, aides, légendes |
+
+## Contraste (WCAG AA : 4,5 pour 1 minimum)
+
+| Fond | Opacité minimale du texte |
+|---|---|
+| clair (`surface`, `surface-mid`) | `text-primary/90` (`/80` ne passe pas sur `surface`) |
+| foncé (`primary`, `accent-2`) | `text-surface/80` |
+
+Couleur venant de la base de données : `style={{ color: ... }}`. Tailwind v4 ne génère pas de classe à l'exécution.
 
 ---
 
@@ -20,196 +48,134 @@
 
 | Famille | Token | Usage |
 |---|---|---|
-| Lora | `font-heading` | Titres H1, H2, H3 |
-| Source Sans 3 | `font-body` | Corps de texte, labels, légendes |
+| Lora | `font-heading` | titres |
+| Source Sans 3 | `font-body` | texte courant, libellés, légendes |
+
+### Utilitaires de texte
+
+Les tailles s'adaptent toutes seules à l'écran (375 / 768 / 1024 / 1280). La couleur s'ajoute à côté (`text-primary`, `text-surface`…).
+
+| Utilitaire | Usage |
+|---|---|
+| `h1-style` | titre du hero (un seul par page) |
+| `h2-style` | titre de section |
+| `h3-style` | sous-titre, titre de carte |
+| `text-lead` | accroche sous un titre |
+| `text-body` | texte courant |
+| `text-caption` | légende |
+| `text-eyebrow` | surtitre au-dessus d'un titre |
+| `text-label` | libellé |
+| `text-mention` | mention discrète |
+| `text-stat` | chiffre clé |
+| `text-badge` | badge |
+| `text-brand` | nom de l'association |
+| `section-subtitle` | sous-titre de section |
+| `rich-text` | conteneur d'un texte avec paragraphes et listes |
+
+**Règle** : les marges après les titres et les textes sont **intégrées dans les utilitaires**. Ne pas ajouter de `mb-4`, `mb-8`… à côté.
 
 ---
 
-## Hiérarchie typographique
+## Liens
 
-### H1 — Titre hero
-```
-font-heading font-bold text-surface
-(taille définie dans HeroPage)
-```
+| Utilitaire | Usage |
+|---|---|
+| `link-nav` | menu principal |
+| `link-footer` | pied de page |
+| `link-inline` | lien dans un texte |
+| `link-cta` | lien d'appel à l'action |
 
-### H2 — Titre de section
-```
-section-title text-[couleur] mb-4
-```
-> `section-title` = Lora bold 2.25rem défini dans index.css
-
-### H3 — Sous-titre de bloc
-```
-font-heading font-bold text-[couleur] text-base mb-2
-```
-
-### Paragraphe intro (sous le H2)
-```
-font-body text-sm text-[couleur]/60 mb-8
-```
-
-### Paragraphe subtitle (section-header)
-```
-font-body text-[couleur]/80
-```
-
-### Texte courant
-```
-font-body text-sm text-[couleur]/80 leading-relaxed
-```
-
-### Texte secondaire
-```
-font-body text-sm text-[couleur]/60
-```
-
-### Texte discret / mentions légales
-```
-font-body text-xs text-[couleur]/40 italic
-```
-
-### Label fort (tableau, badge)
-```
-font-body text-sm font-semibold text-[couleur]
-```
-
----
-
-## Opacités de couleur
-
-### Sur fond clair (`bg-surface`, `bg-surface-mid`, `bg-surface-dark`)
-
-| Niveau | Classe | Usage |
-|---|---|---|
-| Principal | `text-primary` | Titres, labels forts |
-| Courant | `text-primary/80` | Corps de texte |
-| Secondaire | `text-primary/60` | Paragraphes intro, textes d'appui |
-| Discret | `text-primary/40` | Mentions légales, placeholders, italiques |
-
-### Sur fond foncé (`bg-accent-2`, `bg-primary`)
-
-| Niveau | Classe | Usage |
-|---|---|---|
-| Principal | `text-surface` | Titres |
-| Courant | `text-surface/80` | Corps de texte |
-| Secondaire | `text-surface/60` | Paragraphes intro |
-| Discret | `text-surface/40` | Mentions, légendes |
+Lien interne : `<Link>` (React Router). Lien externe : `<a target="_blank" rel="noopener noreferrer">`.
 
 ---
 
 ## Espacements
 
-### Sections
-```
-section-padding = padding: 4rem 6rem (défini dans index.css)
-```
-
-### Espacement interne des sections
-
-| Élément | Classe |
+| Utilitaire | Usage |
 |---|---|
-| Après H2 | `mb-4` |
-| Après paragraphe intro | `mb-8` |
-| Après H3 | `mb-2` |
-| Gap entre colonnes | `gap-8` ou `gap-12` |
-| Gap entre cards | `gap-6` ou `gap-8` |
+| `padding-x` | marges latérales de toutes les zones (hero, sections, filtres, menu d'ancres) |
+| `padding-y` | marges haut et bas des sections de contenu |
+| `hero-py` | hero de l'accueil |
+| `hero-page-py` | hero des autres pages |
+| `filter-py` | barres de filtres et menu d'ancres |
+| `scroll-pb` | zones à défilement horizontal |
+
+### Écart entre les blocs
+
+Toujours l'un de ces 4 niveaux, jamais un `gap-X` inventé :
+
+| Utilitaire | Valeur | Usage |
+|---|---|---|
+| `gap-xs` | 0,5 rem | éléments très proches (icône et texte) |
+| `gap-sm` | 1 rem | intérieur d'une carte |
+| `gap-md` | 1,5 rem | entre les cartes d'une grille |
+| `gap-lg` | 2 rem (3 rem dès 1024 px) | entre les grands blocs d'une section |
+
+Si une valeur sert à deux endroits ou plus, elle devient un utilitaire dans `index.css`.
 
 ---
 
-## Boutons
+## Mise en page
 
-| Variante | Fond | Texte | Hover |
-|---|---|---|---|
-| `primary` | `accent` (terracotta) | `surface` | Inversion |
-| `secondary` | `primary` (vert foncé) | `surface` | Inversion |
+| Utilitaire | Usage |
+|---|---|
+| `section-header` | en-tête de section : titre à gauche, bouton à droite (empilés sur mobile) |
+| `grid-cards-2` | grille de 1 colonne, puis 2 dès 1024 px |
+| `grid-cards-3` | 1 colonne, puis 2 (768 px), puis 3 (1024 px) |
+| `grid-cards-4` | 2 colonnes, puis 4 dès 1024 px |
 
-Props : `label`, `variant`, `fullWidth`
-
-> ⚠️ Toujours utiliser la prop `label` — pas `children`
-
----
-
-## Cards & blocs
-
-```
-bg-surface rounded-xl p-4      → card légère sur fond mid
-bg-surface rounded-xl p-6      → card contenu riche
-bg-surface-mid rounded-xl p-4  → card sur fond clair
-```
+Alternance des fonds recommandée : `bg-surface-mid` → `bg-surface` → `bg-surface-mid` → … → `bg-accent-2`.
 
 ---
 
-## Carousel
+## Composants
 
-Props disponibles :
+### Button (`components/ui/Button.jsx`)
 
-| Prop | Type | Défaut | Description |
-|---|---|---|---|
-| `items` | array | — | Données à afficher |
-| `renderSlide` | function | — | Rendu de chaque slide |
-| `slidesPerView` | number | `3` | Slides visibles |
-| `spaceBetween` | number | `24` | Espacement px |
-| `showPagination` | boolean | `false` | Afficher les dots |
-| `color` | `"primary"` / `"surface"` | `"primary"` | Couleur des dots et flèches |
+| Prop | Rôle |
+|---|---|
+| `label` | texte du bouton (pas de `children`) |
+| `variant` | `primary` (terracotta), `secondary` (bleu-vert), `light` (clair) |
+| `to` | lien interne : rendu en `<Link>` |
+| `href` | lien externe : rendu en `<a>`, nouvel onglet |
+| `fullWidth`, `className`, `type`, `disabled`, `onClick` | apparence et comportement |
 
-> `color="surface"` → sur fond foncé (`bg-accent-2`, `bg-primary`)  
-> `color="primary"` → sur fond clair
+Ne jamais placer un `<Button>` à l'intérieur d'un `<a>` ou d'un `<Link>` : utiliser `to` ou `href`.
 
----
+### Carousel (`components/ui/Carousel.jsx`)
 
-## Alternance des fonds de section
+| Prop | Rôle |
+|---|---|
+| `items` | données à afficher |
+| `renderSlide` | rendu d'une diapositive |
+| `showPagination` | points de pagination (`false` par défaut) |
+| `color` | `primary` sur fond clair, `surface` sur fond foncé |
 
-Pattern recommandé pour éviter la monotonie visuelle :
+Le défilement en boucle n'est activé qu'à partir de 6 éléments ; les flèches sont masquées s'il y a peu d'éléments.
 
-```
-bg-surface-mid  →  bg-surface  →  bg-surface-mid  →  bg-surface  →  bg-accent-2
-```
+### Section ODD
 
----
+`SectionODD` (Notre impact, Éducation) et `BandeauODD` (accueil, version compacte). Ne pas recopier le bloc dans une page.
 
-## Rich text (HTML depuis BDD)
+### Vidéos
 
-Classe à appliquer sur le wrapper : `rich-text`
+`YouTubeSlide` (miniature, aucun lecteur avant le clic) et `YouTubeModal` (lecteur `youtube-nocookie`).
 
-Définie dans `index.css` :
-```css
-.rich-text ul { list-style: disc; padding-left: 1.5rem; }
-.rich-text li { margin-bottom: 0.4rem; }
-.rich-text p  { margin-bottom: 0.75rem; }
-```
+### Formulaires et modales du dashboard
 
-Champs concernés : `volunteer_role`, `health_info`, `admin_info`
+- Formulaires : `components/admin/FormElements.jsx` (`FormSection`, `Field`, `TextareaField`, `FormActionBar`, `ShortDescriptionPreview`) et `AdminFileUpload`. Erreurs affichées sous chaque champ, astérisque sur les champs obligatoires.
+- Modales : `DashboardModal`, `ConfirmModal`, `ErrorModal`. Jamais d'`alert` ni de `window.confirm`.
 
 ---
 
 ## Icônes
 
-Toutes centralisées dans `utils/icons.js` — une seule source de vérité.
-
-| Export | Icône | Usage |
-|---|---|---|
-| `IconClock` | FiClock | Durée |
-| `IconPin` | IoIosPin | Lieu |
-| `IconMoney` | BiCoinStack | Prix |
-| `IconCheck` | FaRegCheckCircle | Inclus |
-| `IconTimes` | FaRegTimesCircle | Non inclus |
-| `IconFlight` | FaPlaneDeparture | Départ / vol |
-| `IconContact` | FaEnvelope | Contact |
-| `IconBooking` | FaMapMarkerAlt | Réservation |
-| `IconPayment` | FaCreditCard | Paiement |
-| `IconContract` | FaFileContract | Convention |
-| `IconGuide` | FaBook | Guide pratique |
-| `IconFileMission` | FaFileAlt | Fiche mission |
-
-> ⚠️ Ne jamais importer directement depuis `react-icons` dans les composants — toujours passer par `utils/icons.js`
+Les icônes métier (durée, lieu, prix, inclus, non inclus…) sont centralisées dans `utils/icons.js`. Une nouvelle icône utilisée à plusieurs endroits y est ajoutée.
 
 ---
 
-## Règles générales
+## Images
 
-- Couleurs dynamiques → toujours `style={{}}` inline (Tailwind v4 ne génère pas de classes dynamiques)
-- Tailwind v4 → config via `@theme` dans `index.css`, pas de `tailwind.config.js`
-- Commits → toujours en français, une seule ligne
-- Images publiques → `/frontend/public/images/`
-- Images locations → `/frontend/public/images/locations/`
+- Images statiques : `frontend/public/images/`, référencées en `.webp` (produites par `scripts/optimize-images.js`).
+- Toujours un texte alternatif, et `width` / `height` sur les images au-dessus de la ligne de flottaison (pas de décalage de la page au chargement).
+- `loading="lazy"` sur les images du site public, sauf le logo.

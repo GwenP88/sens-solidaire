@@ -3,6 +3,7 @@
 
 // ── React
 import { useState, useEffect } from 'react'
+import useRefreshOnFocus from '../hooks/useRefreshOnFocus'
 
 // ── API
 import { fetchMediaPosts } from '../services/api'
@@ -21,19 +22,26 @@ import MediaCard from '../components/media/MediaCard'
 // ── Utils
 import { FILTER_CONFIG_MEDIAS } from '../utils/filters'
 
+// ── Référencement
+import useSEO from '../hooks/useSEO'
+
 function MediaEtActualites() {
+  // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
+  useSEO({ title: 'Médias & actualités', description: "Articles, vidéos, newsletters et passages dans les médias : suivez l'actualité de l'association Sens Solidaires." })
+
   // ── État local — articles + chargement + filtres actifs
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState({})
 
   // ── Chargement des articles depuis l'API au montage
+  const refreshKey = useRefreshOnFocus()
   useEffect(() => {
     fetchMediaPosts()
       .then(data => setPosts(data))
       .catch(err => console.error(err))
       .finally(() => setLoading(false))
-  }, [])
+  }, [refreshKey])
 
   // ── Mise à jour d'un filtre individuel
   const handleFilter = (key, value) => {
@@ -52,7 +60,7 @@ function MediaEtActualites() {
 
       {/* ── Hero immersif ── */}
       <HeroPage
-        image="/images/design/hero/hero-home.jpg"
+        image="/images/design/hero/hero-home.webp"
         title="Médias & Actualités"
         subtitle="Restez informés des dernières nouvelles de l'association, de nos missions et de nos actions sur le terrain."
       />

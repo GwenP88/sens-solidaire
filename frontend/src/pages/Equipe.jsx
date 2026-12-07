@@ -3,6 +3,7 @@
 
 // ── React
 import { useState, useEffect } from 'react'
+import useRefreshOnFocus from '../hooks/useRefreshOnFocus'
 
 // ── API
 import { fetchTeamMembers, fetchDelegations } from '../services/api'
@@ -19,6 +20,9 @@ import AnchorNav from '../components/navigation/AnchorNav'
 import TeamMemberCard from '../components/team/TeamMemberCard'
 import DelegationCard from '../components/team/DelegationCard'
 
+// ── Référencement
+import useSEO from '../hooks/useSEO'
+
 // ── Sections de l'AnchorNav
 const ANCHOR_SECTIONS = [
   { label: "Direction",                id: "direction"   },
@@ -29,6 +33,9 @@ const ANCHOR_SECTIONS = [
 ]
 
 function Equipe() {
+  // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
+  useSEO({ title: 'Notre équipe', description: "Les bénévoles et professionnels qui font vivre Sens Solidaires, en France, en Suisse et sur le terrain." })
+
   // ── État local — membres par catégorie + délégations
   const [direction, setDirection] = useState([])
   const [bureau, setBureau] = useState([])
@@ -37,20 +44,21 @@ function Equipe() {
   const [delegations, setDelegations] = useState([])
 
   // ── Chargement de toutes les données en parallèle au montage
+  const refreshKey = useRefreshOnFocus()
   useEffect(() => {
     fetchTeamMembers('direction').then(setDirection).catch(console.error)
     fetchTeamMembers('bureau').then(setBureau).catch(console.error)
     fetchTeamMembers('ca').then(setCa).catch(console.error)
     fetchTeamMembers('egalement').then(setEgalement).catch(console.error)
     fetchDelegations().then(setDelegations).catch(console.error)
-  }, [])
+  }, [refreshKey])
 
   return (
     <div className="bg-surface min-h-screen">
 
       {/* ── Hero immersif ── */}
       <HeroPage
-        image="/images/design/hero/hero-missions.jpg"
+        image="/images/design/hero/hero-missions.webp"
         title="Notre équipe"
         subtitle="Des femmes et des hommes engagés, en France et à l'international, pour un monde plus juste et la protection de la biodiversité."
       />

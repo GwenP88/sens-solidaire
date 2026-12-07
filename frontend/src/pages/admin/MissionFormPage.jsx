@@ -304,6 +304,11 @@ function MissionFormPage() {
       navigate('/admin/missions')
     } catch (err) {
       setError(err.message)
+      // Adresse de page déjà prise : le message reste en haut, et le champ
+      // concerné est encadré en rouge (sans texte dessous) pour le repérer
+      if (err.code === 'SLUG_TAKEN') {
+        setFieldErrors(prev => ({ ...prev, slug: true }))
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } finally {
       setSubmitting(false)
