@@ -1,3 +1,6 @@
+// src/routes/adminFieldActionRoutes.js
+// Routes ADMIN des actions terrain (/api/admin/field-actions) : liste, détail, création, modification, photos, publication, suppression. Protégées par authMiddleware.
+
 import express from 'express'
 import authMiddleware from '../middlewares/authMiddleware.js'
 import {

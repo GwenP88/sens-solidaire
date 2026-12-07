@@ -1,3 +1,6 @@
+// src/routes/adminDelegationRoutes.js
+// Routes ADMIN des délégations (/api/admin/delegations) : détail, création, modification (liste et suppression : tâche 184). Protégées par authMiddleware.
+
 import express from 'express'
 import authMiddleware from '../middlewares/authMiddleware.js'
 import {

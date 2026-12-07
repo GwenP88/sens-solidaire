@@ -1,3 +1,6 @@
+// src/routes/adminMissionReportRoutes.js
+// Routes ADMIN des rapports de mission (/api/admin/mission-reports) : liste, détail, création, modification, publication, suppression. Protégées par authMiddleware.
+
 import express from 'express'
 import authMiddleware from '../middlewares/authMiddleware.js'
 import {

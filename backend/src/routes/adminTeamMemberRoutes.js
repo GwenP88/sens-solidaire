@@ -1,3 +1,6 @@
+// src/routes/adminTeamMemberRoutes.js
+// Routes ADMIN des membres de l'équipe (/api/admin/team-members) : liste, détail, création, modification, publication, suppression. Protégées par authMiddleware.
+
 import express from 'express'
 import authMiddleware from '../middlewares/authMiddleware.js'
 import {

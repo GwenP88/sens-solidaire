@@ -1,3 +1,7 @@
+// BaseContentCard.jsx
+// Composant de base — carte image + contenu (empilés sur mobile et desktop, côte à côte sur tablette)
+// Utilisé par : ImpactCard, EducationCard, RapportCard
+
 function BaseContentCard({
   image,
   fallbackImage = '/images/placeholders/placeholder-action-1.webp',

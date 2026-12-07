@@ -1,3 +1,6 @@
+// src/routes/adminActivityReportRoutes.js
+// Routes ADMIN des rapports d'activité (/api/admin/activity-reports) : liste, détail, création, modification, publication, suppression. Protégées par authMiddleware.
+
 import express from 'express'
 import authMiddleware from '../middlewares/authMiddleware.js'
 import {

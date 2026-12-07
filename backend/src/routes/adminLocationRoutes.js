@@ -1,3 +1,6 @@
+// src/routes/adminLocationRoutes.js
+// Routes ADMIN des lieux (/api/admin/locations) : liste, détail, création, modification, photos, publication, suppression. Protégées par authMiddleware.
+
 import express from 'express'
 import authMiddleware from '../middlewares/authMiddleware.js'
 import {
