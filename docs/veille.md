@@ -97,7 +97,6 @@ Entrées reconstituées à partir du journal de bord et de l'historique Git, san
 | Point | Suite prévue |
 |---|---|
 | Jeton d'accès conservé en `localStorage` | Exposition limitée par sa durée de 15 minutes ; à réévaluer pendant l'audit de sécurité (tâche 192) |
-| Messages d'erreur masqués en production | À corriger pour garder les erreurs de saisie lisibles, sans exposer les erreurs internes (tâche 190) |
 | `effect` (high) via l'outil Prisma | Mettre à jour Prisma dès qu'une version corrigée sort |
 | Node.js 20 en fin de support | Passer à une LTS maintenue avant le déploiement |
 | Content-Security-Policy de production | Autoriser `i.ytimg.com` et `www.youtube-nocookie.com` (vidéos des articles) |
