@@ -15,18 +15,18 @@ import { fetchMissions, fetchTestimonials, fetchFieldActions, fetchServiceCiviqu
 import HeroPage from '../components/layout/HeroPage'
 
 // ── Composants UI
-import Button from '../components/ui/Button'
 import Carousel from '../components/ui/Carousel'
 import FilterChips from '../components/navigation/FilterChips'
 import ScrollToTop from '../components/ui/ScrollToTop'
 import Modal from '../components/ui/Modal'
 
 // ── Composants métier ──
-import ImpactCard from '../components/actions/ImpactCard'
 import MissionCard from '../components/missions/MissionCard'
 import MissionSection from '../components/missions/MissionSection'
+import MissionTypeActions from '../components/missions/MissionTypeActions'
+import MissionTypeGallery from '../components/missions/MissionTypeGallery'
+import MissionTypeTestimonials from '../components/missions/MissionTypeTestimonials'
 import SubsectionEyebrow from '../components/missions/SubsectionEyebrow'
-import TestimonialCard from '../components/testimonials/TestimonialCard'
 
 // ── Utils
 import { getDuration, TYPE_LABELS } from '../utils/missions'
@@ -344,77 +344,15 @@ function Missions() {
             </div>
           )}
 
-          {/* Témoignages — masqué si aucun témoignage approuvé pour ce type */}
-          {testimonialsServiceCivique.length > 0 && (
-            <div className="mt-12 bg-primary rounded-2xl p-6 lg:p-10">
-              <div className="flex flex-col lg:flex-row items-start justify-between gap-sm mb-8">
-                <div>
-                  <h3 className="h3-style text-surface mb-0">Ils ont vécu l'aventure</h3>
-                  <p className="text-body text-surface/60">
-                    Découvrez les retours de nos volontaires en service civique.
-                  </p>
-                </div>
-                <Button to="/temoignages?type=service_civique" label="Voir tous les témoignages →" variant="primary" />
-              </div>
-              <Carousel
-                items={testimonialsServiceCivique.slice(0, 10)}
-                showPagination={true}
-                color="surface"
-                renderSlide={(t) => (
-                  <TestimonialCard
-                    quote={t.content}
-                    name={t.author_name}
-                    mission={t.mission?.title || ''}
-                    avatar={t.avatar_url || undefined}
-                  />
-                )}
-              />
-            </div>
-          )}
-
-          {/* Actions terrain — masqué si aucune action dans ces pays */}
-          {actionsServiceCivique.length > 0 && (
-            <div className="mt-12">
-              <SubsectionEyebrow label="Notre impact sur le terrain" />
-              <p className="text-body text-primary/60 mb-8">
-                Découvrez quelques-unes des actions menées avec nos partenaires locaux.
-              </p>
-              <Carousel
-                items={actionsServiceCivique.slice(0, 6)}
-                showPagination={true}
-                color="primary"
-                renderSlide={(action) => (
-                  <ImpactCard
-                    slug={action.slug}
-                    title={action.title}
-                    description={action.description}
-                    image={action.image_url}
-                    tags={action.tags.map(t => t.tag)}
-                    odds={action.odds.map(o => o.odd_number)}
-                    country={action.countries?.map(c => c.country).join(', ')}
-                  />
-                )}
-              />
-            </div>
-          )}
-
-          {/* Galerie photos — combinée de tous les pays Service Civique */}
-          {serviceCiviqueGallery.length > 0 && (
-            <div className="mt-12">
-              <SubsectionEyebrow label="Des images au cœur de l’action" />
-              <p className="text-body text-primary/60 mb-8">
-                Un aperçu des moments vécus lors de nos missions.
-              </p>
-              <Carousel
-                items={serviceCiviqueGallery}
-                showPagination={true}
-                color="primary"
-                renderSlide={(item) => (
-                  <img loading="lazy" src={item.file_url} alt={item.label || ''} className="w-full h-56 object-cover rounded-xl" />
-                )}
-              />
-            </div>
-          )}
+          {/* Témoignages, actions terrain, galerie (combinée de tous les pays Service Civique) :
+              chaque bloc disparaît s'il est vide */}
+          <MissionTypeTestimonials
+            testimonials={testimonialsServiceCivique}
+            type="service_civique"
+            subtitle="Découvrez les retours de nos volontaires en service civique."
+          />
+          <MissionTypeActions actions={actionsServiceCivique} />
+          <MissionTypeGallery items={serviceCiviqueGallery} />
 
           {selectedCountryCard && (
             <Modal
@@ -494,77 +432,14 @@ function Missions() {
             </div>
           </div>
 
-          {/* Témoignages — masqué si aucun témoignage approuvé pour ce type de mission */}
-          {testimonialsGroupeJeunes.length > 0 && (
-            <div className="mt-12 bg-primary rounded-2xl p-6 lg:p-10">
-              <div className="flex flex-col lg:flex-row items-start justify-between gap-sm mb-8">
-                <div>
-                  <h3 className="h3-style text-surface mb-0">Ils ont vécu l'aventure</h3>
-                  <p className="text-body text-surface/60">
-                    Rencontres, découvertes, projets de terrain, moments de partage... découvrez quelques souvenirs de nos missions de groupe au Kenya et au Sénégal.
-                  </p>
-                </div>
-                <Button to="/temoignages?type=groupe_jeunes" label="Voir tous les témoignages →" variant="primary" />
-              </div>
-              <Carousel
-                items={testimonialsGroupeJeunes.slice(0, 10)}
-                showPagination={true}
-                color="surface"
-                renderSlide={(t) => (
-                  <TestimonialCard
-                    quote={t.content}
-                    name={t.author_name}
-                    mission={t.mission?.title || ''}
-                    avatar={t.avatar_url || undefined}
-                  />
-                )}
-              />
-            </div>
-          )}
-
-          {/* Actions terrain — masqué si aucune action dans ces pays */}
-          {actionsGroupeJeunes.length > 0 && (
-            <div className="mt-12">
-              <SubsectionEyebrow label="Notre impact sur le terrain" />
-              <p className="text-body text-primary/60 mb-8">
-                Découvrez quelques-unes des actions menées avec nos partenaires locaux.
-              </p>
-              <Carousel
-                items={actionsGroupeJeunes.slice(0, 6)}
-                showPagination={true}
-                color="primary"
-                renderSlide={(action) => (
-                  <ImpactCard
-                    slug={action.slug}
-                    title={action.title}
-                    description={action.description}
-                    image={action.image_url}
-                    tags={action.tags.map(t => t.tag)}
-                    odds={action.odds.map(o => o.odd_number)}
-                    country={action.countries?.map(c => c.country).join(', ')}
-                  />
-                )}
-              />
-            </div>
-          )}
-
-          {/* Galerie photos — toujours visible, emplacement réservé */}
-          {groupeJeunesGallery.length > 0 && (
-            <div className="mt-12">
-              <SubsectionEyebrow label="Des images au cœur de l’action" />
-              <p className="text-body text-primary/60 mb-8">
-                Un aperçu des moments vécus lors de nos missions.
-              </p>
-              <Carousel
-                items={groupeJeunesGallery}
-                showPagination={true}
-                color="primary"
-                renderSlide={(item) => (
-                  <img loading="lazy" src={item.file_url} alt={item.label || ''} className="w-full h-56 object-cover rounded-xl" />
-                )}
-              />
-            </div>
-          )}
+          {/* Témoignages, actions terrain, galerie : chaque bloc disparaît s'il est vide */}
+          <MissionTypeTestimonials
+            testimonials={testimonialsGroupeJeunes}
+            type="groupe_jeunes"
+            subtitle="Rencontres, découvertes, projets de terrain, moments de partage... découvrez quelques souvenirs de nos missions de groupe au Kenya et au Sénégal."
+          />
+          <MissionTypeActions actions={actionsGroupeJeunes} />
+          <MissionTypeGallery items={groupeJeunesGallery} />
 
         </MissionSection>
       )}
@@ -603,77 +478,15 @@ function Missions() {
           steps={stepsCongeSolidaire}
           bgCard="bg-surface"
         >
-          {/* Témoignages — masqué si aucun témoignage approuvé pour ce type de mission */}
-          {testimonialsCongeSolidaire.length > 0 && (
-            <div className="mt-12 bg-primary rounded-2xl p-6 lg:p-10">
-              <div className="flex flex-col lg:flex-row items-start justify-between gap-sm mb-8">
-                <div>
-                  <h3 className="h3-style text-surface mb-0">Des collaborateurs engagés sur le terrain</h3>
-                  <p className="text-body text-surface/60">
-                    Découvrez quelques moments vécus lors de nos missions solidaires réalisées avec des entreprises partenaires au Kenya et au Sénégal.
-                  </p>
-                </div>
-                <Button to="/temoignages?type=conge_solidaire" label="Voir tous les témoignages →" variant="primary" />
-              </div>
-              <Carousel
-                items={testimonialsCongeSolidaire.slice(0, 10)}
-                showPagination={true}
-                color="surface"
-                renderSlide={(t) => (
-                  <TestimonialCard
-                    quote={t.content}
-                    name={t.author_name}
-                    mission={t.mission?.title || ''}
-                    avatar={t.avatar_url || undefined}
-                  />
-                )}
-              />
-            </div>
-          )}
-
-          {/* Actions terrain — masqué si aucune action dans ces pays */}
-          {actionsCongeSolidaire.length > 0 && (
-            <div className="mt-12">
-              <SubsectionEyebrow label="Notre impact sur le terrain" />
-              <p className="text-body text-primary/60 mb-8">
-                Découvrez quelques-unes des actions menées avec nos partenaires locaux.
-              </p>
-              <Carousel
-                items={actionsCongeSolidaire.slice(0, 6)}
-                showPagination={true}
-                color="primary"
-                renderSlide={(action) => (
-                  <ImpactCard
-                    slug={action.slug}
-                    title={action.title}
-                    description={action.description}
-                    image={action.image_url}
-                    tags={action.tags.map(t => t.tag)}
-                    odds={action.odds.map(o => o.odd_number)}
-                    country={action.countries?.map(c => c.country).join(', ')}
-                  />
-                )}
-              />
-            </div>
-          )}
-
-          {/* Galerie photos — toujours visible, emplacement réservé */}
-          {congeSolidaireGallery.length > 0 && (
-            <div className="mt-12">
-              <SubsectionEyebrow label="Des images au cœur de l’action" />
-              <p className="text-body text-primary/60 mb-8">
-                Un aperçu des moments vécus lors de nos missions.
-              </p>
-              <Carousel
-                items={congeSolidaireGallery}
-                showPagination={true}
-                color="primary"
-                renderSlide={(item) => (
-                  <img loading="lazy" src={item.file_url} alt={item.label || ''} className="w-full h-56 object-cover rounded-xl" />
-                )}
-              />
-            </div>
-          )}
+          {/* Témoignages, actions terrain, galerie : chaque bloc disparaît s'il est vide */}
+          <MissionTypeTestimonials
+            testimonials={testimonialsCongeSolidaire}
+            type="conge_solidaire"
+            title="Des collaborateurs engagés sur le terrain"
+            subtitle="Découvrez quelques moments vécus lors de nos missions solidaires réalisées avec des entreprises partenaires au Kenya et au Sénégal."
+          />
+          <MissionTypeActions actions={actionsCongeSolidaire} />
+          <MissionTypeGallery items={congeSolidaireGallery} />
 
         </MissionSection>
       )}
