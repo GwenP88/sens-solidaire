@@ -11,6 +11,8 @@ Sommaire de la documentation du projet. L'architecture, le schéma de la base et
 | [`decisions.md`](./decisions.md) | Choix techniques et fonctionnels faits en cours de développement, avec leur justification |
 | [`bugTracker.md`](./bugTracker.md) | Bugs rencontrés et leur solution (à consulter avant de déboguer) |
 | [`questions-cliente.md`](./questions-cliente.md) | Questions en attente de réponse de l'association |
+| [`suivi-mise-en-production.md`](./suivi-mise-en-production.md) | Arbitrages de mise en production (A1 à A14, 9 décembre), avancement de chaque constat de l'audit : preuves, décisions, ordre des 20 étapes, points bloquants, checklist finale |
+| [`audit-production-2026-12-07.md`](./audit-production-2026-12-07.md) | Rapport d'audit de préparation à la mise en production du 7 décembre 2026 (figé, ne se modifie pas) |
 
 ## Référence technique
 

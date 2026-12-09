@@ -265,73 +265,171 @@ Ce qui reste à faire est regroupé dans la **[Phase 4](#phase-4--finalisation-a
 
 ## Phase 4 — Finalisation avant livraison (à partir du 7 décembre 2026)
 
-Ordre décidé le 7 décembre : chaque étape s'appuie sur la précédente. Le bilingue passe avant la revue de la base, car il ajoute des champs dans la plupart des tables.
+Ordre réorganisé le 9 décembre après l'audit de préparation à la mise en production : rapport figé dans [`audit-production-2026-12-07.md`](./audit-production-2026-12-07.md), arbitrages, statut de chaque constat (SEC-01, DB-02…) et checklist finale dans [`suivi-mise-en-production.md`](./suivi-mise-en-production.md). Chaque étape s'appuie sur la précédente ; les étapes qui attendent une réponse de Delphine ne bloquent pas les autres. Les tâches dont le périmètre ou la priorité a changé le 9 décembre portent la mention **(9/12)**.
 
-Audit de préparation à la mise en production du 7 décembre : rapport figé dans [`audit-production-2026-12-07.md`](./audit-production-2026-12-07.md), avancement de chaque constat (SEC-01, DB-02…) dans [`suivi-mise-en-production.md`](./suivi-mise-en-production.md). Les tâches qui en découlent (202 à 216) sont rangées ci-dessous dans les étapes 5 et 8 et dans le backlog.
-
-### Étape 1 — Documentation et dépôt
+Ce qui était déjà fait avant cette réorganisation :
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
 | 179 | Gwen | Retrait des documents liés à la formation, README réécrits, docs nettoyées (`decisions.md`, guide de style, commandes, planning, veille, CLAUDE.md) | ✅ |
 | 180 | Gwen | Journal de bord des 21 › 23 novembre (commits non documentés) | ✅ |
 | 181 | Gwen | Merge `dev-front` → `dev` → `main` (pull request #2, CI verte, 7 décembre) | ✅ |
+| 189 | Gwen | Tous les appels HTTP passent par `services/api` : `ContactForm.jsx` utilise désormais `sendContactMessage` (`services/api/contact.js`) et affiche le message d'erreur du serveur | ✅ |
+| 190 | Gwen | Messages d'erreur conservés en production : `app.js` remplace aujourd'hui **tous** les messages par « Une erreur est survenue » quand `NODE_ENV=production`, y compris les erreurs de saisie (400, 409) dont la cliente a besoin. Ne masquer que les erreurs 500 → fait : `utils/errorResponse.js` (testé), plus de `code` technique sur une 500 (audit SEC-04, à revérifier en production) | ✅ |
 
-### Étape 2 — Bilingue français / anglais
+### En cours — Revue de code
 
-| # | Dev | Tâche | Statut |
-|---|---|---|---|
-| 135 | Gwen | Choisir la méthode avec Delphine (traduction rédigée par l'association ou automatique), puis conception : textes fixes du site, contenus saisis dans le dashboard, adresses des pages, sélecteur de langue | ❌ |
-
-### Étape 3 — Revue de la base de données (Prisma)
+À poursuivre ou suspendre jusqu'à l'isolation des tests (214) : décision de Gwen (suivi, § 7, G2).
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 183 | Gwen | Contraintes SQL sur tout le schéma : longueur maximale des textes (`@db.VarChar`), valeurs autorisées (enums ou `CHECK` : type de mission, statut des témoignages, catégories…), bornes (ODD 1-17, mois 1-12, années), unicités (ex. un ODD une seule fois par action), index sur les clés étrangères, comportement à la suppression (`onDelete`). Migrations en SQL, données existantes vérifiées avant chaque contrainte | ❌ |
+| 191 | Gwen | Cohérence et redondance du code, en 6 étapes : **A** en-têtes manquants (11 fichiers) ✅ · **B** icônes centralisées dans `utils/icons.js` et harmonisées en famille Feather (fermer, menu, flèches, valider / refuser, lieu) ✅ · **C** code dupliqué (jscpd : 4,2 %, 1 263 lignes) : **C1** blocs témoignages / actions / galerie de la page Missions → `MissionType*` ✅ · **C2** modales pause / suppression du dashboard → `PauseConfirmModal` et `DeleteConfirmModal` (18 modales, 7 pages) ✅ · **C4** hook `useAdminForm` (8 formulaires) ✅ · **C5** formulaire incomplet : même comportement sur toutes les pages (remonter en haut + message général) · C3 (modales d'édition) mis de côté, à revoir selon le contenu · **D** code mort (mesuré avec knip ; garder `Dashboard.jsx` et `ModerationCard.jsx`) · **E** découpage des fichiers de plus de 400 lignes · **F** en-têtes raccourcis à 1-2 lignes (le détail va à côté du code concerné) | 🔵 |
 
-### Étape 4 — Fonctionnalités restantes
+### Étape 1 — Consolidation documentaire des arbitrages
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
+| 222 | Gwen | Arbitrages de l'audit intégrés : `suivi-mise-en-production.md`, `questions-cliente.md` (sections 8 à 10), planning, CLAUDE.md, `decisions.md`, `sauvegarde-restauration.md` — en attente de relecture par Gwen | 🔵 |
+
+### Étape 2 — Isolation de l'environnement de test (prérequis de toute correction applicative)
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 214 | Gwen | **(9/12, avancée du backlog, prérequis)** Environnement de test isolé (audit TEST-01, arbitrage A5) : base de test dédiée dans l'instance PostgreSQL locale, identifiants distincts, garde-fou qui refuse de lancer les tests sur une autre base, fichiers envoyés pendant les tests isolés, aucun appel réel à un service externe, mécanismes de la CI réutilisés, contenus et fichiers réels vérifiés intacts avant / après | ❌ |
+
+### Étape 3 — Fondations techniques
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 201 | Gwen | Passer de Node.js 20 (plus maintenu depuis avril 2026) à une version LTS maintenue : Dockerfiles et CI, puis tous les tests (voir `veille.md`, 07/12). Mettre aussi à jour les actions GitHub `actions/checkout@v4` et `actions/setup-node@v4`, signalées comme obsolètes par la CI. **(9/12)** Même version en développement, tests, CI et production ; compatibilité React, Vite, Express, Prisma vérifiée ; vulnérabilités restantes (`effect`) analysées selon leur exploitabilité réelle, sans mise à jour forcée (audit SEC-07) | ❌ |
+| 211 | Gwen | **(9/12, avancée de l'étape 9 — à valider par Gwen)** Dérive des migrations (audit DB-01, arbitrage A13) : migration `20260921110313_add_service_civique_destination` et table vide `ServiceCiviqueDestination` présentes en base locale, absentes du dépôt (origine : hypothèse abandonnée le 21 septembre). Sauvegarde, inspection en lecture, méthode non destructive **présentée à Gwen et validée avant exécution**, puis `prisma migrate status` sans écart. Avant l'étape 4, qui ajoute des migrations | ❌ |
+
+### Étape 4 — Authentification, comptes, rôles et sessions
+
+Le socle se prépare sans attendre Delphine ; les restrictions du rôle Service civique viendront de ses réponses (`questions-cliente.md`, V1 à V7).
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 203 | Gwen | **(9/12, périmètre élargi)** Sessions (audit SEC-03, arbitrage A6) : plusieurs sessions indépendantes par compte (ordinateur, téléphone, onglets), un seul renouvellement du jeton à la fois, plus de déconnexion injustifiée ni de saisie perdue, fermeture d'une session sans fermer les autres, révocation, nettoyage des sessions expirées. Tests de concurrence (appels, onglets, appareils, comptes) | ❌ |
+| 217 | Gwen | **(9/12, nouvelle, reprend 166)** Compte Service civique (arbitrage A6) : rôles Administrateur et Service civique distincts, mêmes droits sur les contenus au départ (consulter, créer, modifier, supprimer, publier, modérer), gestion des comptes réservée à l'administrateur, désactivation d'un accès, toutes les routes protégées vérifiées (aujourd'hui `authMiddleware` n'accepte que `admin`). Pas de moteur de permissions personnalisables | ❌ |
+| 207 | Gwen | **(9/12, périmètre élargi)** Seed (audit DEP-02) : ne plus afficher le mot de passe ; créer les deux comptes ; une relance ne réinitialise ni compte, ni mot de passe, ni donnée ; procédures de changement et de récupération des accès écrites dans `commandes.md` | ❌ |
+| 218 | Gwen | **(9/12, nouvelle)** Changement de mot de passe depuis le dashboard — seulement si Delphine le demande (V7) | ❌ |
+
+### Étape 5 — Routes publiques, témoignages et envois de photos
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 202 | Gwen | Limites de débit sur la connexion, le contact, le dépôt de témoignage et l'envoi public de photo (audit SEC-02). **(9/12)** Seuils adaptés aux usages réels, adresse IP réelle du visiteur derrière Nginx, envois publics et authentifiés distingués (arbitrage A12) | ❌ |
+| 205 | Gwen | **(9/12, périmètre élargi)** Dépôt de témoignage public (audit SEC-06, arbitrage A12) : tous les champs validés côté serveur ; contenu réel et dimensions des images contrôlés (5 Mo, réencodage WebP conservé) ; photo associée légitime (envoyée pour ce témoignage, non rattachée à un autre contenu) ; photo non publique avant modération ; envois abandonnés nettoyés avec 206. Tests d'abus | ❌ |
+
+### Étape 6 — Validation des URL et CORS
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 213 | Gwen | **(9/12, avancée du backlog en P1)** Validation des URL (audit SEC-08, arbitrage A8) : champs recensés, protocoles autorisés selon l'usage, validation backend et frontend (règle partagée), URL déjà en base contrôlées et signalées sans modification automatique | ❌ |
+| 204 | Gwen | CORS : origines ngrok et 192.168.x autorisées seulement hors production (audit SEC-05). **(9/12)** Configuration adaptée à l'architecture finale, sans autorisation excessive | ❌ |
+
+### Étape 7 — Intégrité des données, transactions et opérations concurrentes
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 212 | Gwen | **(9/12, avancée du backlog en P1)** Transactions (audit DB-03, arbitrage A7) : galeries, suppression d'une action terrain, médias associés, mission avec tarifs et PDF, autres écritures interdépendantes ; échecs partiels et nouvelles tentatives côté formulaire ; modifications concurrentes (deux comptes, plusieurs sessions) ; formulaire mission en mode modification après création. Pas de généralisation. Tests qui reproduisent les échecs | ❌ |
+
+### Étape 8 — Cycle de vie des fichiers et conservation des données
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 206 | Gwen | **(9/12, périmètre élargi à tous les fichiers)** Cycle de vie des fichiers (audit DB-02, arbitrage A9) : fichier référencé jamais supprimé, fichier supprimé ou remplacé plus accessible, envois jamais associés repérés, aucune perte en cas d'échec d'enregistrement. **Inventaire des orphelins existants remis à Gwen avant tout nettoyage ; aucune suppression massive sans son autorisation** | ❌ |
+| 215 | Gwen | **(9/12, avancée du backlog en P1)** Règles de conservation (audit RGPD-03, arbitrage A9) : témoignages refusés (6 mois proposés, M5), témoignages en attente suivis, sessions expirées ou révoquées nettoyées ; règles reportées dans la politique de confidentialité (188) | ❌ |
+
+### Étape 9 — Revue des contraintes de la base (Prisma)
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 183 | Gwen | **(9/12, périmètre réduit)** Contraintes réellement utiles (audit DB-04, arbitrage A13) : longueurs maximales, valeurs autorisées, bornes (ODD 1-17, mois 1-12, années), unicités nécessaires, `onDelete` là où un besoin est constaté. `Media` polymorphe et choix documentés conservés ; pas d'index sans besoin démontré ; pas de refonte. Migrations en SQL, données existantes vérifiées avant chaque contrainte | ❌ |
+
+### Étape 10 — RGPD et services tiers
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 208 | Gwen | Polices hébergées sur le site (plus de Google Fonts) et carte Google Maps chargée au clic (audit RGPD-01, avec 186). **(9/12)** Lecteur YouTube au clic revérifié ; inventaire réel des cookies, traceurs et connexions tierces ; bandeau conservé tant que cet inventaire n'est pas fait | ❌ |
+| 186 | Gwen | Bouton « Réinitialiser mes préférences de cookies » sans effet : `Cookies.jsx` efface la clé `cookieConsent`, la bannière enregistre `cookie_consent` | ❌ |
+| 188 | Gwen | Mentions légales : vrai numéro RNA (en attente de la cliente, voir `questions-cliente.md`) ; domaine corrigé (« senssolidaire.org »), e-mail cliquable ; politique de confidentialité : sous-traitants (Resend, OVH, Google, YouTube) (audit RGPD-02). **(9/12)** Données collectées, durées de conservation (215), droits, éventuelles obligations suisses (M6, M7) | ❌ |
+
+### Étape 11 — Besoins fonctionnels restants
+
+Plusieurs tâches attendent Delphine : elles avancent dès que les réponses arrivent, sans bloquer les étapes suivantes.
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 135 | Gwen | **(9/12)** Traduction : en attente des réponses de Delphine (L1 à L6 : langues, contenus, méthode, mise à jour, calendrier). Aucune solution ni modèle de données anticipé (arbitrage A11). Si la version anglaise est demandée pour la 1re livraison : chantier obligatoire avant la mise en ligne, suivi d'une recette complémentaire (sécurité, données, fonctionnalités, contenus, référencement) | ❌ |
 | 172E | Gwen | Pages `/france` et `/suisse` : filtre par pays dans l'API, tarif dans la devise du pays, encart « Liens financeurs » avec bouton Copier dans le dashboard | ❌ |
 | 184 | Gwen | Délégations : liste, pause et suppression dans le dashboard (aujourd'hui seulement créées et modifiées depuis un lieu ; supprimer un lieu laisse sa délégation orpheline). Au 7 décembre : 2 délégations orphelines en base (Sénégal : « Campement de l'Ile d'Effrane », « ONG AGADA »), à garder ou supprimer avec Delphine | ❌ |
 | 185 | Gwen | Vue d'ensemble du dashboard (`/admin`, aujourd'hui « à construire ») | ❌ |
-| 186 | Gwen | Bouton « Réinitialiser mes préférences de cookies » sans effet : `Cookies.jsx` efface la clé `cookieConsent`, la bannière enregistre `cookie_consent` | ❌ |
-| 187 | Gwen | Case « Se souvenir de moi » (connexion) décorative : aucune logique branchée. La retirer ou la faire fonctionner | ❌ |
+| 187 | Gwen | Case « Se souvenir de moi » (connexion) décorative : aucune logique branchée. La retirer ou la faire fonctionner. **(9/12)** À trancher avec 203 (durée des sessions) | ❌ |
 | 132 | Gwen | `maxLength` sur les textarea publics (témoignage fait ; formulaire de contact à faire) | 🔵 |
-| 133 | Gwen | PageLayout — factorisation des pages publiques | ❌ |
-| 129B | Gwen | Lint : 21 avertissements `react-hooks` (`set-state-in-effect`, dépendances des `useEffect`) — refonte des chargements de données | ❌ |
-| 188 | Gwen | Mentions légales : vrai numéro RNA (en attente de la cliente, voir `questions-cliente.md`) ; domaine corrigé (« senssolidaire.org »), e-mail cliquable ; politique de confidentialité : sous-traitants (Resend, OVH, Google, YouTube) (audit RGPD-02) | ❌ |
+| 133 | Gwen | PageLayout — factorisation des pages publiques. **(9/12)** Facultatif (audit QUAL-01) | ❌ |
+| 129B | Gwen | Lint : 21 avertissements `react-hooks` (`set-state-in-effect`, dépendances des `useEffect`) — refonte des chargements de données. **(9/12)** Facultatif, réévalué seulement en cas de risque réel (audit QUAL-01) | ❌ |
 
-### Étape 5 — Revue de code
-
-| # | Dev | Tâche | Statut |
-|---|---|---|---|
-| 189 | Gwen | Tous les appels HTTP passent par `services/api` : `ContactForm.jsx` utilise désormais `sendContactMessage` (`services/api/contact.js`) et affiche le message d'erreur du serveur | ✅ |
-| 190 | Gwen | Messages d'erreur conservés en production : `app.js` remplace aujourd'hui **tous** les messages par « Une erreur est survenue » quand `NODE_ENV=production`, y compris les erreurs de saisie (400, 409) dont la cliente a besoin. Ne masquer que les erreurs 500 → fait : `utils/errorResponse.js` (testé), plus de `code` technique sur une 500 | ✅ |
-| 191 | Gwen | Cohérence et redondance du code, en 6 étapes : **A** en-têtes manquants (11 fichiers) ✅ · **B** icônes centralisées dans `utils/icons.js` et harmonisées en famille Feather (fermer, menu, flèches, valider / refuser, lieu) ✅ · **C** code dupliqué (jscpd : 4,2 %, 1 263 lignes) : **C1** blocs témoignages / actions / galerie de la page Missions → `MissionType*` ✅ · **C2** modales pause / suppression du dashboard → `PauseConfirmModal` et `DeleteConfirmModal` (18 modales, 7 pages) ✅ · **C4** hook `useAdminForm` (8 formulaires) ✅ · **C5** formulaire incomplet : même comportement sur toutes les pages (remonter en haut + message général) · C3 (modales d'édition) mis de côté, à revoir selon le contenu · **D** code mort (mesuré avec knip ; garder `Dashboard.jsx` et `ModerationCard.jsx`) · **E** découpage des fichiers de plus de 400 lignes · **F** en-têtes raccourcis à 1-2 lignes (le détail va à côté du code concerné) | 🔵 |
-| 202 | Gwen | Limites de débit sur la connexion, le contact, le dépôt de témoignage et l'envoi public de photo (audit SEC-02) | ❌ |
-| 203 | Gwen | Session admin : un seul renouvellement du jeton à la fois, plus de saisie perdue ; plusieurs appareils selon la réponse de Delphine (audit SEC-03, questions V7) | ❌ |
-| 204 | Gwen | CORS : origines ngrok et 192.168.x autorisées seulement hors production (audit SEC-05) | ❌ |
-| 205 | Gwen | Dépôt de témoignage public : types, longueurs, photo limitée aux fichiers du site (audit SEC-06) | ❌ |
-| 206 | Gwen | Photos des témoignages et de l'équipe supprimées du disque avec leur fiche ou à leur remplacement (audit DB-02, RGPD) | ❌ |
-| 207 | Gwen | Seed : ne plus afficher le mot de passe admin ; procédure de changement du mot de passe écrite dans `commandes.md` (audit DEP-02) | ❌ |
-| 208 | Gwen | Polices hébergées sur le site (plus de Google Fonts) et carte Google Maps chargée au clic (audit RGPD-01, avec 186) | ❌ |
-
-### Étape 6 — Audits
+### Étape 12 — Configuration de production
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 201 | Gwen | Passer de Node.js 20 (plus maintenu depuis avril 2026) à une version LTS maintenue : Dockerfiles et CI, puis tous les tests (voir `veille.md`, 07/12). Mettre aussi à jour les actions GitHub `actions/checkout@v4` et `actions/setup-node@v4`, signalées comme obsolètes par la CI | ❌ |
-| 192 | Gwen | Audit de sécurité complet (après les changements des étapes 2 à 5) | ❌ |
+| 138 | Gwen | Dockerfile production (multi-stage). **(9/12)** Compose de production distinct (arbitrage A3) : Nginx + frontend compilé, backend en production, PostgreSQL sur réseau privé, volumes persistants (base, fichiers envoyés), rotation des logs | ❌ |
+| 139 | Gwen | VPS + Docker + Nginx + SSL. **(9/12)** VPS OVH, HTTPS renouvelé automatiquement ; sécurité du VPS : SSH par clé, pare-feu, ports strictement nécessaires, mises à jour de sécurité, permissions ; procédure de déploiement et de retour arrière (audit DEP-01) | ❌ |
+| 140 | Gwen | Variables d'environnement de production + secrets : **tous** générés à neuf, mots de passe des comptes compris, conservés hors Git. **(9/12)** Prérequis du déploiement ; l'incident historique SEC-01 est clôturé (arbitrage A1) | ❌ |
+
+### Étape 13 — Formulaire de contact et services externes
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 209 | Gwen | Formulaire de contact : domaine `sensolidaire.org` validé dans Resend (DNS OVH), expéditeur du domaine, destinataire obligatoire sans valeur par défaut (audit API-01). **(9/12)** Compte au nom de l'association (M3, M4), configuration vérifiée au démarrage, erreurs d'envoi gérées, conservation des messages chez Resend clarifiée, **test réel de réception** | ❌ |
+
+### Étape 14 — Sauvegardes et restauration (bloquant)
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 210 | Gwen | **(9/12, précisée)** Sauvegardes de production (audit BAK-01, arbitrage A14) : base, fichiers envoyés et configuration de production ; secrets conservés à part ; sessions exclues ; chaque nuit, chiffrées, externes au VPS, rotation (7 jours / 4 semaines / 3 mois, à confirmer : M1, M2), alerte d'échec ; fournisseur comparé (OVH et autres) ; restauration complète testée avant la mise en ligne puis tous les 6 mois ; procédure suivable sans Gwen | ❌ |
+
+### Étape 15 — Supervision, maintenance et documentation de transmission
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 142 | Gwen | Surveillance (UptimeRobot) + tests HTTPS + rotation des logs Docker (audit OPS-01). **(9/12, entier en P1)** Disponibilité du site et de l'API, échecs de sauvegarde, espace disque, certificat ; alertes reçues aussi par l'association (M9) | ❌ |
+| 216 | Gwen | **(9/12, avancée du backlog en P1)** `/api/health` vérifie aussi la base, sans détail technique dans la réponse publique (audit OPS-01) | ❌ |
+| 219 | Gwen | **(9/12, nouvelle)** Documentation de transmission (arbitrage A4) : installation, déploiement, mises à jour, migrations, sauvegardes, restauration, gestion des incidents — reprise possible par un autre développeur. Aucun identifiant dans Git | ❌ |
+| 144 | Gwen | Guide utilisateur du dashboard (PDF) | ❌ |
+| 145 | Gwen | Remise des accès à la cliente. **(9/12)** Transmission sécurisée des accès et secrets, comptes au nom de l'association (arbitrage A4) | ❌ |
+
+### Étape 16 — Transfert des données et des fichiers
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 141 | Gwen | Migration BDD production (voir le point d'attention ci-dessous) : structure par `migrate deploy`, puis import des **données seules** (audit DB-01, après 211). **(9/12)** Fichiers envoyés transférés ; vérification des contenus, relations, identifiants, séquences et fichiers ; procédure et retour arrière documentés ; **répétition complète dans un environnement isolé** avant la production (arbitrage A13) | ❌ |
+
+### Étape 17 — Recette technique, fonctionnelle et de sécurité
+
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 192 | Gwen | Audit de sécurité complet (après les étapes 2 à 16) | ❌ |
 | 134 | Gwen | Audit Lighthouse (objectif > 90) — corrections faites, nouvelle mesure à faire | 🔵 |
 | 136 | Gwen | Accessibilité WCAG 2.1 AA — audit complet | ❌ |
 | 193 | Gwen | SEO : audit complet (sitemap, robots.txt, balises, pages pays, version anglaise) | ❌ |
 | 194 | Gwen | Responsive : vérification de toutes les pages et du dashboard (375 / 768 / 1024 / 1440) | ❌ |
+| 220 | Gwen | **(9/12, nouvelle)** Recette complète avant la mise en ligne, avec Delphine : parcours du site et du dashboard (deux comptes, plusieurs appareils), contenus, checklist du suivi (§ 10) | ❌ |
+| 146 | Gwen | Corrections finales | ❌ |
 
-### Étape 7 — Bloc F : remplir le site avec les données existantes
+### Étapes 18 à 20 — Décision, mise en production, vérifications
 
-Tout se saisit dans le dashboard, jamais dans le seed. **Urgent avant la fermeture de l'ancien site** : les fichiers encore hébergés sur WordPress (`wp-content`) disparaîtront avec lui.
+| # | Dev | Tâche | Statut |
+|---|---|---|---|
+| 221 | Gwen | **(9/12, nouvelle)** Décision GO / NO GO sur la checklist finale du suivi (§ 10) : aucun GO tant qu'une exigence essentielle n'est pas validée | ❌ |
+| 147 | Gwen | Livraison officielle : mise en production, seulement après le GO | ❌ |
+| 143 | Gwen | Tests complets en production. **(9/12)** Vérifications après déploiement (suivi, § 9) | ❌ |
+
+### En parallèle — Bloc F : remplir le site avec les données existantes
+
+Tout se saisit dans le dashboard, jamais dans le seed. **Urgent avant la fermeture de l'ancien site** : les fichiers encore hébergés sur WordPress (`wp-content`) disparaîtront avec lui. **À terminer avant l'étape 16** (le transfert emporte ce qui est en base à ce moment-là).
 
 État de la base au 7 décembre : 8 missions, 9 lieux, 10 délégations, 3 témoignages, 10 rapports de mission, 5 rapports d'activité, 17 membres de l'équipe, 22 partenaires, 6 actions terrain, 6 articles, 3 sections et 4 cartes Éducation.
 
@@ -350,24 +448,6 @@ Tout se saisit dans le dashboard, jamais dans le seed. **Urgent avant la fermetu
 | 199 | Gwen | 4 cartes Éducation à réenregistrer une fois (recalcul de leur résumé, noté le 12 novembre — à vérifier) | ❌ |
 | 200 | Gwen | Contenus encore écrits dans le code, à fournir par Delphine : chiffres clés de l'accueil (StatsBar), page Soutenir, textes de la page À propos (valeurs, activités), texte et chiffres des pages `/france` et `/suisse` | ❌ |
 
-### Étape 8 — Bloc G : déploiement et livraison
-
-| # | Dev | Tâche | Statut |
-|---|---|---|---|
-| 138 | Gwen | Dockerfile production (multi-stage) | ❌ |
-| 139 | Gwen | VPS + Docker + Nginx + SSL | ❌ |
-| 140 | Gwen | Variables d'environnement de production + secrets : **tous** générés à neuf, mot de passe admin compris (audit SEC-01) | ❌ |
-| 141 | Gwen | Migration BDD production (voir le point d'attention ci-dessous) : structure par `migrate deploy`, puis import des **données seules** (audit DB-01, après 211) | ❌ |
-| 142 | Gwen | Surveillance (UptimeRobot) + tests HTTPS + rotation des logs Docker (audit OPS-01) | ❌ |
-| 209 | Gwen | Formulaire de contact : domaine `sensolidaire.org` validé dans Resend (DNS OVH), expéditeur du domaine, destinataire obligatoire sans valeur par défaut (audit API-01) | ❌ |
-| 210 | Gwen | Sauvegardes de production : base **et** fichiers envoyés, automatiques, copiées hors du serveur, restauration testée (audit BAK-01) | ❌ |
-| 211 | Gwen | Base locale : migration `add_service_civique_destination` et table `ServiceCiviqueDestination` absentes du dépôt, à régler avant 141 (audit DB-01) | ❌ |
-| 143 | Gwen | Tests complets en production | ❌ |
-| 144 | Gwen | Guide utilisateur du dashboard (PDF) | ❌ |
-| 145 | Gwen | Remise des accès à la cliente | ❌ |
-| 146 | Gwen | Corrections finales | ❌ |
-| 147 | Gwen | Livraison officielle | ❌ |
-
 ---
 
 > **Point d'attention — Données et déploiement**
@@ -377,6 +457,7 @@ Tout se saisit dans le dashboard, jamais dans le seed. **Urgent avant la fermetu
 > - Base actuelle : PostgreSQL dans Docker, volume `postgres_data`. Les données survivent à `docker compose down`, mais **pas** à la suppression du volume (`down -v`).
 > - Au déploiement, la base de production sera une **base neuve** : le contenu actuel ne s'y retrouve pas tout seul.
 > - **Plan retenu pour 141** : export de la base locale → création de la base de production → application des migrations (structure) → import des données. Étape par étape, jamais en une seule commande automatique.
+> - **Depuis le 9 décembre (arbitrage A13)** : transfert d'abord répété en entier dans un environnement isolé, avec procédure et retour arrière écrits ; fichiers envoyés (`backend/public/uploads/`) transférés et vérifiés avec la base.
 
 ---
 
@@ -400,15 +481,10 @@ Tout se saisit dans le dashboard, jamais dans le seed. **Urgent avant la fermetu
 | 161 | Gwen | `mission_id` sur MediaPost | ❌ |
 | 162 | Gwen | Seed non autonome — sans objet : le seed ne crée plus que le compte admin | ✅ |
 | 163 | Gwen | Recadrage d'image côté dashboard | ❌ |
-| 164 | Gwen | Récupérer tous les PDF de l'ancien site → avancé en Phase 4, étape 7 | ➡️ |
+| 164 | Gwen | Récupérer tous les PDF de l'ancien site → avancé en Phase 4, Bloc F | ➡️ |
 | 165 | Gwen | HEIC non supporté par Sharp | ❌ |
-| 166 | Gwen | Compte admin + compte invité (rôles) | ❌ |
+| 166 | Gwen | Compte admin + compte invité (rôles) → repris en Phase 4, tâche 217 (compte Service civique, 9 décembre) | ➡️ |
 | 167 | Gwen | Infobulles stylées dans le dashboard (au lieu du `title` natif) | ❌ |
 | 168 | Gwen | Défilement restauré au mauvais endroit après F5 (pages à chargement dynamique) | ❌ |
 | 169 | Gwen | Découper `api.js` par domaine → fait en 128 | ➡️ |
 | 171 | Gwen | Fabrique générique `createResourceApi('team-members')` pour les fonctions CRUD standard | ❌ |
-| 212 | Gwen | Transactions sur les enregistrements en plusieurs étapes (galeries, suppression d'une action terrain) ; formulaire mission en mode modification après création (audit DB-03) | ❌ |
-| 213 | Gwen | Liens saisis dans le dashboard : refuser `javascript:` (audit SEC-08) | ❌ |
-| 214 | Gwen | Base de test locale séparée pour les tests d'intégration (audit TEST-01) | ❌ |
-| 215 | Gwen | Durée de conservation des témoignages refusés, selon la décision de Delphine (audit RGPD-03) | ❌ |
-| 216 | Gwen | `/api/health` vérifie aussi la base de données (audit OPS-01) | ❌ |

@@ -3,7 +3,7 @@
 Ce fichier est lu automatiquement par Claude au début de chaque session dans ce dépôt.
 Il décrit le projet, la façon de travailler attendue, ce qui a été fait, pourquoi, et ce qui reste à faire.
 
-Dernière mise à jour : 7 décembre 2026 (état du dépôt : branche `dev-front` — Phase 4 « finalisation avant livraison » démarrée : documentation nettoyée de tout ce qui concernait la formation, plan en 8 étapes dans `docs/planning.md`).
+Dernière mise à jour : 9 décembre 2026 (état du dépôt : branche `dev-front` — Phase 4 « finalisation avant livraison » réorganisée en 20 étapes après l'audit de préparation à la mise en production et les arbitrages A1 à A14 : `docs/suivi-mise-en-production.md`, `docs/planning.md`).
 
 ---
 
@@ -64,7 +64,8 @@ Le dashboard est utilisé par la **cliente, qui n'est pas développeuse**. Tous 
 
 - **Site public** : accueil, missions (liste + détail), lieux, témoignages, notre impact (actions terrain), éducation & sensibilisation, médias & actualités, à propos, équipe, rapports d'activité, soutenir / dons, contact, pages légales.
 - **Dashboard admin** : authentification JWT, CRUD des contenus (missions, Service Civique, lieux, délégations, équipe, partenaires, rapports, témoignages, actions terrain, médias/articles, galerie), modération des témoignages.
-- **Bilingue français / anglais** : important pour Delphine, prévu avant la livraison (planning, tâche 135). Méthode à choisir avec elle (traduction rédigée par l'association ou automatique) **avant** la revue de la base, car il ajoute des champs dans la plupart des tables.
+- **Bilingue français / anglais** : besoin exprimé par Delphine (planning, tâche 135), **en attente de ses réponses** (`questions-cliente.md`, section 8). Arbitrage A11 (9 décembre) : aucun choix technique ni modèle de données anticipé avant ses réponses ; si la version anglaise est demandée pour la 1re livraison, elle devient un chantier obligatoire avant la mise en ligne, suivi d'une recette complémentaire.
+- **Comptes du dashboard** (arbitrage A6, 9 décembre) : un compte Administrateur et un compte Service civique (volontaires), mêmes droits sur les contenus au départ, gestion des comptes réservée à l'administrateur, plusieurs sessions simultanées (tâches 203, 217). Restrictions éventuelles : `questions-cliente.md`, section 9.
 
 ### Échéances
 
@@ -403,7 +404,9 @@ Audit réalisé par Alison le 26/08/2026 (branche `fix/audit-securite-aout`, mer
 
 Gestion des erreurs HTTP (6 novembre) : les erreurs Prisma sont traduites dans le gestionnaire global de `app.js` (`utils/prismaErrors.js` : `P2025` → 404, `P2002` → 409), une origine CORS refusée renvoie 403. Ne plus rattraper `P2025` service par service.
 
-À conserver : Helmet en premier dans `app.js`, CORS restreint (localhost, ngrok, 192.168.x), refresh token en cookie HTTP-only, aucune donnée de `req.body` utilisée pour un champ que le serveur doit imposer.
+À conserver : Helmet en premier dans `app.js`, CORS restreint, refresh token en cookie HTTP-only, aucune donnée de `req.body` utilisée pour un champ que le serveur doit imposer. Les origines ngrok et 192.168.x ne servent qu'au développement : en production, seul le domaine du site (tâche 204, audit SEC-05).
+
+**Audit de préparation à la mise en production (7 décembre)** : statut de chaque constat et des arbitrages dans `docs/suivi-mise-en-production.md`. SEC-01 (anciens secrets dans l'historique) est **clôturé** (arbitrage A1) : pas de nouvelle rotation des secrets de développement, pas de purge de l'historique ; les secrets de production sont tous générés à neuf (tâche 140).
 
 Dernier `npm audit` : 07/12/2026, `npm audit fix` front et back. Frontend : 0 vulnérabilité. Backend : restent 3 high (`effect`, via l'outil Prisma, corrigeable seulement en rétrogradant Prisma en v6 avec `--force` : à ne pas faire) et des moderate dans les outils de développement (`jest`, `nodemon`). **Node.js 20 n'est plus maintenu** (tâche 201). Journal de veille : `docs/veille.md`.
 
@@ -422,8 +425,9 @@ Plus de **430 tests** (détail complet : `README.md`, section Tests).
 | `docker exec sensolidaire_frontend npm run test:run` | 153 tests Vitest (7 décembre) : `unit/` (dont `useSEO`), `components/` (dont accessibilité), `pages/` (API simulée) | Non |
 
 Règles :
-- **Dans la CI**, les tests d'intégration tournent sur une base jetable (aucun risque). **En local**, ils tournent sur la vraie base (contenus de la cliente) : ils ne touchent qu'aux enregistrements marqués `jest-test`, nettoyés avant et après. Tout nouveau test doit respecter ce marqueur et ne **jamais** faire de suppression en masse. Faire un `pg_dump` avant le premier lancement.
-- Ils se connectent avec le compte admin : la session du dashboard doit ensuite se reconnecter (un seul refresh token actif).
+- **Dans la CI**, les tests d'intégration tournent sur une base jetable (aucun risque). **En local**, ils tournent encore sur la vraie base (contenus de la cliente) : ils ne touchent qu'aux enregistrements marqués `jest-test`, nettoyés avant et après. Tout nouveau test doit respecter ce marqueur et ne **jamais** faire de suppression en masse. Faire un `pg_dump` avant le premier lancement.
+- **Tâche 214 (audit TEST-01, arbitrage A5) : prérequis de toute correction applicative.** Base de test dédiée, identifiants distincts, garde-fou qui refuse une autre base, fichiers envoyés isolés, aucun service externe réel. Une fois faite, mettre à jour cette section.
+- Ils se connectent avec le compte admin : la session du dashboard doit ensuite se reconnecter (un seul refresh token actif, jusqu'à la tâche 203).
 - Aucun test ne doit envoyer de vrai e-mail (contact testé uniquement sur ses refus).
 - Nouveau CRUD dashboard → appeler `describeAdminCrud()` dans un nouveau `Xxx.admin.test.js`.
 - `frontend/tests/unit/duplicatedRules.test.js` n'est exécuté que sur le poste (exclu automatiquement du conteneur, qui ne voit pas `backend/`).
@@ -443,6 +447,8 @@ Règles :
 | `docs/bugTracker.md` | Bugs déjà rencontrés et leur solution — **à consulter avant de déboguer** |
 | `docs/guide-de-style.md` | Design system (couleurs, utilitaires, composants) — `index.css` fait foi en cas d'écart |
 | `docs/questions-cliente.md` | Points en attente de réponse de la cliente |
+| `docs/suivi-mise-en-production.md` | **Avant toute correction issue de l'audit** : statut de chaque constat (SEC-01…), preuves, décisions, checklist de mise en ligne — à mettre à jour à chaque correction |
+| `docs/audit-production-2026-12-07.md` | Rapport d'audit du 7 décembre 2026, figé : ne jamais le modifier |
 | `docs/commandes.md` | Démarrage / arrêt de l'environnement, Git, tests, `psql`, ngrok |
 | `docs/sauvegarde-restauration.md` | Procédure `pg_dump` / restauration |
 | `docs/veille.md` | Journal de veille sécurité |
@@ -485,18 +491,30 @@ Les documents liés à la formation (guides de conception, annexes, bilans de sp
 
 ## 16. Ce qui reste à faire
 
-Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts là-bas). Ordre décidé avec Gwen le 7 décembre, chaque étape s'appuyant sur la précédente :
+Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts là-bas) et **`docs/suivi-mise-en-production.md`** (arbitrages, constats, checklist). Ordre réorganisé le 9 décembre après l'audit, chaque étape s'appuyant sur la précédente ; les étapes en attente de Delphine ne bloquent pas les autres. Déjà fait : 179, 180, 181, 189, 190.
 
 | Étape | Contenu | Tâches |
 |---|---|---|
-| 1 | Documentation et dépôt : docs nettoyées, journal des 21-23 novembre, merge `dev-front` → `dev` → `main` | 179, 180, 181 |
-| 2 | Bilingue français / anglais : méthode à choisir avec Delphine, puis conception | 135 |
-| 3 | Revue de la base : contraintes SQL sur tout le schéma (longueurs, valeurs autorisées, bornes, unicités, index, `onDelete`) | 183 |
-| 4 | Fonctionnalités restantes : pages `/france` et `/suisse`, délégations (liste, pause, suppression), vue d'ensemble du dashboard, bouton cookies, « Se souvenir de moi », `maxLength`, `PageLayout`, avertissements lint, RNA | 172E, 184-188, 132, 133, 129B |
-| 5 | Revue de code : tous les appels HTTP via `services/api` (`ContactForm.jsx`), messages d'erreur conservés en production (seules les 500 masquées), cohérence et redondance | 189, 190, 191 |
-| 6 | Audits : sécurité, Lighthouse, accessibilité WCAG AA, SEO, responsive | 192, 134, 136, 193, 194 |
-| 7 | Remplir le site avec les vraies données (Bloc F) | 119A, 121C, 122A, 124A, 172B |
-| 8 | Déploiement et livraison (Bloc G) | 138 à 147 |
+| 1 | Consolidation documentaire des arbitrages | 222 |
+| 2 | **Isolation de l'environnement de test** (prérequis de toute correction) | 214 |
+| 3 | Fondations : version de Node.js, dérive des migrations (211 avancée : à valider par Gwen) | 201, 211 |
+| 4 | Authentification, comptes Administrateur / Service civique, sessions multiples, seed | 203, 217, 207, 218 |
+| 5 | Routes publiques, témoignages, envois de photos | 202, 205 |
+| 6 | Validation des URL, CORS | 213, 204 |
+| 7 | Intégrité, transactions, opérations concurrentes | 212 |
+| 8 | Cycle de vie des fichiers, conservation des données | 206, 215 |
+| 9 | Revue des contraintes de la base (périmètre réduit, pas de refonte) | 183 |
+| 10 | RGPD et services tiers | 208, 186, 188 |
+| 11 | Besoins fonctionnels (dont traduction, en attente de Delphine) | 135, 172E, 184, 185, 187, 132 (133 et 129B facultatifs) |
+| 12 | Configuration de production | 138, 139, 140 |
+| 13 | Formulaire de contact et services externes | 209 |
+| 14 | Sauvegardes et restauration (bloquant) | 210 |
+| 15 | Supervision, maintenance, documentation de transmission | 142, 216, 219, 144, 145 |
+| 16 | Transfert des données et des fichiers (répétition isolée d'abord) | 141 |
+| 17 | Recette : audits, recette avec Delphine, corrections | 192, 134, 136, 193, 194, 220, 146 |
+| 18 à 20 | Décision GO / NO GO, mise en production, vérifications | 221, 147, 143 |
+
+En parallèle : revue de code 191 (en cours ; poursuite avant 214 à décider par Gwen) et Bloc F (vraies données : 119A, 121C, 122A, 124A, 172B, 164, 195-200), à terminer avant l'étape 16.
 
 ### Rattachement pays (France / Suisse) — conception
 
@@ -585,7 +603,7 @@ Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts l�
 
 ### Backlog V2 (après livraison)
 
-Galerie 15-20 photos, contenu générique éditable, Buffer API (brouillon réseaux sociaux à la publication d'un article), Instagram oEmbed, latitude/longitude + embed Google Maps propre, `location_id` sur `Delegation`, sélection manuelle des actions terrain de l'accueil, éditeur riche TipTap, compteurs `StatsBar` éditables, congé solidaire Sumatra, `MissionFieldAction`, `mission_id` sur `MediaPost`, recadrage d'image, récupération des PDF de l'ancien site, support HEIC, rôles admin/invité, tooltips stylées, restauration du scroll après F5, fabrique `createResourceApi`, unification des images de mission dans `Media`.
+Galerie 15-20 photos, contenu générique éditable, Buffer API (brouillon réseaux sociaux à la publication d'un article), Instagram oEmbed, latitude/longitude + embed Google Maps propre, `location_id` sur `Delegation`, sélection manuelle des actions terrain de l'accueil, éditeur riche TipTap, compteurs `StatsBar` éditables, congé solidaire Sumatra, `MissionFieldAction`, `mission_id` sur `MediaPost`, recadrage d'image, récupération des PDF de l'ancien site, support HEIC, tooltips stylées, restauration du scroll après F5, fabrique `createResourceApi`, unification des images de mission dans `Media`.
 
 ---
 

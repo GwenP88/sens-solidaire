@@ -51,7 +51,9 @@ docker compose exec -T postgres pg_dump -U sensolidaire_owner -d sensolidaire \
 | Environnement | Fréquence | Rétention |
 |---|---|---|
 | Développement (local) | Avant toute migration risquée (colonne `NOT NULL` sans défaut, suppression de colonne) | Dernier dump uniquement, supprimé une fois la migration validée |
-| Production (à la mise en ligne) | Quotidienne, automatisée (cron) | 7 jours glissants + 1 dump mensuel conservé 6 mois |
+| Production (à la mise en ligne) | Chaque nuit, automatisée ; base **et** fichiers envoyés **et** configuration de production (secrets conservés à part, sessions exclues) ; copies chiffrées, hors du VPS | Copies quotidiennes 7 jours, hebdomadaires 4 semaines, mensuelles 3 mois |
+
+Politique de production décidée le 9 décembre 2026 (arbitrage A14, détail et cibles dans [`suivi-mise-en-production.md`](./suivi-mise-en-production.md)) : perte maximale acceptée 24 heures, remise en service en 1 à 2 jours ouvrés (à confirmer par Delphine : `questions-cliente.md`, M1 et M2), alerte en cas d'échec, restauration complète testée avant la mise en ligne puis tous les 6 mois. Pas de système maison, pas de restauration depuis le dashboard, pas de réplication. Mise en place : tâche 210. Cette politique remplace l'ancienne (« 7 jours glissants + 1 dump mensuel conservé 6 mois »).
 
 ## Restauration — dans une base de test dédiée
 

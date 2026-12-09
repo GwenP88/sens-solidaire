@@ -1,6 +1,6 @@
 # Questions & points à valider avec la cliente
 *Sens Solidaire — Refonte du site web*
-*Dernière mise à jour : 17 juin 2026*
+*Dernière mise à jour : 9 décembre 2026*
 
 ---
 
@@ -38,7 +38,7 @@
 | E1 | **Membres équipe à jour** | Les membres listés sur la page Équipe (direction, bureau, CA, délégations) sont-ils toujours d'actualité ? Qui faut-il ajouter ou retirer ? | |
 | E2 | **Photos équipe** | Fournir les photos des membres pour remplacer les avatars placeholders | |
 | E3 | **Mentions légales — SIRET** | Fournir le numéro SIRET de l'association | |
-| E4 | **Mentions légales — Hébergeur** | Fournir le nom et l'adresse de l'hébergeur choisi | |
+| E4 | **Mentions légales — Hébergeur** | Fournir le nom et l'adresse de l'hébergeur choisi *(sans objet : hébergement chez OVH décidé en décembre 2026)* | |
 | E5 | **Page Contact — téléphone** | Le numéro de téléphone de Delphine Thibaut (+33 6 73 76 60 13) est affiché sur la page Contact. Tu valides cette publication ? | |
 
 ---
@@ -57,8 +57,8 @@
 
 | # | Sujet | Question | Réponse |
 |---|---|---|---|
-| F1 | **Accès dashboard** | Qui crée et modifie les missions dans le dashboard ? Une seule personne ou plusieurs admins ? | |
-| F2 | **Langue du site** | Bilingue FR/EN pour le MVP ou uniquement français ? | |
+| F1 | **Accès dashboard** | Qui crée et modifie les missions dans le dashboard ? Une seule personne ou plusieurs admins ? *(décidé le 9 décembre 2026 : un compte Administrateur et un compte Service civique ; précisions en section 9)* | |
+| F2 | **Langue du site** | Bilingue FR/EN pour le MVP ou uniquement français ? *(besoin d'une version anglaise exprimé ; précisions en section 8)* | |
 | F3 | **Notifications admin** | Souhaites-tu recevoir un email quand un témoignage est soumis ? | |
 | F4 | **Gestion partenaires** | Les logos partenaires doivent-ils être gérables depuis le dashboard ou contenu fixe ? | |
 | F5 | **Gestion médias** | Qui gère les médias dans le dashboard ? Quels types (photos, vidéos, PDFs) ? | |
@@ -85,4 +85,72 @@
 
 ---
 
-*Créé le 4 juin 2026 — Mis à jour le 17 juin 2026*
+## 8. Traduction du site
+
+*Ajouté le 8 décembre 2026, mis à jour le 9 décembre — reprend et détaille F2.*
+
+Ce qui est acquis :
+- tu souhaites une version en anglais du site (besoin déjà exprimé) ;
+- le site est aujourd'hui en français seulement ; le bouton FR / EN du menu est masqué en attendant.
+
+Rien ne sera développé avant tes réponses : la traduction ajoute des champs dans presque toutes les fiches du dashboard.
+
+| # | Sujet | Question | Réponse |
+|---|---|---|---|
+| L1 | **Public** | À qui s'adresse la version anglaise (futurs volontaires étrangers, partenaires, financeurs, autres) ? | |
+| L2 | **Langues** | L'anglais suffit-il, ou faut-il une autre langue pour un public précis ? | |
+| L3 | **Contenus à traduire** | Que faut-il traduire : **(a)** les textes fixes du site (menus, boutons, pages légales) ; **(b)** les fiches que tu saisis dans le dashboard (missions, lieux, actions terrain, éducation, équipe) ; **(c)** les articles d'actualité ; **(d)** les documents PDF ? Tout, ou seulement une partie (par exemple les missions) ? | |
+| L4 | **Qui écrit l'anglais** | Qu'est-ce qui est réaliste pour l'association au quotidien : écrire vous-mêmes les textes en anglais, relire une traduction automatique, ou publier une traduction automatique sans relecture ? Y a-t-il un budget possible pour un service de traduction ? | |
+| L5 | **Mise à jour** | Qui traduit chaque nouvelle publication et la tient à jour ? Si une fiche n'est pas encore traduite, préfères-tu l'afficher en français sur la version anglaise, ou la masquer en attendant ? | |
+| L6 | **Calendrier** | Faut-il la version anglaise dès l'ouverture du nouveau site, ou peut-elle arriver après ? (Dès l'ouverture : la mise en ligne sera plus tardive.) | |
+
+---
+
+## 9. Comptes du dashboard et volontaires en Service Civique
+
+*Ajouté le 8 décembre 2026, mis à jour le 9 décembre — complète F1.*
+
+Ce qui est décidé :
+- **deux comptes** : un compte **Administrateur** (toi) et un compte **Service civique** ;
+- au départ, les deux ont les **mêmes droits sur les contenus** : consulter, créer, modifier, supprimer, publier, modérer les témoignages ;
+- seul le compte Administrateur gère les comptes et les accès ;
+- on pourra être connecté sur **plusieurs appareils en même temps** (téléphone et ordinateur), et couper l'accès d'un volontaire à la fin de sa mission.
+
+Ces questions servent à ajuster les droits du compte Service civique.
+
+| # | Sujet | Question | Réponse |
+|---|---|---|---|
+| V1 | **Missions** | Quelles seront les missions des volontaires sur le site (publier des actualités, ajouter des photos, préparer des fiches, modérer les témoignages…) ? | |
+| V2 | **Limites** | Y a-t-il des choses qu'ils ne doivent **pas** pouvoir faire (modifier les missions et les tarifs, gérer l'équipe, les rapports d'activité, supprimer définitivement…) ? | |
+| V3 | **Validation** | Peuvent-ils publier directement, ou leurs contenus doivent-ils attendre ta validation avant d'apparaître sur le site ? | |
+| V4 | **Un compte par volontaire ?** | Un seul compte Service civique partagé, ou un compte par volontaire (pour savoir qui a fait quoi, et fermer l'accès d'un volontaire sans gêner les autres) ? | |
+| V5 | **Nombre** | Combien de volontaires en même temps, en général ? | |
+| V6 | **Fin de mission** | Qui nous prévient à la fin de la mission d'un volontaire ? Ses contenus restent-ils en ligne ? | |
+| V7 | **Mot de passe** | Souhaites-tu pouvoir changer toi-même un mot de passe depuis le dashboard, ou passer par la personne qui s'occupe du site ? | |
+
+---
+
+## 10. Mise en ligne, sécurité des données et maintenance
+
+*Ajouté le 9 décembre 2026.*
+
+Ce qui est décidé :
+- le site sera hébergé sur un serveur OVH, avec une **sauvegarde automatique chaque nuit**, copiée en dehors du serveur ;
+- l'association reste **propriétaire** de ses comptes, abonnements et données ;
+- Gwen pourra intervenir ponctuellement, bénévolement, selon ses disponibilités, sans engagement de délai. Une documentation permettra à un autre développeur ou à un prestataire de reprendre le site.
+
+| # | Sujet | Question | Réponse |
+|---|---|---|---|
+| M1 | **Données perdues en cas de panne** | En cas de panne grave, on remet la dernière sauvegarde : ce qui a été saisi depuis est perdu. Est-ce acceptable de perdre **au plus une journée** de saisie (proposition) ? | |
+| M2 | **Durée sans site** | Combien de temps le site peut-il rester inaccessible sans gêne importante (dons, inscriptions, financeurs) ? Proposition : **1 à 2 jours ouvrés**. C'est un objectif, pas un engagement d'intervention de Gwen. | |
+| M3 | **Comptes de l'association** | Au nom de qui sont aujourd'hui l'espace client OVH et le nom de domaine `sensolidaire.org` ? Qui, dans l'association, en garde les accès ? Les comptes à ouvrir pour le site (envoi des e-mails du formulaire de contact, stockage des sauvegardes) seront au nom de l'association : avec quelle adresse e-mail ? | |
+| M4 | **Réglages du nom de domaine** | Qui peut se connecter à l'espace OVH qui gère `sensolidaire.org` ? Pourra-t-il ou elle nous donner un accès, ou faire avec nous quelques réglages (nécessaires pour l'adresse du nouveau site et l'envoi des e-mails) ? | |
+| M5 | **Témoignages refusés** | Un témoignage refusé est-il conservé **6 mois au plus**, puis supprimé (proposition) ? As-tu besoin de les garder plus ou moins longtemps ? | |
+| M6 | **Activités en Suisse** | Quelles sont les activités de l'association en Suisse (antenne de Genève, structure suisse distincte ?) et qui est concerné (écoles, familles, volontaires vivant en Suisse) ? Cela détermine les règles suisses de protection des données à mentionner sur le site. | |
+| M7 | **Mentions légales et confidentialité** | Merci de nous fournir ou confirmer : numéro **RNA** de l'association, adresse du siège, responsable de la publication, adresse e-mail pour les demandes liées aux données personnelles. Combien de temps les messages du formulaire de contact restent-ils dans la boîte e-mail de l'association, et qui y a accès ? | |
+| M8 | **Maintenance après livraison** | Qui sera l'interlocuteur de l'association pour le site ? Souhaites-tu identifier dès maintenant un développeur ou un prestataire qui pourrait intervenir si Gwen n'est pas disponible ? | |
+| M9 | **Alertes** | Qui doit recevoir les alertes importantes (site inaccessible, sauvegarde échouée, serveur presque plein, certificat de sécurité à renouveler) ? Il faut au moins une personne de l'association en plus de Gwen : avec quelle adresse e-mail ? | |
+
+---
+
+*Créé le 4 juin 2026 — Mis à jour le 9 décembre 2026*
