@@ -279,7 +279,7 @@ Ce qui était déjà fait avant cette réorganisation :
 
 ### En cours — Revue de code
 
-À poursuivre ou suspendre jusqu'à l'isolation des tests (214) : décision de Gwen (suivi, § 7, G2).
+**Suspendue le 9 décembre** jusqu'à la validation complète de l'isolation des tests (214) : décision de Gwen (suivi, § 7, G2).
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
@@ -289,7 +289,7 @@ Ce qui était déjà fait avant cette réorganisation :
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 222 | Gwen | Arbitrages de l'audit intégrés : `suivi-mise-en-production.md`, `questions-cliente.md` (sections 8 à 10), planning, CLAUDE.md, `decisions.md`, `sauvegarde-restauration.md` — en attente de relecture par Gwen | 🔵 |
+| 222 | Gwen | Arbitrages de l'audit intégrés : `suivi-mise-en-production.md`, `questions-cliente.md` (sections 8 à 10), planning, CLAUDE.md, `decisions.md`, `sauvegarde-restauration.md` — relus et validés par Gwen le 9 décembre, décisions G1 à G6 intégrées | ✅ |
 
 ### Étape 2 — Isolation de l'environnement de test (prérequis de toute correction applicative)
 
@@ -302,7 +302,7 @@ Ce qui était déjà fait avant cette réorganisation :
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
 | 201 | Gwen | Passer de Node.js 20 (plus maintenu depuis avril 2026) à une version LTS maintenue : Dockerfiles et CI, puis tous les tests (voir `veille.md`, 07/12). Mettre aussi à jour les actions GitHub `actions/checkout@v4` et `actions/setup-node@v4`, signalées comme obsolètes par la CI. **(9/12)** Même version en développement, tests, CI et production ; compatibilité React, Vite, Express, Prisma vérifiée ; vulnérabilités restantes (`effect`) analysées selon leur exploitabilité réelle, sans mise à jour forcée (audit SEC-07) | ❌ |
-| 211 | Gwen | **(9/12, avancée de l'étape 9 — à valider par Gwen)** Dérive des migrations (audit DB-01, arbitrage A13) : migration `20260921110313_add_service_civique_destination` et table vide `ServiceCiviqueDestination` présentes en base locale, absentes du dépôt (origine : hypothèse abandonnée le 21 septembre). Sauvegarde, inspection en lecture, méthode non destructive **présentée à Gwen et validée avant exécution**, puis `prisma migrate status` sans écart. Avant l'étape 4, qui ajoute des migrations | ❌ |
+| 211 | Gwen | **(9/12, avancée de l'étape 9 — validé par Gwen, G1)** Dérive des migrations (audit DB-01, arbitrage A13) : migration `20260921110313_add_service_civique_destination` et table vide `ServiceCiviqueDestination` présentes en base locale, absentes du dépôt (origine : hypothèse abandonnée le 21 septembre). Sauvegarde, inspection en lecture, méthode non destructive **présentée à Gwen et validée avant exécution (G3)**, puis `prisma migrate status` sans écart. Avant l'étape 4, qui ajoute des migrations | ❌ |
 
 ### Étape 4 — Authentification, comptes, rôles et sessions
 

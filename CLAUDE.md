@@ -495,9 +495,9 @@ Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts l�
 
 | Étape | Contenu | Tâches |
 |---|---|---|
-| 1 | Consolidation documentaire des arbitrages | 222 |
+| 1 | Consolidation documentaire des arbitrages (terminée le 9 décembre) | 222 |
 | 2 | **Isolation de l'environnement de test** (prérequis de toute correction) | 214 |
-| 3 | Fondations : version de Node.js, dérive des migrations (211 avancée : à valider par Gwen) | 201, 211 |
+| 3 | Fondations : version de Node.js, dérive des migrations (211 avancée, validé par Gwen) | 201, 211 |
 | 4 | Authentification, comptes Administrateur / Service civique, sessions multiples, seed | 203, 217, 207, 218 |
 | 5 | Routes publiques, témoignages, envois de photos | 202, 205 |
 | 6 | Validation des URL, CORS | 213, 204 |
@@ -514,7 +514,7 @@ Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts l�
 | 17 | Recette : audits, recette avec Delphine, corrections | 192, 134, 136, 193, 194, 220, 146 |
 | 18 à 20 | Décision GO / NO GO, mise en production, vérifications | 221, 147, 143 |
 
-En parallèle : revue de code 191 (en cours ; poursuite avant 214 à décider par Gwen) et Bloc F (vraies données : 119A, 121C, 122A, 124A, 172B, 164, 195-200), à terminer avant l'étape 16.
+En parallèle : revue de code 191 (**suspendue jusqu'à la validation de 214**, décision du 9 décembre) et Bloc F (vraies données : 119A, 121C, 122A, 124A, 172B, 164, 195-200), à terminer avant l'étape 16.
 
 ### Rattachement pays (France / Suisse) — conception
 

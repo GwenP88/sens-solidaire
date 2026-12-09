@@ -227,11 +227,11 @@ Pour chaque constat : preuves, critères de validation, tests nécessaires, cond
 
 ## 6. Ordre des travaux
 
-Ordre de référence du 9 décembre, repris dans le planning (Phase 4). **Une modification proposée** : la résolution de la dérive des migrations (211) passe de l'étape 9 à l'étape 3, car l'étape 4 ajoutera de nouvelles migrations (sessions, rôles) : mieux vaut partir d'un historique cohérent. La revue des contraintes (183) reste à l'étape 9. **À valider par Gwen.**
+Ordre de référence du 9 décembre, repris dans le planning (Phase 4). **Une modification validée par Gwen le 9 décembre (G1)** : la résolution de la dérive des migrations (211) passe de l'étape 9 à l'étape 3, car l'étape 4 ajoutera de nouvelles migrations (sessions, rôles) : mieux vaut partir d'un historique cohérent. La revue des contraintes (183) reste à l'étape 9.
 
 | Étape | Contenu | Tâches | Attend Delphine ? |
 |---|---|---|---|
-| 1 | Consolidation documentaire des arbitrages | 222 | Non |
+| 1 | Consolidation documentaire des arbitrages (terminée le 9 décembre) | 222 | Non |
 | 2 | Isolation de l'environnement de test | 214 | Non |
 | 3 | Fondations : Node LTS, versions harmonisées ; dérive des migrations | 201, 211 | Non |
 | 4 | Authentification, comptes, rôles, sessions ; seed | 203, 217, 207 (218 si demandé) | Socle : non. Restrictions, comptes individuels, mot de passe : oui (V2 à V7) |
@@ -251,7 +251,7 @@ Ordre de référence du 9 décembre, repris dans le planning (Phase 4). **Une mo
 | 18 | Décision GO / NO GO | 221 | Non |
 | 19 | Mise en production, après autorisation | 147 | Non |
 | 20 | Vérifications après déploiement | 143 | Non |
-| En parallèle | Contenus réels (Bloc F), à terminer avant l'étape 16 ; revue de code en cours (191) | 119A…200, 191 | Oui pour les contenus |
+| En parallèle | Contenus réels (Bloc F), à terminer avant l'étape 16 ; revue de code 191, **suspendue jusqu'à la validation complète de 214** (G2) | 119A…200, 191 | Oui pour les contenus |
 
 ---
 
@@ -265,17 +265,17 @@ Ordre de référence du 9 décembre, repris dans le planning (Phase 4). **Une mo
 - `Media` polymorphe conservé (CLAUDE.md § 6).
 - Jeton d'accès en `localStorage` limité à 15 minutes : risque accepté, réévalué à l'audit de sécurité (192).
 - Hébergement : VPS OVH + Docker Compose (A3).
+- G1 (9 décembre) : 211 réalisée à l'étape 3, avant les nouvelles migrations des comptes, rôles et sessions.
+- G2 (9 décembre) : revue de code 191 suspendue jusqu'à la validation complète de l'isolation des tests (214).
 
 ### À prendre par Gwen
 
 | N° | Question | Quand |
 |---|---|---|
-| G1 | Valider la modification de l'ordre (211 avant l'étape 4) | Maintenant |
-| G2 | Revue de code 191 (étapes C5, D, E, F en cours) : la poursuivre avant l'isolation des tests (214), ou la suspendre ? Elle modifie du code applicatif alors que les tests d'intégration locaux tournent encore sur la vraie base | Maintenant |
-| G3 | Méthode de remise en cohérence de la dérive DB-01 | Chantier 211, avant exécution |
-| G4 | Photos des témoignages en attente de modération : où les garder pour qu'elles ne soient pas publiques, sans nouvelle infrastructure (A12) | Chantier 205 |
-| G5 | Case « Se souvenir de moi » (187) : avec les sessions multiples, la garder (durée de session plus longue) ou la retirer | Chantier 203 |
-| G6 | Fournisseur du stockage externe des sauvegardes, dimensionnement du VPS | Chantiers 139 et 210 |
+| G3 | Méthode de remise en cohérence de la dérive DB-01 | À arbitrer pendant le chantier 211, avant exécution |
+| G4 | Photos des témoignages en attente de modération : où les garder pour qu'elles ne soient pas publiques, sans nouvelle infrastructure (A12) | À arbitrer pendant le chantier 205 |
+| G5 | Case « Se souvenir de moi » (187) : avec les sessions multiples, la garder (durée de session plus longue) ou la retirer | À arbitrer pendant le chantier 203 |
+| G6 | Fournisseur du stockage externe des sauvegardes, dimensionnement du VPS | À arbitrer pendant les chantiers 139 et 210 |
 
 ### En attente de Delphine
 
@@ -371,3 +371,4 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 |---|---|
 | 8 décembre 2026 | Création : audit confronté aux journaux de bord, au planning et à la veille ; tâches 202 à 216 ajoutées au planning |
 | 9 décembre 2026 | Intégration des 14 arbitrages : SEC-01 clôturé, priorités révisées (SEC-08, DB-02, DB-03, RGPD-03, OPS-01, TEST-01), compte Service civique et sessions multiples, ordre des travaux en 20 étapes, tâches 217 à 222, origine de DB-01, checklist étendue |
+| 9 décembre 2026 | Décisions de Gwen : G1 validée (211 à l'étape 3), G2 (191 suspendue jusqu'à la validation de 214), G3 à G6 à arbitrer pendant leurs chantiers ; tâche 222 terminée |
