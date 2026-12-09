@@ -13,6 +13,8 @@ import {
 } from '../../services/api'
 import AnchorNav from '../../components/navigation/AnchorNav'
 import ConfirmModal from '../../components/admin/ConfirmModal'
+import PauseConfirmModal from '../../components/admin/PauseConfirmModal'
+import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 import TestimonialEditModal from '../../components/admin/TestimonialEditModal'
@@ -518,10 +520,9 @@ function TemoignagesRapportsPage() {
       )}
 
       {testimonialToDelete && (
-        <ConfirmModal
-          title="Supprimer définitivement"
-          message={`Voulez-vous supprimer définitivement le témoignage de "${testimonialToDelete.author_name}" ?\n\nCette action est irréversible (droit à l'oubli RGPD).`}
-          confirmLabel="Supprimer définitivement"
+        <DeleteConfirmModal
+          label={`le témoignage de "${testimonialToDelete.author_name}"`}
+          details="Droit à l'oubli (RGPD)."
           onConfirm={confirmDelete}
           onCancel={() => setTestimonialToDelete(null)}
         />
@@ -551,25 +552,17 @@ function TemoignagesRapportsPage() {
       )}
 
       {reportToTogglePause && (
-        <ConfirmModal
-          variant={reportToTogglePause.is_active ? 'warning' : 'success'}
-          title={reportToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
-          message={
-            reportToTogglePause.is_active
-              ? `Mettre en pause le rapport de "${reportToTogglePause.auteur}" ?\n\nIl deviendra invisible sur le site, mais reste récupérable.`
-              : `Réactiver le rapport de "${reportToTogglePause.auteur}" ?\n\nIl redeviendra visible sur le site.`
-          }
-          confirmLabel={reportToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
+        <PauseConfirmModal
+          item={reportToTogglePause}
+          label={`le rapport de "${reportToTogglePause.auteur}"`}
           onConfirm={confirmReportTogglePause}
           onCancel={() => setReportToTogglePause(null)}
         />
       )}
 
       {reportToHardDelete && (
-        <ConfirmModal
-          title="Supprimer définitivement"
-          message={`Voulez-vous supprimer définitivement le rapport de "${reportToHardDelete.auteur}" ?\n\nCette action est irréversible.`}
-          confirmLabel="Supprimer définitivement"
+        <DeleteConfirmModal
+          label={`le rapport de "${reportToHardDelete.auteur}"`}
           onConfirm={confirmReportHardDelete}
           onCancel={() => setReportToHardDelete(null)}
         />

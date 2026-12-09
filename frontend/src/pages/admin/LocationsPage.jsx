@@ -7,7 +7,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { fetchAdminLocations, toggleLocationActive, hardDeleteLocation } from '../../services/api'
 import DashboardTable from '../../components/admin/DashboardTable'
-import ConfirmModal from '../../components/admin/ConfirmModal'
+import PauseConfirmModal from '../../components/admin/PauseConfirmModal'
+import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 
@@ -115,25 +116,18 @@ function LocationsPage() {
       />
 
       {locationToHardDelete && (
-        <ConfirmModal
-          title="Supprimer définitivement"
-          message={`Voulez-vous supprimer définitivement le lieu "${locationToHardDelete.name}" ?\n\nCette action est irréversible. La galerie associée sera supprimée. La délégation, si présente, ne sera pas supprimée.`}
-          confirmLabel="Supprimer définitivement"
+        <DeleteConfirmModal
+          label={`le lieu "${locationToHardDelete.name}"`}
+          details="La galerie associée sera supprimée. La délégation, si présente, ne sera pas supprimée."
           onConfirm={confirmHardDelete}
           onCancel={() => setLocationToHardDelete(null)}
         />
       )}
 
       {locationToTogglePause && (
-        <ConfirmModal
-          variant={locationToTogglePause.is_active ? 'warning' : 'success'}
-          title={locationToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
-          message={
-            locationToTogglePause.is_active
-              ? `Mettre en pause le lieu "${locationToTogglePause.name}" ?\n\nIl deviendra invisible sur le site, mais reste récupérable.`
-              : `Réactiver le lieu "${locationToTogglePause.name}" ?\n\nIl redeviendra visible sur le site.`
-          }
-          confirmLabel={locationToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
+        <PauseConfirmModal
+          item={locationToTogglePause}
+          label={`le lieu "${locationToTogglePause.name}"`}
           onConfirm={confirmTogglePause}
           onCancel={() => setLocationToTogglePause(null)}
         />

@@ -7,7 +7,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { fetchAdminMediaPosts, toggleMediaPostActive, hardDeleteMediaPost } from '../../services/api'
 import DashboardTable from '../../components/admin/DashboardTable'
-import ConfirmModal from '../../components/admin/ConfirmModal'
+import PauseConfirmModal from '../../components/admin/PauseConfirmModal'
+import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 import RattachementBadge from '../../components/admin/RattachementBadge'
@@ -128,25 +129,18 @@ function MediaPostsPage() {
       />
 
       {postToHardDelete && (
-        <ConfirmModal
-          title="Supprimer définitivement"
-          message={`Voulez-vous supprimer définitivement la publication "${postToHardDelete.title}" ?\n\nCette action est irréversible.`}
-          confirmLabel="Supprimer définitivement"
+        <DeleteConfirmModal
+          label={`la publication "${postToHardDelete.title}"`}
           onConfirm={confirmHardDelete}
           onCancel={() => setPostToHardDelete(null)}
         />
       )}
 
       {postToTogglePause && (
-        <ConfirmModal
-          variant={postToTogglePause.is_active ? 'warning' : 'success'}
-          title={postToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
-          message={
-            postToTogglePause.is_active
-              ? `Mettre en pause la publication "${postToTogglePause.title}" ?\n\nElle deviendra invisible sur le site, mais reste récupérable.`
-              : `Réactiver la publication "${postToTogglePause.title}" ?\n\nElle redeviendra visible sur le site.`
-          }
-          confirmLabel={postToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
+        <PauseConfirmModal
+          item={postToTogglePause}
+          label={`la publication "${postToTogglePause.title}"`}
+          pronoun="Elle"
           onConfirm={confirmTogglePause}
           onCancel={() => setPostToTogglePause(null)}
         />

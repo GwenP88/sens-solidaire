@@ -12,6 +12,7 @@ import {
 } from '../../services/api'
 import DashboardTable from '../../components/admin/DashboardTable'
 import ConfirmModal from '../../components/admin/ConfirmModal'
+import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 import RattachementBadge from '../../components/admin/RattachementBadge'
@@ -196,12 +197,13 @@ function EducationPage() {
       </div>
 
       {toDelete && (
-        <ConfirmModal
-          title="Supprimer définitivement"
-          message={toDelete.kind === 'section'
-            ? `Voulez-vous supprimer définitivement la section "${pendingTitle(toDelete)}" ?\n\nSes photos et ses boutons seront supprimés. Ses cartes sont conservées : vous pourrez les placer dans une autre section.\n\nCette action est irréversible.`
-            : `Voulez-vous supprimer définitivement la carte "${pendingTitle(toDelete)}" ?\n\nCette action est irréversible.`}
-          confirmLabel="Supprimer définitivement"
+        <DeleteConfirmModal
+          label={toDelete.kind === 'section'
+            ? `la section "${pendingTitle(toDelete)}"`
+            : `la carte "${pendingTitle(toDelete)}"`}
+          details={toDelete.kind === 'section'
+            ? 'Ses photos et ses boutons seront supprimés. Ses cartes sont conservées : vous pourrez les placer dans une autre section.'
+            : undefined}
           onConfirm={confirmDelete}
           onCancel={() => setToDelete(null)}
         />

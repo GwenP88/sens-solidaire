@@ -7,7 +7,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { fetchAdminFieldActions, toggleFieldActionActive, hardDeleteFieldAction } from '../../services/api'
 import DashboardTable from '../../components/admin/DashboardTable'
-import ConfirmModal from '../../components/admin/ConfirmModal'
+import PauseConfirmModal from '../../components/admin/PauseConfirmModal'
+import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 import RattachementBadge from '../../components/admin/RattachementBadge'
@@ -118,25 +119,18 @@ function FieldActionsPage() {
       />
 
       {actionToHardDelete && (
-        <ConfirmModal
-          title="Supprimer définitivement"
-          message={`Voulez-vous supprimer définitivement "${actionToHardDelete.title}" ?\n\nCette action est irréversible.`}
-          confirmLabel="Supprimer définitivement"
+        <DeleteConfirmModal
+          label={`"${actionToHardDelete.title}"`}
           onConfirm={confirmHardDelete}
           onCancel={() => setActionToHardDelete(null)}
         />
       )}
 
       {actionToTogglePause && (
-        <ConfirmModal
-          variant={actionToTogglePause.is_active ? 'warning' : 'success'}
-          title={actionToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
-          message={
-            actionToTogglePause.is_active
-              ? `Mettre en pause "${actionToTogglePause.title}" ?\n\nElle deviendra invisible sur le site, mais reste récupérable.`
-              : `Réactiver "${actionToTogglePause.title}" ?\n\nElle redeviendra visible sur le site.`
-          }
-          confirmLabel={actionToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
+        <PauseConfirmModal
+          item={actionToTogglePause}
+          label={`"${actionToTogglePause.title}"`}
+          pronoun="Elle"
           onConfirm={confirmTogglePause}
           onCancel={() => setActionToTogglePause(null)}
         />

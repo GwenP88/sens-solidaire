@@ -12,7 +12,8 @@ import {
 } from '../../services/api'
 import AnchorNav from '../../components/navigation/AnchorNav'
 import DashboardTable from '../../components/admin/DashboardTable'
-import ConfirmModal from '../../components/admin/ConfirmModal'
+import PauseConfirmModal from '../../components/admin/PauseConfirmModal'
+import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 import ActivityReportEditModal from '../../components/admin/ActivityReportEditModal'
@@ -376,50 +377,35 @@ function AProposPage() {
       )}
 
       {memberToTogglePause && (
-        <ConfirmModal
-          variant={memberToTogglePause.is_active ? 'warning' : 'success'}
-          title={memberToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
-          message={
-            memberToTogglePause.is_active
-              ? `Mettre en pause "${memberToTogglePause.nom}" ?\n\nIl/elle deviendra invisible sur le site, mais reste récupérable.`
-              : `Réactiver "${memberToTogglePause.nom}" ?\n\nIl/elle redeviendra visible sur le site.`
-          }
-          confirmLabel={memberToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
+        <PauseConfirmModal
+          item={memberToTogglePause}
+          label={`"${memberToTogglePause.nom}"`}
+          pronoun="Il/elle"
           onConfirm={confirmMemberTogglePause}
           onCancel={() => setMemberToTogglePause(null)}
         />
       )}
 
       {memberToHardDelete && (
-        <ConfirmModal
-          title="Supprimer définitivement"
-          message={`Voulez-vous supprimer définitivement "${memberToHardDelete.nom}" ?\n\nCette action est irréversible.`}
-          confirmLabel="Supprimer définitivement"
+        <DeleteConfirmModal
+          label={`"${memberToHardDelete.nom}"`}
           onConfirm={confirmMemberHardDelete}
           onCancel={() => setMemberToHardDelete(null)}
         />
       )}
 
       {reportToTogglePause && (
-        <ConfirmModal
-          variant={reportToTogglePause.is_active ? 'warning' : 'success'}
-          title={reportToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
-          message={
-            reportToTogglePause.is_active
-              ? `Mettre en pause le rapport ${reportToTogglePause.annee} ?\n\nIl deviendra invisible sur le site, mais reste récupérable.`
-              : `Réactiver le rapport ${reportToTogglePause.annee} ?\n\nIl redeviendra visible sur le site.`
-          }
-          confirmLabel={reportToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
+        <PauseConfirmModal
+          item={reportToTogglePause}
+          label={`le rapport ${reportToTogglePause.annee}`}
           onConfirm={confirmReportTogglePause}
           onCancel={() => setReportToTogglePause(null)}
         />
       )}
 
       {reportToHardDelete && (
-        <ConfirmModal
-          title="Supprimer définitivement"
-          message={`Voulez-vous supprimer définitivement le rapport ${reportToHardDelete.annee} ?\n\nCette action est irréversible.`}
-          confirmLabel="Supprimer définitivement"
+        <DeleteConfirmModal
+          label={`le rapport ${reportToHardDelete.annee}`}
           onConfirm={confirmReportHardDelete}
           onCancel={() => setReportToHardDelete(null)}
         />
@@ -434,25 +420,17 @@ function AProposPage() {
       )}
 
       {partnerToTogglePause && (
-        <ConfirmModal
-          variant={partnerToTogglePause.is_active ? 'warning' : 'success'}
-          title={partnerToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
-          message={
-            partnerToTogglePause.is_active
-              ? `Mettre en pause "${partnerToTogglePause.name}" ?\n\nIl deviendra invisible sur le site, mais reste récupérable.`
-              : `Réactiver "${partnerToTogglePause.name}" ?\n\nIl redeviendra visible sur le site.`
-          }
-          confirmLabel={partnerToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
+        <PauseConfirmModal
+          item={partnerToTogglePause}
+          label={`"${partnerToTogglePause.name}"`}
           onConfirm={confirmPartnerTogglePause}
           onCancel={() => setPartnerToTogglePause(null)}
         />
       )}
 
       {partnerToHardDelete && (
-        <ConfirmModal
-          title="Supprimer définitivement"
-          message={`Voulez-vous supprimer définitivement "${partnerToHardDelete.name}" ?\n\nCette action est irréversible.`}
-          confirmLabel="Supprimer définitivement"
+        <DeleteConfirmModal
+          label={`"${partnerToHardDelete.name}"`}
           onConfirm={confirmPartnerHardDelete}
           onCancel={() => setPartnerToHardDelete(null)}
         />

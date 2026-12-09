@@ -19,7 +19,8 @@ import { fetchAdminMissions, deleteMission, updateMission, hardDeleteMission } f
 
 // ── Composants admin
 import DashboardTable from '../../components/admin/DashboardTable'
-import ConfirmModal from '../../components/admin/ConfirmModal'
+import PauseConfirmModal from '../../components/admin/PauseConfirmModal'
+import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 
@@ -254,25 +255,19 @@ function MissionsPage() {
       />
 
       {missionToHardDelete && (
-        <ConfirmModal
-          title="Supprimer définitivement"
-          message={`Voulez-vous supprimer définitivement la mission "${missionToHardDelete.title}" ?\n\nCette action est irréversible. La mission, ses tarifs et toutes les photos associées seront supprimés définitivement.\n\nLes lieux partenaires utilisés par d'autres missions ne seront pas supprimés.`}
-          confirmLabel="Supprimer définitivement"
+        <DeleteConfirmModal
+          label={`la mission "${missionToHardDelete.title}"`}
+          details="La mission, ses tarifs et toutes les photos associées seront supprimés. Les lieux partenaires utilisés par d'autres missions ne seront pas supprimés."
           onConfirm={confirmHardDelete}
           onCancel={() => setMissionToHardDelete(null)}
         />
       )}
 
       {missionToTogglePause && (
-        <ConfirmModal
-          variant={missionToTogglePause.is_active ? 'warning' : 'success'}
-          title={missionToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
-          message={
-            missionToTogglePause.is_active
-              ? `Mettre en pause la mission "${missionToTogglePause.title}" ?\n\nElle disparaîtra du site, mais reste récupérable.`
-              : `Réactiver la mission "${missionToTogglePause.title}" ?\n\nElle redeviendra visible sur le site.`
-          }
-          confirmLabel={missionToTogglePause.is_active ? 'Mettre en pause' : 'Réactiver'}
+        <PauseConfirmModal
+          item={missionToTogglePause}
+          label={`la mission "${missionToTogglePause.title}"`}
+          pronoun="Elle"
           onConfirm={confirmTogglePause}
           onCancel={() => setMissionToTogglePause(null)}
         />
