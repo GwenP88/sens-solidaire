@@ -12,6 +12,7 @@ import {
   fetchAdminMissions, fetchCountryNames, createDelegation, updateDelegation,
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
+import useAdminForm from '../../hooks/useAdminForm'
 import { FormSection, Field, TextareaField, FormActionBar } from '../../components/admin/FormElements'
 
 const EMPTY_FORM = {
@@ -38,7 +39,7 @@ function LocationFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const [formData, setFormData] = useState(EMPTY_FORM)
+  const { formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange } = useAdminForm(EMPTY_FORM)
   const [allMissions, setAllMissions] = useState([])
   const [loading, setLoading] = useState(isEditing)
   const [error, setError] = useState(null)
@@ -47,7 +48,6 @@ function LocationFormPage() {
   const [delegationId, setDelegationId] = useState(null)
   const [delegationPhoto, setDelegationPhoto] = useState([])
   const [delegationContacts, setDelegationContacts] = useState('')
-  const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
   // Charge toutes les missions (tous types) pour les cases à cocher
@@ -98,13 +98,7 @@ function LocationFormPage() {
     }
 
     load()
-  }, [id, isEditing])
-
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-    if (fieldErrors[name]) setFieldErrors(prev => ({ ...prev, [name]: null }))
-  }
+  }, [id, isEditing, setFormData])
 
   const handleMissionToggle = (missionId) => {
     setFormData(prev => ({
@@ -279,10 +273,7 @@ function LocationFormPage() {
         >
           <AdminFileUpload
             value={formData.photos}
-            onChange={(photos) => {
-              setFormData(prev => ({ ...prev, photos }))
-              if (fieldErrors.photos) setFieldErrors(prev => ({ ...prev, photos: null }))
-            }}
+            onChange={(photos) => setField('photos', photos)}
             error={fieldErrors.photos}
             accept="image/*"
             maxFiles={15}

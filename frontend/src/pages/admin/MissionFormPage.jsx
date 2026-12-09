@@ -22,6 +22,7 @@ import {
 
 // ── Composants 
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
+import useAdminForm from '../../hooks/useAdminForm'
 import { FormSection, Field, TextareaField, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
 import AnchorNav from '../../components/navigation/AnchorNav'
 
@@ -103,10 +104,9 @@ function MissionFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const [formData, setFormData]     = useState(EMPTY_FORM)
+  const { formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange } = useAdminForm(EMPTY_FORM)
   const [loading, setLoading]       = useState(isEditing)
   const [error, setError]           = useState(null)
-  const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [countryNames, setCountryNames] = useState([])
 
@@ -185,25 +185,11 @@ function MissionFormPage() {
     }
 
     load()
-  }, [id, isEditing])
+  }, [id, isEditing, setFormData])
 
   useEffect(() => {
     fetchCountryNames().then(setCountryNames).catch(console.error)
   }, [])
-
-  // ── Handlers champs simples ──
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }))
-
-    // Efface l'erreur du champ dès que l'utilisateur le corrige
-    if (fieldErrors[name]) {
-      setFieldErrors(prev => ({ ...prev, [name]: null }))
-    }
-  }
 
   // ── Validation — champs obligatoires du bloc 1 ──
   const validate = () => {
@@ -409,10 +395,7 @@ function MissionFormPage() {
         >
           <AdminFileUpload
             value={formData.mission_photos}
-            onChange={(mission_photos) => {
-              setFormData(prev => ({ ...prev, mission_photos }))
-              if (fieldErrors.mission_photos) setFieldErrors(prev => ({ ...prev, mission_photos: null }))
-            }}
+            onChange={(mission_photos) => setField('mission_photos', mission_photos)}
             error={fieldErrors.mission_photos}
             accept="image/*"
             maxFiles={2}
@@ -609,7 +592,7 @@ function MissionFormPage() {
             <label className="text-sm font-medium text-dash-text">Guide du volontaire (PDF)</label>
             <AdminFileUpload
               value={formData.guide_pdf}
-              onChange={(guide_pdf) => setFormData(prev => ({ ...prev, guide_pdf }))}
+              onChange={(guide_pdf) => setField('guide_pdf', guide_pdf)}
               accept="application/pdf"
               maxFiles={1}
               showLabel={false}

@@ -10,6 +10,7 @@ import {
   fetchCountryNames,
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
+import useAdminForm from '../../hooks/useAdminForm'
 import { FormSection, Field, FormActionBar } from '../../components/admin/FormElements'
 import RattachementField from '../../components/admin/RattachementField'
 import { ODDS } from '../../utils/odds'
@@ -83,12 +84,13 @@ function FieldActionFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const [formData, setFormData] = useState(EMPTY_FORM)
+  const {
+    formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange, clearFieldError,
+  } = useAdminForm(EMPTY_FORM)
   const [countryInput, setCountryInput] = useState('')
   const [countryNames, setCountryNames] = useState([])
   const [loading, setLoading] = useState(isEditing)
   const [error, setError] = useState(null)
-  const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -129,19 +131,13 @@ function FieldActionFormPage() {
     }
 
     load()
-  }, [id, isEditing])
-
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-    if (fieldErrors[name]) setFieldErrors(prev => ({ ...prev, [name]: null }))
-  }
+  }, [id, isEditing, setFormData])
 
   const handleAddCountry = () => {
     const value = countryInput.trim()
     if (!value || formData.countries.includes(value)) return
     setFormData(prev => ({ ...prev, countries: [...prev.countries, value] }))
-    if (fieldErrors.countries) setFieldErrors(prev => ({ ...prev, countries: null }))
+    clearFieldError('countries')
     setCountryInput('')
   }
 
@@ -156,6 +152,7 @@ function FieldActionFormPage() {
         ? prev.odds.filter(o => o !== n)
         : [...prev.odds, n],
     }))
+    clearFieldError('odds')
   }
 
   // Aperçus en direct — H2 dérivé + tags déduits
@@ -358,10 +355,7 @@ function FieldActionFormPage() {
         >
           <AdminFileUpload
             value={formData.photos}
-            onChange={(photos) => {
-              setFormData(prev => ({ ...prev, photos }))
-              if (fieldErrors.photos) setFieldErrors(prev => ({ ...prev, photos: null }))
-            }}
+            onChange={(photos) => setField('photos', photos)}
             error={fieldErrors.photos}
             accept="image/*"
             maxFiles={15}
@@ -420,10 +414,7 @@ function FieldActionFormPage() {
         >
           <RattachementField
             value={formData.rattachement}
-            onChange={(value) => {
-              setFormData(prev => ({ ...prev, rattachement: value }))
-              if (fieldErrors.rattachement) setFieldErrors(prev => ({ ...prev, rattachement: null }))
-            }}
+            onChange={(value) => setField('rattachement', value)}
             error={fieldErrors.rattachement}
           />
         </FormSection>

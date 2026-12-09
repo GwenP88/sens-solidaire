@@ -9,6 +9,7 @@ import {
   fetchAdminEducationSectionById, createEducationSection, updateEducationSection, updateEducationSectionMedia,
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
+import useAdminForm from '../../hooks/useAdminForm'
 import ButtonLinksField from '../../components/admin/ButtonLinksField'
 import RattachementField from '../../components/admin/RattachementField'
 import { FormSection, Field, TextareaField, FormActionBar } from '../../components/admin/FormElements'
@@ -42,10 +43,9 @@ function EducationSectionFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const [formData, setFormData] = useState(EMPTY_FORM)
+  const { formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange } = useAdminForm(EMPTY_FORM)
   const [loading, setLoading] = useState(isEditing)
   const [error, setError] = useState(null)
-  const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -75,14 +75,7 @@ function EducationSectionFormPage() {
     }
 
     load()
-  }, [id, isEditing])
-
-  // ── Mise à jour d'un champ (texte ou valeur directe) + effacement de son erreur ──
-  const setField = (name, value) => {
-    setFormData(prev => ({ ...prev, [name]: value }))
-    if (fieldErrors[name]) setFieldErrors(prev => ({ ...prev, [name]: null }))
-  }
-  const handleChange = (e) => setField(e.target.name, e.target.value)
+  }, [id, isEditing, setFormData])
 
   const toggleAudience = (code) => setField(
     'audience',

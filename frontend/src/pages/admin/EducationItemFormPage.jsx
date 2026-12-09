@@ -10,6 +10,7 @@ import {
   createEducationItem, updateEducationItem,
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
+import useAdminForm from '../../hooks/useAdminForm'
 import { FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
 import { FILTERS_EDUCATION_PUBLIC } from '../../utils/filters'
 
@@ -36,12 +37,11 @@ function EducationItemFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const [formData, setFormData] = useState(EMPTY_FORM)
+  const { formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange } = useAdminForm(EMPTY_FORM)
   const [sections, setSections] = useState([])
   const [typeSuggestions, setTypeSuggestions] = useState([])
   const [loading, setLoading] = useState(isEditing)
   const [error, setError] = useState(null)
-  const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
   // Sections (liste déroulante) + catégories déjà utilisées (suggestions)
@@ -77,13 +77,7 @@ function EducationItemFormPage() {
     }
 
     load()
-  }, [id, isEditing])
-
-  const setField = (name, value) => {
-    setFormData(prev => ({ ...prev, [name]: value }))
-    if (fieldErrors[name]) setFieldErrors(prev => ({ ...prev, [name]: null }))
-  }
-  const handleChange = (e) => setField(e.target.name, e.target.value)
+  }, [id, isEditing, setFormData])
 
   const togglePublic = (code) => setField(
     'public',

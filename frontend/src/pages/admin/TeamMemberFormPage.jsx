@@ -9,6 +9,7 @@ import {
   fetchAdminTeamMemberById, createTeamMember, updateTeamMember,
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
+import useAdminForm from '../../hooks/useAdminForm'
 import { FormSection, Field, TextareaField, FormActionBar } from '../../components/admin/FormElements'
 
 const EMPTY_FORM = {
@@ -32,10 +33,9 @@ function TeamMemberFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const [formData, setFormData] = useState(EMPTY_FORM)
+  const { formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange } = useAdminForm(EMPTY_FORM)
   const [loading, setLoading] = useState(isEditing)
   const [error, setError] = useState(null)
-  const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -60,13 +60,7 @@ function TeamMemberFormPage() {
     }
 
     load()
-  }, [id, isEditing])
-
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-    if (fieldErrors[name]) setFieldErrors(prev => ({ ...prev, [name]: null }))
-  }
+  }, [id, isEditing, setFormData])
 
   const validate = () => {
     const newErrors = {}
@@ -139,7 +133,7 @@ function TeamMemberFormPage() {
         <FormSection title="Photo" description="Facultative — un portrait neutre s'affiche par défaut si absente.">
           <AdminFileUpload
             value={formData.photo}
-            onChange={(photo) => setFormData(prev => ({ ...prev, photo }))}
+            onChange={(photo) => setField('photo', photo)}
             accept="image/*"
             maxFiles={1}
             imageType="avatar"

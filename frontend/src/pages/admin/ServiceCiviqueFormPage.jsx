@@ -15,6 +15,7 @@ import {
   fetchCountryNames
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
+import useAdminForm from '../../hooks/useAdminForm'
 import { FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
 
 const EMPTY_FORM = {
@@ -38,10 +39,9 @@ function ServiceCiviqueFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const [formData, setFormData] = useState(EMPTY_FORM)
+  const { formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange } = useAdminForm(EMPTY_FORM)
   const [loading, setLoading] = useState(isEditing)
   const [error, setError] = useState(null)
-  const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [countryNames, setCountryNames] = useState([])
 
@@ -68,18 +68,11 @@ function ServiceCiviqueFormPage() {
     }
 
     load()
-  }, [id, isEditing])
+  }, [id, isEditing, setFormData])
 
   useEffect(() => {
     fetchCountryNames().then(setCountryNames).catch(console.error)
   }, [])
-
-
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-    if (fieldErrors[name]) setFieldErrors(prev => ({ ...prev, [name]: null }))
-  }
 
   const validate = () => {
     const newErrors = {}
@@ -187,10 +180,7 @@ function ServiceCiviqueFormPage() {
         <FormSection title={<>Photo de présentation <span className="text-red-500">*</span></>}>
           <AdminFileUpload
             value={formData.photo}
-            onChange={(photo) => {
-              setFormData(prev => ({ ...prev, photo }))
-              if (fieldErrors.photo) setFieldErrors(prev => ({ ...prev, photo: null }))
-            }}
+            onChange={(photo) => setField('photo', photo)}
             accept="image/*"
             maxFiles={1}
             imageType="hero"

@@ -18,6 +18,7 @@ import {
   updateMediaPostMedia,
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
+import useAdminForm from '../../hooks/useAdminForm'
 import YouTubeLinksField from '../../components/admin/YouTubeLinksField'
 import { isYouTubeUrl } from '../../utils/youtube'
 import { FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
@@ -54,11 +55,12 @@ function MediaPostFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const [formData, setFormData] = useState(EMPTY_FORM)
+  const {
+    formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange, clearFieldError,
+  } = useAdminForm(EMPTY_FORM)
   const [themes, setThemes] = useState([])
   const [loading, setLoading] = useState(isEditing)
   const [error, setError] = useState(null)
-  const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
   // La carte ouvre-t-elle un lien / fichier ? (sinon : page article)
@@ -101,7 +103,7 @@ function MediaPostFormPage() {
     }
 
     load()
-  }, [id, isEditing])
+  }, [id, isEditing, setFormData])
 
   // ── Thèmes existants, triés à la française (« Événement » à sa place) ──
   useEffect(() => {
@@ -109,14 +111,6 @@ function MediaPostFormPage() {
       .then(list => setThemes([...list].sort((a, b) => a.localeCompare(b, 'fr'))))
       .catch(console.error)
   }, [])
-
-  // ── Mise à jour d'un champ + effacement de son erreur ──
-  const setField = (name, value) => {
-    setFormData(prev => ({ ...prev, [name]: value }))
-    if (fieldErrors[name]) setFieldErrors(prev => ({ ...prev, [name]: null }))
-  }
-
-  const handleChange = (e) => setField(e.target.name, e.target.value)
 
   // ── Validation (mêmes règles que le serveur) ──
   const validate = () => {
@@ -299,7 +293,7 @@ function MediaPostFormPage() {
             <p className="text-sm font-medium text-dash-text">Ou fichier depuis votre ordinateur</p>
             <AdminFileUpload
               value={formData.file}
-              onChange={(file) => { setField('file', file); setField('url', formData.url) }}
+              onChange={(file) => { setField('file', file); clearFieldError('url') }}
               accept="application/pdf,audio/mpeg,audio/mp4,audio/x-m4a,video/mp4,video/webm"
               maxFiles={1}
               showLabel={false}
