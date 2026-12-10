@@ -1,221 +1,217 @@
 # Planning de développement — Sens Solidaires
 *Gwen Pichot · Alison Amblard (jusqu'à fin août 2026)*
 
-Ce qui a été fait, semaine par semaine, puis ce qui reste à faire. Une tâche n'apparaît qu'une fois. Le détail des décisions et des constats d'audit (SEC-01, DB-02…) est dans [`suivi-mise-en-production.md`](./suivi-mise-en-production.md) et [`decisions.md`](./decisions.md).
+Ce qui a été fait (✅), semaine par semaine, puis ce qui reste à faire, dans l'ordre idéal de réalisation. Une tâche n'apparaît qu'une fois. Le détail des décisions et des constats d'audit (SEC-01, DB-02…) est dans [`suivi-mise-en-production.md`](./suivi-mise-en-production.md) et [`decisions.md`](./decisions.md).
 
 ---
 
-## Semaines passées
+## Fait
 
 ### 28 › 30 mai
-- 1 · Repo GitHub, monorepo, branches
-- 2 · React, Tailwind CSS v4, Vite, React Router
-- 3 · Node.js, Express, route `/api/health` — Alison
-- 4 · PostgreSQL, Prisma v7, tables du MVP — Alison
-- 5 · Docker Compose et Dockerfiles de développement — ensemble
-- 6 · `.env`, `.gitignore`, premier `docker compose up` — ensemble
+- ✅ 1 · Repo GitHub, monorepo, branches
+- ✅ 2 · React, Tailwind CSS v4, Vite, React Router
+- ✅ 3 · Node.js, Express, route `/api/health` — Alison
+- ✅ 4 · PostgreSQL, Prisma v7, tables du MVP — Alison
+- ✅ 5 · Docker Compose et Dockerfiles de développement — ensemble
+- ✅ 6 · `.env`, `.gitignore`, premier `docker compose up` — ensemble
 
 ### 2 › 6 juin
-- 7 · Système de composants Figma
-- 8 · Page Accueil assemblée dans Figma
-- 9 · Design system Tailwind
-- 10 · Composants de base : Button, Badge, Modal
-- 11 · Layout global : Navbar, Footer, Outlet
-- 12 · Page Accueil statique
-- 13 · Page de connexion du dashboard
-- 14 · Authentification JWT : connexion, déconnexion, refresh token — Alison
-- 15 · Middleware `authMiddleware` — Alison
-- 16 · Route `POST /api/auth/login` et bcrypt — Alison
-- 17 · Seed : données de test — Alison
-- 18 · Connexion front ↔ back dans Docker — ensemble
+- ✅ 7 · Système de composants Figma
+- ✅ 8 · Page Accueil assemblée dans Figma
+- ✅ 9 · Design system Tailwind
+- ✅ 10 · Composants de base : Button, Badge, Modal
+- ✅ 11 · Layout global : Navbar, Footer, Outlet
+- ✅ 12 · Page Accueil statique
+- ✅ 13 · Page de connexion du dashboard
+- ✅ 14 · Authentification JWT : connexion, déconnexion, refresh token — Alison
+- ✅ 15 · Middleware `authMiddleware` — Alison
+- ✅ 16 · Route `POST /api/auth/login` et bcrypt — Alison
+- ✅ 17 · Seed : données de test — Alison
+- ✅ 18 · Connexion front ↔ back dans Docker — ensemble
 
 ### 9 › 13 juin
-- 19 · Page Accueil connectée à l'API
-- 20 · Page `/missions` : 4 sections, filtres, menu d'ancres
-- 21 · Page détail d'une mission
-- 22 · Seed : données réalistes — Alison
-- 23 · `GET /api/missions` — Alison
-- 24 · `GET /api/missions/:slug` complet — Alison
-- 25 · Service et controller des missions — Alison
+- ✅ 19 · Page Accueil connectée à l'API
+- ✅ 20 · Page `/missions` : 4 sections, filtres, menu d'ancres
+- ✅ 21 · Page détail d'une mission
+- ✅ 22 · Seed : données réalistes — Alison
+- ✅ 23 · `GET /api/missions` — Alison
+- ✅ 24 · `GET /api/missions/:slug` complet — Alison
+- ✅ 25 · Service et controller des missions — Alison
 
 ### 16 › 20 juin
-- 26 · Page `/temoignages`
-- 27 · `GET` et `POST /api/testimonials`
-- 28 · Page `/contact`, formulaire et consentement RGPD
-- 29 · `POST /api/contact` avec Resend
-- 30 · Pages légales
-- 31 · Page `/soutenir`
-- 32 · Page `/rapports-activite`
-- 33 · Page `/a-propos`
-- 34 · Page `/equipe`
-- 35 · CRUD `/api/admin/missions` — Alison
-- 36 · Dashboard : menu latéral, mise en page, routes protégées — Alison
-- 37 · Modération des témoignages (`PATCH`) — Alison
-- 38 · Parcours dépôt → modération → affichage d'un témoignage — ensemble
+- ✅ 26 · Page `/temoignages`
+- ✅ 27 · `GET` et `POST /api/testimonials`
+- ✅ 28 · Page `/contact`, formulaire et consentement RGPD
+- ✅ 29 · `POST /api/contact` avec Resend
+- ✅ 30 · Pages légales
+- ✅ 31 · Page `/soutenir`
+- ✅ 32 · Page `/rapports-activite`
+- ✅ 33 · Page `/a-propos`
+- ✅ 34 · Page `/equipe`
+- ✅ 35 · CRUD `/api/admin/missions` — Alison
+- ✅ 36 · Dashboard : menu latéral, mise en page, routes protégées — Alison
+- ✅ 37 · Modération des témoignages (`PATCH`) — Alison
+- ✅ 38 · Parcours dépôt → modération → affichage d'un témoignage — ensemble
 
 ### 23 › 27 juin
-- 39 · Dashboard : CRUD des missions — Alison
-- 40 · Dashboard : modération des témoignages — Alison
-- 41 · Dashboard : destinataire des e-mails de contact — Alison
-- 42 · Responsive mobile-first de toutes les pages du MVP
-- 43 · Harmonisation CSS
+- ✅ 39 · Dashboard : CRUD des missions — Alison
+- ✅ 40 · Dashboard : modération des témoignages — Alison
+- ✅ 41 · Dashboard : destinataire des e-mails de contact — Alison
+- ✅ 42 · Responsive mobile-first de toutes les pages du MVP
+- ✅ 43 · Harmonisation CSS
 
 ### 30 juin › 3 juillet
-- 44 · Migration des pages restantes
-- 45 · Page Lieu enrichie
-- 46 · Base de données : 5 migrations
-- 47 · Seed réorganisé
-- 48 · Appel à l'action du pied de page selon la page
-- 49 · Page Éducation refondue
-- 50 · Renommage « Sens Solidaire » → « Sens Solidaires »
-- 51 · Accueil : appels à l'action, actualités, logos partenaires
-- 52 · Fusion `dev-front` → `dev` — ensemble
-- 53 · Livraison du MVP, validé par la cliente en démonstration — ensemble
-- 54 · Menu déroulant des missions dynamique
-- 55 · Formulaire mission complet (9 blocs)
-- 56 · Services et routes des tarifs et des médias
-- 57 · Page détail d'une mission refondue
-- 58 · Seed reformaté (texte brut et JSON)
+- ✅ 44 · Migration des pages restantes
+- ✅ 45 · Page Lieu enrichie
+- ✅ 46 · Base de données : 5 migrations
+- ✅ 47 · Seed réorganisé
+- ✅ 48 · Appel à l'action du pied de page selon la page
+- ✅ 49 · Page Éducation refondue
+- ✅ 50 · Renommage « Sens Solidaire » → « Sens Solidaires »
+- ✅ 51 · Accueil : appels à l'action, actualités, logos partenaires
+- ✅ 52 · Fusion `dev-front` → `dev` — ensemble
+- ✅ 53 · Livraison du MVP, validé par la cliente en démonstration — ensemble
+- ✅ 54 · Menu déroulant des missions dynamique
+- ✅ 55 · Formulaire mission complet (9 blocs)
+- ✅ 56 · Services et routes des tarifs et des médias
+- ✅ 57 · Page détail d'une mission refondue
+- ✅ 58 · Seed reformaté (texte brut et JSON)
 
 ### 7 › 11 juillet
-- 65 · Envoi de fichiers (Multer)
-- 67 · README complet — Gwen et Alison
-- 68 · Lien `mission_id` sur les rapports de mission — Alison
-- 69 · Composant `LignesToPuces` réutilisable
-- 70 · Vitest et React Testing Library installés
-- 71 · Tests unitaires du frontend
-- 72 · Vulnérabilité `npm audit` corrigée
+- ✅ 65 · Envoi de fichiers (Multer)
+- ✅ 67 · README complet — Gwen et Alison
+- ✅ 68 · Lien `mission_id` sur les rapports de mission — Alison
+- ✅ 69 · Composant `LignesToPuces` réutilisable
+- ✅ 70 · Vitest et React Testing Library installés
+- ✅ 71 · Tests unitaires du frontend
+- ✅ 72 · Vulnérabilité `npm audit` corrigée
 
 ### 14 › 18 juillet
-- 80 · Gel du code, pause estivale (18 juillet) — ensemble
+- ✅ 80 · Gel du code, pause estivale (18 juillet) — ensemble
 
 ### 27 juillet › 2 août
-- 81 · Suppression définitive d'une mission (transaction)
-- 82 · Lieux ↔ missions en plusieurs-à-plusieurs
-- 83 · Formulaire et page Service Civique du dashboard
-- 84 · Page publique Service Civique
-- 85 · Préposition du pays modifiable
-- 86 · Champs compétences et lien d'information Service Civique
-- 87 · Garde-fou sur le type de mission (mission / Service Civique)
-- 88 · `FormElements.jsx` : composants de formulaire partagés
+- ✅ 81 · Suppression définitive d'une mission (transaction)
+- ✅ 82 · Lieux ↔ missions en plusieurs-à-plusieurs
+- ✅ 83 · Formulaire et page Service Civique du dashboard
+- ✅ 84 · Page publique Service Civique
+- ✅ 85 · Préposition du pays modifiable
+- ✅ 86 · Champs compétences et lien d'information Service Civique
+- ✅ 87 · Garde-fou sur le type de mission (mission / Service Civique)
+- ✅ 88 · `FormElements.jsx` : composants de formulaire partagés
 
 ### 24 › 30 août
-- 89 · Audit de sécurité du 26 août (7 failles, droits de la base séparés) — Alison
+- ✅ 89 · Audit de sécurité du 26 août (7 failles, droits de la base séparés) — Alison
 
 ### 14 › 20 septembre
-- 90 · Modale réutilisable du dashboard
-- 91 · Bouton pause / reprise avec modale
-- 92 · Bouton « Voir toutes les actions » retiré (Notre impact)
-- 93 · Doublon « Réserver le vol » corrigé
-- 94 · Mise en page de la page mission revue (inclus, tarifs)
-- 95 · Envoi de photos : redimensionnement et WebP
-- 96 · Contenu des 5 missions existantes saisi
-- 97 · Images d'attente optimisées
-- 98 · Description courte automatique (repère `---`)
-- 101 · Lien vers le formulaire de contact à l'étape « Comment partir »
-- 104 · Palette de couleurs du dashboard
-- 105 · Menu d'ancres du formulaire mission
-- 106 · Galerie refondue : migration de la base
-- 107 · Galerie refondue : formulaire mission simplifié
-- 108 · Galerie refondue : page Galerie du dashboard
+- ✅ 90 · Modale réutilisable du dashboard
+- ✅ 91 · Bouton pause / reprise avec modale
+- ✅ 92 · Bouton « Voir toutes les actions » retiré (Notre impact)
+- ✅ 93 · Doublon « Réserver le vol » corrigé
+- ✅ 94 · Mise en page de la page mission revue (inclus, tarifs)
+- ✅ 95 · Envoi de photos : redimensionnement et WebP
+- ✅ 96 · Contenu des 5 missions existantes saisi
+- ✅ 97 · Images d'attente optimisées
+- ✅ 98 · Description courte automatique (repère `---`)
+- ✅ 101 · Lien vers le formulaire de contact à l'étape « Comment partir »
+- ✅ 104 · Palette de couleurs du dashboard
+- ✅ 105 · Menu d'ancres du formulaire mission
+- ✅ 106 · Galerie refondue : migration de la base
+- ✅ 107 · Galerie refondue : formulaire mission simplifié
+- ✅ 108 · Galerie refondue : page Galerie du dashboard
 
 ### 21 › 27 septembre
-- 103 · Alternance des couleurs de la page mission corrigée
-- 110 · Service Civique fusionné dans Missions (menu du dashboard)
-- 111 · `MissionForm.jsx` supprimé (code mort)
-- 112 · Tarifs et inclus standards pré-remplis
-- 113 · Formulaire de témoignage avec les pays Service Civique, ancres de démonstration supprimées
-- 115 · Galeries Groupe jeunes et Congé solidaire
-- 116 · CRUD des lieux
-- 117 · Délégation créée et modifiée depuis le formulaire d'un lieu (la suite : 184)
-- 117A · Vraies données des lieux et délégations saisies via le dashboard
-- 117B · `seed.js` nettoyé (délégation, ancres, lieux)
-- 117C · Page lieu : bloc infos pratiques sur toute la hauteur
-- 118 · CRUD de l'équipe
-- 119 · CRUD des rapports d'activité
-- 120 · CRUD des partenaires et de leurs logos
-- 120A · Logos saisis
-- 121 · CRUD des témoignages et des rapports de mission
-- 121A · Bouton « Vous êtes partis en mission ? Racontez-nous » sur la page Témoignages
-- 122 · CRUD des actions terrain (pays, tags)
+- ✅ 103 · Alternance des couleurs de la page mission corrigée
+- ✅ 110 · Service Civique fusionné dans Missions (menu du dashboard)
+- ✅ 111 · `MissionForm.jsx` supprimé (code mort)
+- ✅ 112 · Tarifs et inclus standards pré-remplis
+- ✅ 113 · Formulaire de témoignage avec les pays Service Civique, ancres de démonstration supprimées
+- ✅ 115 · Galeries Groupe jeunes et Congé solidaire
+- ✅ 116 · CRUD des lieux
+- ✅ 117 · Délégation créée et modifiée depuis le formulaire d'un lieu (la suite : 184)
+- ✅ 117A · Vraies données des lieux et délégations saisies via le dashboard
+- ✅ 117B · `seed.js` nettoyé (délégation, ancres, lieux)
+- ✅ 117C · Page lieu : bloc infos pratiques sur toute la hauteur
+- ✅ 118 · CRUD de l'équipe
+- ✅ 119 · CRUD des rapports d'activité
+- ✅ 120 · CRUD des partenaires et de leurs logos
+- ✅ 120A · Logos saisis
+- ✅ 121 · CRUD des témoignages et des rapports de mission
+- ✅ 121A · Bouton « Vous êtes partis en mission ? Racontez-nous » sur la page Témoignages
+- ✅ 122 · CRUD des actions terrain (pays, tags)
 
 ### 28 septembre › 4 octobre
-- 121B · Même bouton sur la page mission, visible même sans témoignage
-- 121D · Code mort retiré : anciennes pages Service Civique (publique et dashboard)
+- ✅ 121B · Même bouton sur la page mission, visible même sans témoignage
+- ✅ 121D · Code mort retiré : anciennes pages Service Civique (publique et dashboard)
 
 ### 19 › 25 octobre
-- 124 · CRUD des articles (médias et actualités)
-- 124B · Envoi de fichiers mp3 / mp4, adresse réelle d'un fichier envoyé
-- 124C · Liens internes des cartes et pages médias en `<Link>`
+- ✅ 124 · CRUD des articles (médias et actualités)
+- ✅ 124B · Envoi de fichiers mp3 / mp4, adresse réelle d'un fichier envoyé
+- ✅ 124C · Liens internes des cartes et pages médias en `<Link>`
 
 ### 2 › 8 novembre
-- 123 · Vidéos YouTube dans le carrousel des articles
-- 125 · Dashboard sur téléphone (modération, publication d'articles)
-- 126 · Tests d'intégration et tests unitaires (back et front)
-- 126B · Id inexistant → 404 au lieu de 500 ; CORS refusé → 403
-- 127 · `alert()` remplacés par des modales d'erreur
-- 128 · `services/api.js` découpé en un fichier par ressource
-- 129 · Ménage : commentaires traduits, imports inutilisés, fichiers retirés du suivi Git
-- 170 · Filtres pays construits à partir des vraies données
-- 175 · Docker installé directement dans WSL (sauvegarde et restauration de la base)
-- 176 · Intégration continue GitHub Actions, `main` protégée
-- 177 · `npm audit fix` front et back
+- ✅ 123 · Vidéos YouTube dans le carrousel des articles
+- ✅ 125 · Dashboard sur téléphone (modération, publication d'articles)
+- ✅ 126 · Tests d'intégration et tests unitaires (back et front)
+- ✅ 126B · Id inexistant → 404 au lieu de 500 ; CORS refusé → 403
+- ✅ 127 · `alert()` remplacés par des modales d'erreur
+- ✅ 128 · `services/api.js` découpé en un fichier par ressource
+- ✅ 129 · Ménage : commentaires traduits, imports inutilisés, fichiers retirés du suivi Git
+- ✅ 170 · Filtres pays construits à partir des vraies données
+- ✅ 175 · Docker installé directement dans WSL (sauvegarde et restauration de la base)
+- ✅ 176 · Intégration continue GitHub Actions, `main` protégée
+- ✅ 177 · `npm audit fix` front et back
 
 ### 9 › 15 novembre
-- 130 · Chargement à la demande des pages et des images
-- 131 · Images statiques en WebP
-- 172 · Page Éducation générée depuis le dashboard (sections)
-- 172A · Dashboard : formulaires des sections et des cartes Éducation
-- 172C · Tests des sections, des cartes et du rattachement
-- 172D · « Pays concerné » France / Suisse sur l'Éducation, les actions terrain et les articles
-- 173 · Accessibilité de base (boutons-liens, lien d'évitement, focus visible, modales, icônes nommées)
-- 174 · Référencement de base (`useSEO` sur toutes les pages publiques)
-- 178 · Section ODD partagée
+- ✅ 130 · Chargement à la demande des pages et des images
+- ✅ 131 · Images statiques en WebP
+- ✅ 172 · Page Éducation générée depuis le dashboard (sections)
+- ✅ 172A · Dashboard : formulaires des sections et des cartes Éducation
+- ✅ 172C · Tests des sections, des cartes et du rattachement
+- ✅ 172D · « Pays concerné » France / Suisse sur l'Éducation, les actions terrain et les articles
+- ✅ 173 · Accessibilité de base (boutons-liens, lien d'évitement, focus visible, modales, icônes nommées)
+- ✅ 174 · Référencement de base (`useSEO` sur toutes les pages publiques)
+- ✅ 178 · Section ODD partagée
 
 ### 16 › 22 novembre
-- Rechargement silencieux : témoignages à modérer, pages publiques au retour sur l'onglet
-- Adresse de page déjà utilisée : message clair et champ encadré en rouge
-- Photos des témoignages dans le carrousel de l'accueil ; galerie de la page mission masquée sans photo
-- Déconnexion révoquée côté serveur, déconnexion locale garantie
+- ✅ Rechargement silencieux : témoignages à modérer, pages publiques au retour sur l'onglet
+- ✅ Adresse de page déjà utilisée : message clair et champ encadré en rouge
+- ✅ Photos des témoignages dans le carrousel de l'accueil ; galerie de la page mission masquée sans photo
+- ✅ Déconnexion révoquée côté serveur, déconnexion locale garantie
 
 ---
 
-## Semaine en cours — 7 › 13 décembre
-
-**Fait**
-- 179 · Documents de formation retirés, README réécrits, documentation nettoyée
-- 180 · Journal de bord des 21 › 23 novembre
-- 181 · Fusion `dev` → `main` (pull request n° 2)
-- 189 · Tous les appels HTTP passent par `services/api`
-- 190 · Messages d'erreur de saisie conservés en production
-- 222 · Arbitrages de l'audit du 7 décembre intégrés à la documentation
-- 191 · Revue de code, étapes A, B, C1, C2, C4, C5 et D : en-têtes, icônes, blocs de la page Missions, modales de pause et de suppression harmonisées, hook `useAdminForm`, même réaction des formulaires en cas d'échec, code mort et dépendances inutiles retirés
-- Galerie du dashboard ouverte sur tous les types et tous les pays
-- Publications (médias et actualités) : date limitée au mois et à l'année, affichée « mars 2026 »
-- Organisation Git simplifiée : `dev` et `main` seulement, `dev` protégée
-- Version anglaise décidée : traduction assistée par DeepL, après la V1 (135)
-
-**Reste à faire**
-- 214 · Tests d'intégration isolés : base `sensolidaire_test` (9 décembre), isolation stricte des connexions dans les deux sens (arbitrage A15), 252 tests d'intégration verts. Reste : décision sur le verrou des sessions simultanées (G7), commit, CI distante, validation finale de Gwen
-- 191 · Revue de code, étapes E (découper les fichiers de plus de 400 lignes) et F (en-têtes raccourcis à 1-2 lignes)
+### 7 › 13 décembre (semaine en cours)
+- ✅ 179 · Documents de formation retirés, README réécrits, documentation nettoyée
+- ✅ 180 · Journal de bord des 21 › 23 novembre
+- ✅ 181 · Fusion `dev` → `main` (pull request n° 2)
+- ✅ 189 · Tous les appels HTTP passent par `services/api`
+- ✅ 190 · Messages d'erreur de saisie conservés en production
+- ✅ 222 · Arbitrages de l'audit du 7 décembre intégrés à la documentation
+- ✅ 191 · Revue de code, étapes A, B, C1, C2, C4, C5 et D : en-têtes, icônes, blocs de la page Missions, modales de pause et de suppression harmonisées, hook `useAdminForm`, même réaction des formulaires en cas d'échec, code mort et dépendances inutiles retirés
+- ✅ Galerie du dashboard ouverte sur tous les types et tous les pays
+- ✅ Publications (médias et actualités) : date limitée au mois et à l'année, affichée « mars 2026 »
+- ✅ Envoi de fichiers du dashboard par glisser-déposer (tous les formulaires, la Galerie et les fenêtres de modification)
+- ✅ Organisation Git simplifiée : `dev` et `main` seulement, `dev` protégée
+- ✅ Version anglaise décidée : traduction assistée par DeepL, après la V1 (135)
 
 ---
 
-## Semaines à venir
-
-Aucune tâche n'a encore de date fixée : tout ce qui reste est dans « À planifier ».
-
----
-
-## À planifier
+## Reste à faire
 
 ### Avant la mise en ligne
 
-Dans l'ordre de travail décidé le 9 décembre. Les tâches qui attendent Delphine ne bloquent pas les autres.
+Les tâches qui attendent Delphine ne bloquent pas les autres.
+
+**À terminer cette semaine**
+- 214 · Tests d'intégration isolés : base `sensolidaire_test` (9 décembre), isolation stricte des connexions dans les deux sens (arbitrage A15), verrou commun de l'environnement de test pour les sessions simultanées (G7, arbitrage A16), 256 tests d'intégration verts. Reste : commit, CI distante, contre-expertise, validation finale de Gwen
+- 191 · Revue de code, étapes E (découper les fichiers de plus de 400 lignes) et F (en-têtes raccourcis à 1-2 lignes)
+
+**Migrations et recadrage des photos**
+- 211 · Dérive des migrations : migration et table `ServiceCiviqueDestination` absentes du dépôt, à régler sans destruction, méthode validée par Gwen avant exécution. Avant toute nouvelle migration
+- 163 · Recadrage des photos (avancé de la V2 le 10 décembre, certaines photos sont mal coupées sur le site) : point de cadrage par photo, choisi dans le dashboard en faisant glisser la photo dans un cadre ; position enregistrée (ex. `30% 20%`), image d'origine jamais coupée ; une colonne facultative par photo (mission, lieu, délégation, membre, témoignage, projet, publication, carte Éducation, photos des galeries ; pas les logos) ; appliquée à tous les affichages recadrés du site. Migration après 211, et après le commit de 214
 
 **Fondations techniques**
 - 201 · Passer de Node.js 20 à une version LTS maintenue (développement, tests, CI, production) et mettre à jour les actions GitHub
-- 211 · Dérive des migrations : migration et table `ServiceCiviqueDestination` absentes du dépôt, à régler sans destruction, méthode validée par Gwen avant exécution
 
 **Authentification, comptes et sessions**
 - 203 · Plusieurs sessions indépendantes par compte, un seul renouvellement du jeton à la fois, aucune saisie perdue
@@ -325,7 +321,6 @@ Tout se saisit dans le dashboard. À terminer avant le transfert des données (1
 - 159 · Congé solidaire à Sumatra
 - 160 · Lien direct entre missions et actions terrain
 - 161 · `mission_id` sur les articles
-- 163 · Recadrage des images dans le dashboard
 - 165 · Photos HEIC
 - 167 · Infobulles stylées dans le dashboard
 - 168 · Défilement restauré au mauvais endroit après F5
