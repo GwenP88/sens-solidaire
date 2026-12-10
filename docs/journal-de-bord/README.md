@@ -73,3 +73,4 @@ Quelques entrées anciennes couvrent plusieurs jours ou une semaine : elles ont 
 | [2026-11-11](2026-11-11.md) | 11 novembre 2026 — Bloc C : sections de la page Éducation, rattachement France / Suisse |
 | [2026-11-12](2026-11-12.md) | 12 novembre 2026 — Page Éducation générée depuis le dashboard, « Pays concerné » sur les actions terrain et les articles, seed réduit à l'admin, section ODD partagée, journal de bord par jour |
 | [2026-11-21_au_23](2026-11-21_au_23.md) | 21 au 23 novembre 2026 — Rechargement sans F5, adresse de page déjà utilisée, déconnexion révoquée côté serveur |
+| [2026-12-09](2026-12-09.md) | 9 décembre 2026 — Arbitrages de mise en production intégrés, isolation des tests d'intégration (214) |

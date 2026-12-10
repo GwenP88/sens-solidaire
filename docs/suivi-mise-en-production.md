@@ -108,7 +108,7 @@ Tous les identifiants du rapport initial sont présents (22 constats).
 | RGPD-02 | Mentions légales et confidentialité incomplètes | En attente de Delphine (M6, M7) | Modérée | P1 | — | 188 | Réponses M6, M7 ; 215 |
 | RGPD-03 | Conservation des témoignages refusés | Décision validée (proposition 6 mois) + en attente de Delphine (M5) | Faible | **P2 → P1** | A9 | 215 | 214 |
 | OPS-01 | Supervision et logs | Décision validée, réalisation à faire + en attente de Delphine (M9) | Modérée | **P1 en partie → P1 entier** | A10 | 142, 216 | 139, 210 |
-| TEST-01 | Scénarios critiques non couverts ; tests locaux sur la vraie base | Décision validée, réalisation à faire — **prérequis** | Modérée | **P2 → P1 prérequis** (isolation) ; couverture en plus : facultative | A5 | 214 | — |
+| TEST-01 | Scénarios critiques non couverts ; tests locaux sur la vraie base | Isolation **réalisée le 9 décembre, en attente de validation par Gwen** (commit technique et CI distante à faire) — **prérequis** | Modérée | **P2 → P1 prérequis** (isolation) ; couverture en plus : facultative | A5 | 214 | — |
 | QUAL-01 | Avertissements lint ; vidéo dans une `<iframe>` | Facultatif ou reporté (réévalué seulement en cas de risque réel) | Faible | P2 / P3 | — | 129B | — |
 
 ---
@@ -206,6 +206,10 @@ Pour chaque constat : preuves, critères de validation, tests nécessaires, cond
 
 ### TEST-01 — Isolation et couverture
 - **Critères** : A5 appliqué. **Clôture** : suites d'intégration vertes sur la base de test ; lancement refusé si la configuration désigne une autre base ; contenus et fichiers réels identiques avant et après (comptage comparé).
+- **Réalisation (9 décembre 2026, tâche 214)** : base `sensolidaire_test` + comptes `sensolidaire_test_owner` / `sensolidaire_test_app` (`backend/prisma/test-database.sql`), structure par les 38 migrations versionnées, compte admin de test seul (aucune donnée réelle) ; garde-fous dans `backend/tests/setup/` (nom de base fixé dans le code, refus d'une configuration absente / invalide / ambiguë, vérification réelle base + compte + marqueur + absence de droits d'administration avant tout test et avant migrations / seed, refus d'un lancement sans la configuration d'intégration) ; fichiers dans un dossier temporaire (`UPLOADS_DIR`), suppression encadrée ; Resend sans clé et `fetch` bloqué ; CI alignée sur les mêmes scripts. Détail : journal du 9 décembre, `backend/README.md` (Tests).
+- **Preuves** : 121 tests unitaires, 244 tests d'intégration (3 passages, dont un après réinitialisation de la base de test), 165 tests frontend, lint 0 erreur, build ; refus constatés (configuration absente, ambiguë, lancement contourné, script SQL sur une autre base : code 3) ; empreintes MD5 des 21 tables de la base de développement et SHA-256 des 286 fichiers identiques avant / après ; sauvegarde restaurée dans une base jetable avec empreinte identique.
+- **Reste pour clôturer** : validation de Gwen, commit technique, CI distante verte après le prochain push autorisé.
+- **Constat annexe (non traité, hors périmètre)** : les comptes de test peuvent *ouvrir une connexion* à `sensolidaire` (droit `CONNECT` accordé à tous par défaut par PostgreSQL), sans aucun droit sur ses tables ni sur son schéma (vérifié). Durcissement possible : `REVOKE CONNECT ON DATABASE sensolidaire FROM PUBLIC` — à décider par Gwen (à reporter aussi dans `roles.sql` pour la production).
 - **Couverture supplémentaire** : facultative, au fil des corrections.
 
 ### QUAL-01 — Qualité
@@ -338,8 +342,8 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 | Intégrité | Contraintes utiles de la base | À corriger | DB-04, 183 |
 | Migrations | Dérive locale résolue ; base vierge reconstruite par `migrate deploy` | À corriger (reconstruction : validée par la CI) | DB-01, 211 |
 | Fichiers | Cycle de vie des fichiers ; inventaire des orphelins | À corriger | DB-02, 206 |
-| Tests | Environnement de test isolé | À corriger | TEST-01, 214 |
-| Tests | Tests unitaires, front et d'intégration verts | Validé au 7 décembre (à refaire après corrections) | CI |
+| Tests | Environnement de test isolé | Réalisé, en attente de validation (CI distante à vérifier) | TEST-01, 214 |
+| Tests | Tests unitaires, front et d'intégration verts | Vert en local au 9 décembre (base de test) ; CI distante à revérifier après push | CI |
 | Configuration | Dockerfiles et Compose de production, `NODE_ENV=production` | À corriger | DEP-01, 138 |
 | Sécurité du VPS | SSH, pare-feu, ports, mises à jour, permissions | À corriger | DEP-01, 139 |
 | HTTPS | Certificat et renouvellement automatique surveillé | À corriger | DEP-01, 139, 142 |
@@ -372,3 +376,4 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 | 8 décembre 2026 | Création : audit confronté aux journaux de bord, au planning et à la veille ; tâches 202 à 216 ajoutées au planning |
 | 9 décembre 2026 | Intégration des 14 arbitrages : SEC-01 clôturé, priorités révisées (SEC-08, DB-02, DB-03, RGPD-03, OPS-01, TEST-01), compte Service civique et sessions multiples, ordre des travaux en 20 étapes, tâches 217 à 222, origine de DB-01, checklist étendue |
 | 9 décembre 2026 | Décisions de Gwen : G1 validée (211 à l'étape 3), G2 (191 suspendue jusqu'à la validation de 214), G3 à G6 à arbitrer pendant leurs chantiers ; tâche 222 terminée |
+| 9 décembre 2026 | TEST-01 : isolation des tests réalisée (tâche 214), en attente de validation de Gwen et de la CI distante |

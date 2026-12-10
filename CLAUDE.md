@@ -416,19 +416,21 @@ Dernier `npm audit` : 07/12/2026, `npm audit fix` front et back. Frontend : 0 vu
 
 ## 13. Tests
 
-Plus de **430 tests** (détail complet : `README.md`, section Tests).
+Plus de **500 tests** (détail complet : `README.md`, section Tests).
 
 | Commande | Contenu | Base |
 |---|---|---|
-| `docker exec sensolidaire_backend npm run test:unit` | 90 tests unitaires backend (`tests/unit/` : utils, jwt, authMiddleware) | Non |
-| `docker exec sensolidaire_backend npm run test:integration` | plus de 190 tests Supertest : CRUD des ressources du dashboard (dont sections et cartes Éducation) (scénario commun `tests/helpers/adminCrud.js`), missions, témoignages, upload, auth, routes publiques, sécurité, contact | **Oui** |
-| `docker exec sensolidaire_frontend npm run test:run` | 153 tests Vitest (7 décembre) : `unit/` (dont `useSEO`), `components/` (dont accessibilité), `pages/` (API simulée) | Non |
+| `docker exec sensolidaire_backend npm run test:unit` | 121 tests unitaires backend (`tests/unit/` : utils, jwt, authMiddleware, garde-fous des tests) | Non |
+| `docker exec sensolidaire_backend npm run test:integration` | 244 tests Supertest : CRUD des ressources du dashboard (scénario commun `tests/helpers/adminCrud.js`), missions, témoignages, upload, auth, routes publiques, sécurité, contact, isolation | **Base de test** `sensolidaire_test` |
+| `docker exec sensolidaire_frontend npm run test:run` | 165 tests Vitest (9 décembre) : `unit/` (dont `useSEO`), `components/` (dont accessibilité), `pages/` (API simulée) | Non |
 
 Règles :
-- **Dans la CI**, les tests d'intégration tournent sur une base jetable (aucun risque). **En local**, ils tournent encore sur la vraie base (contenus de la cliente) : ils ne touchent qu'aux enregistrements marqués `jest-test`, nettoyés avant et après. Tout nouveau test doit respecter ce marqueur et ne **jamais** faire de suppression en masse. Faire un `pg_dump` avant le premier lancement.
-- **Tâche 214 (audit TEST-01, arbitrage A5) : prérequis de toute correction applicative.** Base de test dédiée, identifiants distincts, garde-fou qui refuse une autre base, fichiers envoyés isolés, aucun service externe réel. Une fois faite, mettre à jour cette section.
-- Ils se connectent avec le compte admin : la session du dashboard doit ensuite se reconnecter (un seul refresh token actif, jusqu'à la tâche 203).
-- Aucun test ne doit envoyer de vrai e-mail (contact testé uniquement sur ses refus).
+- **Tests d'intégration isolés (tâche 214, 9 décembre)**, en local comme en CI : base `sensolidaire_test` et comptes `sensolidaire_test_owner` / `sensolidaire_test_app`, sans aucun droit sur la base de développement. Nom de la base et des comptes fixés dans `backend/tests/setup/testEnv.js` ; `backend/.env.test` (jamais versionné, modèle `.env.test.example`) ne règle que l'hôte et les mots de passe. Garde-fous, fichiers en dossier temporaire, réseau sortant bloqué : `backend/README.md`, section Tests.
+- Créer ou réinitialiser la base de test : `bash backend/scripts/reset-test-db.sh` (à relancer après chaque nouvelle migration). Il ne vise que `sensolidaire_test`.
+- Tout nouveau fichier de test d'intégration commence par `import "./setup/integrationGuard.js"` (refuse un lancement sans `jest.integration.config.js`) et lit le mot de passe admin dans `process.env.ADMIN_PASSWORD` (jamais en dur).
+- Le marqueur `jest-test` et l'interdiction des suppressions en masse restent de règle, par prudence.
+- La session du dashboard de développement n'est plus affectée par les tests (compte admin de la base de test).
+- Aucun test ne doit envoyer de vrai e-mail : pas de clé Resend pendant les tests, `fetch` bloqué. Le test réel de réception se fera dans la tâche 209 (API-01).
 - Nouveau CRUD dashboard → appeler `describeAdminCrud()` dans un nouveau `Xxx.admin.test.js`.
 - `frontend/tests/unit/duplicatedRules.test.js` n'est exécuté que sur le poste (exclu automatiquement du conteneur, qui ne voit pas `backend/`).
 - Manuel : `docs/test_postman_back.md`.
