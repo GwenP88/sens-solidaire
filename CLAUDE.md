@@ -23,7 +23,8 @@ Ces règles sont **fermes**. Elles priment sur les habitudes par défaut de Clau
 - **Une étape à la fois.** Proposer l'étape, l'expliquer, **attendre la validation** avant de passer à la suivante.
 - **Validation à chaque commande terminal** : proposer la commande, attendre le OK, puis l'exécuter (ou la laisser l'exécuter).
 - **Ne jamais supposer** qu'une étape précédente a été faite sans confirmation explicite. Vérifier (lire le fichier, `git status`, requête SQL) plutôt que présumer.
-- Gwen travaille par **petites sessions d'environ 30 minutes**. En fin de journée : **entrée du jour dans le journal de bord** (`docs/journal-de-bord/AAAA-MM-JJ.md`, modèle dans le `README.md` du dossier, ligne ajoutée à son index) + commandes de commit à donner à Gwen (c'est elle qui commit et push).
+- Gwen travaille par **petites sessions d'environ 30 minutes**. En fin de session : commandes de commit à donner à Gwen (c'est elle qui commit et push).
+- **Journal de bord par semaine** (depuis le 10 décembre) : `docs/journal-de-bord/AAAA-MM-JJ_au_MM-JJ.md` (ex. `2026-06-29_au_07-03.md`), complété jour par jour (« Lundi 7 : …, Mardi 8 : … »), ligne ajoutée à l'index (`README.md` du dossier). Rédigé **seulement sur consigne de Gwen**, jamais proposé d'office ; **relire le journal précédent** avant d'écrire, pour en garder la forme et le contenu.
 
 ### Modifications de fichiers
 
@@ -452,7 +453,7 @@ Règles :
 | `README.md` | Installation, architecture, diagrammes BDD à jour, tests |
 | `docs/planning.md` | **Source de vérité de ce qui reste à faire** (numéros de tâches, statuts) |
 | `backend/README.md`, `frontend/README.md` | Routes, format des erreurs, procédure de migration, conventions de chaque côté |
-| `docs/journal-de-bord/` | Journal de bord, **un fichier par jour** (`AAAA-MM-JJ.md`, index et modèle dans `README.md`) : décisions, bugs, justification de chaque choix |
+| `docs/journal-de-bord/` | Journal de bord, **un fichier par semaine** depuis le 10 décembre (`AAAA-MM-JJ_au_MM-JJ.md` ; un par jour du 12 novembre au 9 décembre ; index et modèle dans `README.md`) : décisions, bugs, justification de chaque choix |
 | `docs/decisions.md` | Choix techniques et fonctionnels faits en cours de développement, avec leur justification (anciennement `modif-en-cours-de-dev.md`) |
 | `docs/bugTracker.md` | Bugs déjà rencontrés et leur solution — **à consulter avant de déboguer** |
 | `docs/guide-de-style.md` | Design system (couleurs, utilitaires, composants) — `index.css` fait foi en cas d'écart |

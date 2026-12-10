@@ -2,8 +2,8 @@
 
 *Gwen Pichot · Alison Amblard (jusqu'à fin août 2026)*
 
-Un fichier par jour de travail, nommé par sa date (`AAAA-MM-JJ.md`), pour un tri chronologique automatique.
-Quelques entrées anciennes couvrent plusieurs jours ou une semaine : elles ont été conservées telles quelles (`AAAA-MM-JJ_au_JJ.md`).
+Depuis le 10 décembre 2026 : **un fichier par semaine**, nommé par ses dates de début et de fin (`AAAA-MM-JJ_au_MM-JJ.md`, ex. `2026-06-29_au_07-03.md`), pour un tri chronologique automatique. Même modèle qu'une entrée, complété jour par jour (« Lundi 7 : …, Mardi 8 : … »).
+Du 12 novembre au 9 décembre 2026, un fichier par jour de travail (`AAAA-MM-JJ.md`) ; avant, des entrées par semaine ou par période. Les anciennes entrées sont conservées telles quelles.
 
 ## Modèle d'une entrée
 
