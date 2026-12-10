@@ -2,12 +2,13 @@
 // Vérifie, par une connexion réelle et en lecture seule, que la base visée est bien la base de test autorisée (tâche 214).
 
 import pg from "pg"
-import { TEST_DB_NAME, TEST_DB_MARKER, refuse } from "./testEnv.js"
+import { TEST_DB_NAME, TEST_DB_MARKER, TEST_DB_PREPARING_MARKER, refuse } from "./testEnv.js"
 
 // connectionString : adresse de connexion (jamais affichée)
 // expectedUser     : compte attendu (sensolidaire_test_app ou sensolidaire_test_owner)
 // label            : description sans mot de passe, pour les messages
-export const assertTestDatabase = async (connectionString, expectedUser, label) => {
+// allowPreparing   : accepte aussi une base « en préparation » (seulement pour scripts/prepare-test-db.js)
+export const assertTestDatabase = async (connectionString, expectedUser, label, { allowPreparing = false } = {}) => {
   const client = new pg.Client({ connectionString })
 
   try {
@@ -29,7 +30,11 @@ export const assertTestDatabase = async (connectionString, expectedUser, label) 
 
     if (info.database !== TEST_DB_NAME) refuse(`la connexion vise la base "${info.database}" au lieu de "${TEST_DB_NAME}".`)
     if (info.account !== expectedUser) refuse(`la connexion utilise le compte "${info.account}" au lieu de "${expectedUser}".`)
-    if (info.marker !== TEST_DB_MARKER) refuse(`la base "${info.database}" ne porte pas le marqueur des tests (créez-la avec prisma/test-database.sql).`)
+    if (info.marker === TEST_DB_PREPARING_MARKER && !allowPreparing) {
+      refuse("la base de test est inachevée (préparation en cours ou interrompue). Relancez bash backend/scripts/reset-test-db.sh (voir backend/README.md, section Tests).")
+    }
+    const accepted = allowPreparing ? [TEST_DB_MARKER, TEST_DB_PREPARING_MARKER] : [TEST_DB_MARKER]
+    if (!accepted.includes(info.marker)) refuse(`la base "${info.database}" ne porte pas le marqueur des tests (créez-la avec prisma/test-database.sql).`)
     if (info.rolsuper || info.rolcreatedb || info.rolcreaterole || info.rolbypassrls) {
       refuse(`le compte "${info.account}" a des droits d'administration : un compte de test ne doit en avoir aucun.`)
     }

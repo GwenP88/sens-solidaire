@@ -15,6 +15,9 @@ export const TEST_DB_APP_USER = "sensolidaire_test_app"
 export const TEST_DB_OWNER_USER = "sensolidaire_test_owner"
 // Commentaire posé sur la base par prisma/test-database.sql, vérifié à la connexion
 export const TEST_DB_MARKER = "sensolidaire-tests-automatises"
+// Marqueur posé pendant la construction de la base (test-database.sql, prepare-test-db.js, arbitrage A16) :
+// une base qui le porte encore est inachevée, les tests la refusent
+export const TEST_DB_PREPARING_MARKER = "sensolidaire-tests-en-preparation"
 // Mot de passe du compte admin de la base de test (créé par le seed) : valeur factice, comme en CI
 export const TEST_ADMIN_PASSWORD = "Admin-test-1234!"
 
@@ -28,6 +31,9 @@ export const TEST_UPLOADS_DIR = path.join(os.tmpdir(), "sensolidaire-tests", "up
 const REQUIRED_KEYS = ["TEST_DB_HOST", "TEST_DB_APP_PASSWORD", "TEST_DB_OWNER_PASSWORD"]
 const ALL_KEYS = [...REQUIRED_KEYS, "TEST_DB_PORT"]
 const HOST_PATTERN = /^[a-zA-Z0-9.-]{1,253}$/
+// Mots de passe : caractères sans signification pour le shell, psql, dotenv ou une adresse de connexion.
+// Lus de façon identique par reset-test-db.sh (grep / cut) et par ce fichier (dotenv) : aucun écart possible.
+const SAFE_VALUE_PATTERN = /^[A-Za-z0-9._~-]+$/
 
 // ── ERREURS ──────────────────────────────────────────────────────────────────
 // Les messages ne contiennent jamais de mot de passe ni d'adresse de connexion complète.
@@ -40,6 +46,32 @@ export class TestEnvError extends Error {
 
 export const refuse = (message) => {
   throw new TestEnvError(message)
+}
+
+// ── FORMAT STRICT DE backend/.env.test ───────────────────────────────────────
+// reset-test-db.sh lit le fichier avec grep / cut, ce fichier avec dotenv : deux lectures qui divergent
+// sur les guillemets, espaces, commentaires en fin de ligne ou déclarations répétées. Plutôt qu'un parseur,
+// on impose pour les variables TEST_DB_* le seul format que les deux lisent pareil : CLE=valeur, une fois.
+// Sans effet de bord, testée en unitaire. text : contenu du fichier.
+export const checkEnvTestFile = (text) => {
+  const seen = new Set()
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (line === "" || line.startsWith("#")) continue
+
+    const declared = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(line)
+    if (!declared || !declared[1].startsWith("TEST_DB_")) continue
+    const key = declared[1]
+
+    if (!ALL_KEYS.includes(key)) refuse(`backend/.env.test : variable inconnue ${key} (attendues : ${ALL_KEYS.join(", ")}).`)
+    if (seen.has(key)) refuse(`backend/.env.test : ${key} est déclaré plusieurs fois. Gardez une seule ligne.`)
+    seen.add(key)
+
+    const strict = new RegExp(`^${key}=([A-Za-z0-9._~-]*)$`).exec(rawLine)
+    if (!strict) {
+      refuse(`backend/.env.test : la ligne de ${key} doit avoir la forme ${key}=valeur (sans espace, guillemet, commentaire ni « export » ; lettres, chiffres et . _ ~ - uniquement).`)
+    }
+  }
 }
 
 // ── CONSTRUCTION DE LA CONFIGURATION (sans effet de bord, testée en unitaire) ──
@@ -64,10 +96,17 @@ export const buildTestConfig = (env, fileVars = {}) => {
     refuse(`configuration absente (${missing.join(", ")}). Créez backend/.env.test à partir de backend/.env.test.example (voir backend/README.md, section Tests).`)
   }
 
-  const host = values.TEST_DB_HOST.trim()
+  const host = values.TEST_DB_HOST
   if (!HOST_PATTERN.test(host)) refuse("TEST_DB_HOST n'est pas un nom d'hôte valide.")
 
-  const port = (values.TEST_DB_PORT ?? "5432").trim()
+  // Même règle que pour le fichier, pour les valeurs venant de l'environnement (CI)
+  for (const key of ["TEST_DB_APP_PASSWORD", "TEST_DB_OWNER_PASSWORD"]) {
+    if (!SAFE_VALUE_PATTERN.test(values[key])) {
+      refuse(`${key} contient des caractères non autorisés (lettres, chiffres et . _ ~ - uniquement).`)
+    }
+  }
+
+  const port = values.TEST_DB_PORT ?? "5432"
   if (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
     refuse("TEST_DB_PORT n'est pas un numéro de port valide.")
   }
@@ -86,7 +125,12 @@ export const buildTestConfig = (env, fileVars = {}) => {
 // ── APPLICATION À process.env ────────────────────────────────────────────────
 // Remplace TOUTES les variables sensibles héritées du conteneur ou du .env de développement.
 export const applyTestEnv = () => {
-  const fileVars = fs.existsSync(ENV_TEST_FILE) ? dotenv.parse(fs.readFileSync(ENV_TEST_FILE)) : {}
+  let fileVars = {}
+  if (fs.existsSync(ENV_TEST_FILE)) {
+    const text = fs.readFileSync(ENV_TEST_FILE, "utf8")
+    checkEnvTestFile(text)
+    fileVars = dotenv.parse(text)
+  }
   const config = buildTestConfig(process.env, fileVars)
 
   Object.assign(process.env, {

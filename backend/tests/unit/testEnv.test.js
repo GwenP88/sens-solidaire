@@ -5,7 +5,7 @@ import { describe, it, expect } from "@jest/globals"
 import os from "os"
 import path from "path"
 import {
-  buildTestConfig, assertRemovableUploadsDir, TestEnvError,
+  buildTestConfig, assertRemovableUploadsDir, checkEnvTestFile, TestEnvError,
   TEST_DB_NAME, TEST_DB_APP_USER, TEST_DB_OWNER_USER, TEST_UPLOADS_DIR, REAL_UPLOADS_DIR,
 } from "../setup/testEnv.js"
 
@@ -78,6 +78,55 @@ describe("buildTestConfig — refus", () => {
       return
     }
     throw new Error("un refus était attendu")
+  })
+})
+
+describe("buildTestConfig — caractères des mots de passe", () => {
+  it.each(['"guillemets"', "avec espace", "a#b", "a$b", "a/b", "a@b", "é"])("mot de passe %p → refus", (password) => {
+    expect(() => buildTestConfig({}, { ...VALID, TEST_DB_APP_PASSWORD: password })).toThrow(/caractères non autorisés/)
+  })
+
+  it("valeurs de la CI (variables d'environnement) acceptées", () => {
+    const ci = { TEST_DB_HOST: "localhost", TEST_DB_PORT: "5432", TEST_DB_APP_PASSWORD: "app-test-ci", TEST_DB_OWNER_PASSWORD: "owner-test-ci" }
+    expect(() => buildTestConfig(ci, {})).not.toThrow()
+  })
+})
+
+// Format lu de façon identique par reset-test-db.sh (grep / cut) et par dotenv
+describe("checkEnvTestFile — format strict de backend/.env.test", () => {
+  const VALID_FILE = [
+    "# commentaire",
+    "",
+    "TEST_DB_HOST=postgres",
+    "TEST_DB_PORT=5432",
+    "TEST_DB_APP_PASSWORD=0a1b2c3d4e5f",
+    "TEST_DB_OWNER_PASSWORD=f5e4d3c2b1a0",
+    "AUTRE_VARIABLE=\"ignorée\"",
+  ].join("\n")
+
+  it("fichier conforme (et fins de ligne Windows) accepté", () => {
+    expect(() => checkEnvTestFile(VALID_FILE)).not.toThrow()
+    expect(() => checkEnvTestFile(VALID_FILE.replaceAll("\n", "\r\n"))).not.toThrow()
+  })
+
+  it.each([
+    ["déclaration répétée", "TEST_DB_APP_PASSWORD=abc\nTEST_DB_APP_PASSWORD=def", /plusieurs fois/],
+    ["valeur entre guillemets", 'TEST_DB_APP_PASSWORD="abc"', /forme/],
+    ["espaces autour de =", "TEST_DB_APP_PASSWORD = abc", /forme/],
+    ["commentaire en fin de ligne", "TEST_DB_APP_PASSWORD=abc # note", /forme/],
+    ["préfixe export", "export TEST_DB_APP_PASSWORD=abc", /forme/],
+    ["espace en début de ligne", "  TEST_DB_APP_PASSWORD=abc", /forme/],
+    ["caractère spécial", "TEST_DB_APP_PASSWORD=ab$c", /forme/],
+    ["variable inconnue (faute de frappe)", "TEST_DB_APP_PASWORD=abc", /inconnue/],
+  ])("%s → refus", (_label, text, message) => {
+    expect(() => checkEnvTestFile(text)).toThrow(message)
+  })
+
+  it("le message de refus ne contient pas la valeur", () => {
+    expect(() => checkEnvTestFile('TEST_DB_APP_PASSWORD="secret-fichier"')).toThrow(TestEnvError)
+    try { checkEnvTestFile('TEST_DB_APP_PASSWORD="secret-fichier"') } catch (error) {
+      expect(error.message).not.toContain("secret-fichier")
+    }
   })
 })
 

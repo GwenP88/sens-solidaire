@@ -23,6 +23,12 @@
 --
 -- Les mots de passe sont injectés à l'exécution via -v, jamais écrits en
 -- dur dans ce fichier — aucun secret ne doit être versionné dans Git.
+--
+-- Base déjà initialisée : NE PAS relancer ce script (CREATE ROLE échoue, et
+-- les mots de passe seraient redemandés). Appliquer seulement l'instruction
+-- ajoutée, ex. pour l'arbitrage A15 :
+--   docker compose exec -T postgres psql -U postgres -d postgres \
+--     -c 'REVOKE CONNECT ON DATABASE sensolidaire FROM PUBLIC;'
 -- ============================================================
 
 -- ── Création des deux rôles ──────────────────────────────────
@@ -56,6 +62,15 @@ BEGIN
 END $$;
 
 GRANT CONNECT ON DATABASE sensolidaire TO sensolidaire_owner;
+
+-- ── Connexion réservée aux comptes légitimes (arbitrage A15, 10 décembre 2026) ──
+-- PostgreSQL accorde par défaut le droit CONNECT à tout le monde (PUBLIC) sur une
+-- nouvelle base. On le retire : seuls sensolidaire_owner et sensolidaire_app (droits
+-- explicites ci-dessus et ci-dessous) et le super-utilisateur peuvent se connecter.
+-- Les comptes des tests (sensolidaire_test_*) sont ainsi refusés dès la connexion.
+-- Sans effet sur les données ni sur les tables. Retour arrière :
+--   GRANT CONNECT ON DATABASE sensolidaire TO PUBLIC;
+REVOKE CONNECT ON DATABASE sensolidaire FROM PUBLIC;
 
 -- ── sensolidaire_app : compte applicatif (API) ───────────────
 GRANT CONNECT ON DATABASE sensolidaire TO sensolidaire_app;
