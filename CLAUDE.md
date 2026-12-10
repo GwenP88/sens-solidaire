@@ -339,6 +339,7 @@ Lora (`font-heading`, titres) + Source Sans 3 (`font-body`, corps).
 - Gwen utilise un alias personnel **`git acp "message"`** (add + commit + push).
 - Commits et push directement sur `dev` ; `npm audit` (front et back) avant chaque pull request `dev` → `main`.
 - **`main` est protégée** (ruleset GitHub « Protection main ») : pas de push direct ; `dev` → `main` **uniquement par pull request**, mergeable seulement si la CI est verte.
+- **`dev` est protégée** (ruleset GitHub « Protection dev », 10 décembre) : suppression et réécriture de l'historique (`push --force`) interdites, push direct autorisé.
 - **`gh` (GitHub CLI) est installé et connecté** au compte de Gwen depuis le 7 décembre : `gh run list` / `gh run view` pour l'état de la CI, `gh pr create --base main --head dev`, `gh pr checks --watch`, `gh pr merge --merge`.
 - **CI GitHub Actions** (`.github/workflows/ci.yml`) à chaque push sur `dev` et `main`, et à chaque PR vers `dev` / `main` — 3 blocs en parallèle : *Frontend* (lint, tests, build), *Backend (tests unitaires)*, *Backend (tests d'intégration)* sur une **base PostgreSQL jetable** (migrations `prisma migrate deploy` + `roles.sql` + seed, mots de passe factices). Le lint doit rester à **0 erreur** (les avertissements ne bloquent pas).
 - Piège : `git checkout dev` peut échouer à cause de fichiers créés par Docker (propriétaire `root`) → `sudo chown -R $USER:$USER <dossier>` avant.
