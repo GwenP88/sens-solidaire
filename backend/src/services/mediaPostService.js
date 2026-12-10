@@ -84,7 +84,7 @@ const normalizeTheme = async (theme) => {
 export const getAllMediaPosts = async () => {
   const posts = await prisma.mediaPost.findMany({
     where: { is_active: true },
-    orderBy: { date: 'desc' },
+    orderBy: [{ date: 'desc' }, { created_at: 'desc' }],
   })
   return posts.map(withSummary)
 }
@@ -121,7 +121,7 @@ export const getThemes = async () => {
 // ── FIND ALL FOR ADMIN ──────────────────────────────────────────────────────
 export const findAllForAdmin = async () => {
   return prisma.mediaPost.findMany({
-    orderBy: { date: 'desc' },
+    orderBy: [{ date: 'desc' }, { created_at: 'desc' }],
   })
 }
 

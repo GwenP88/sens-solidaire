@@ -12,14 +12,13 @@ import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 import RattachementBadge from '../../components/admin/RattachementBadge'
+import { formatMonthYear } from '../../utils/dates'
 
-const formatDate = (date) =>
-  new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
 const COLUMNS = [
   { key: 'title', label: 'Titre' },
   { key: 'theme', label: 'Thème', hideOnMobile: true },
-  { key: 'date', label: 'Date', render: (row) => formatDate(row.date) },
+  { key: 'date', label: 'Date', render: (row) => formatMonthYear(row.date) },
   {
     key: 'external_url',
     label: 'Bouton sur la carte',

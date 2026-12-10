@@ -23,6 +23,7 @@ import YouTubeModal from '../components/media/YouTubeModal'
 
 // ── Référencement
 import useSEO from '../hooks/useSEO'
+import { formatMonthYear } from '../utils/dates'
 
 // Ligne du bloc Informations : « THÈME : Vie de l'association »
 // Mêmes typographies qu'avant (eyebrow pour le libellé, body pour la valeur)
@@ -64,10 +65,8 @@ function MediaDetail() {
     </div>
   )
 
-  // ── Formatage de la date en français
-  const formattedDate = new Date(post.date).toLocaleDateString('fr-FR', {
-    day: 'numeric', month: 'long', year: 'numeric'
-  })
+  // ── Date en français, mois et année seulement (« mars 2026 »)
+  const formattedDate = formatMonthYear(post.date)
 
   // ── Séparation des médias par type — pour un rendu adapté
   const mediaImages = post.media?.filter(m => m.file_type === 'image') || []

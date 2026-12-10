@@ -3,6 +3,7 @@
 // ServiceCiviqueFormPage, et tout futur formulaire admin.
 
 import { previewShortDescription, CUT_MARKER } from '../../utils/shortDescription'
+import { MONTHS, toFirstOfMonth } from '../../utils/dates'
 
 // Message général en haut du formulaire (incomplet, refus du serveur, chargement impossible).
 // role="alert" : annoncé par les lecteurs d'écran dès qu'il apparaît.
@@ -12,6 +13,43 @@ export function FormErrorBanner({ message }) {
     <div role="alert" className="mb-6 p-4 bg-dash-danger/5 text-dash-danger text-sm rounded-lg border border-dash-danger/30">
       {message}
     </div>
+  )
+}
+
+// Date limitée au mois et à l'année : deux listes déroulantes (le champ « month » du
+// navigateur ne s'affiche pas correctement sur Firefox et Safari ordinateur).
+// value : « AAAA-MM-JJ » ; onChange reçoit toujours le 1er du mois choisi.
+export function MonthYearField({ label, name, value, onChange, required, error, firstYear = 2000 }) {
+  const year = Number(value?.slice(0, 4)) || new Date().getFullYear()
+  const month = Number(value?.slice(5, 7)) || 1
+  const lastYear = new Date().getFullYear() + 1
+  const years = []
+  for (let y = Math.max(lastYear, year); y >= Math.min(firstYear, year); y--) years.push(y)
+  const selectClass = `border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
+    error ? 'border-red-400 focus:ring-red-200' : 'border-gray-300 focus:ring-dash-action/30'
+  }`
+
+  return (
+    <fieldset className="flex flex-col gap-1">
+      <legend className="text-sm font-medium text-dash-text mb-1">
+        {label} {required && <span className="text-red-500">*</span>}
+      </legend>
+      <div className="grid grid-cols-2 gap-2">
+        <select
+          name={`${name}-month`} aria-label={`${label} : mois`} value={month}
+          onChange={e => onChange(toFirstOfMonth(year, e.target.value))} className={selectClass}
+        >
+          {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m.charAt(0).toUpperCase() + m.slice(1)}</option>)}
+        </select>
+        <select
+          name={`${name}-year`} aria-label={`${label} : année`} value={year}
+          onChange={e => onChange(toFirstOfMonth(e.target.value, month))} className={selectClass}
+        >
+          {years.map(y => <option key={y} value={y}>{y}</option>)}
+        </select>
+      </div>
+      {typeof error === 'string' && <span className="text-xs text-red-500">{error}</span>}
+    </fieldset>
   )
 }
 

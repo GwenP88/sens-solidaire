@@ -6,15 +6,12 @@
 // Hauteur fixe dans les deux layouts — garantit des cards identiques dans la grille
 
 import { Link } from 'react-router-dom'
+import { formatMonthYear } from '../../utils/dates'
 
 function MediaCard({ title, short_description, theme, date, image_url, slug, external_url, source, author }) {
 
-  // ── Formate la date en français
-  const formattedDate = new Date(date).toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
+  // ── Date en français, mois et année seulement (« mars 2026 »)
+  const formattedDate = formatMonthYear(date)
 
   // ── Lien : PDF/externe direct ou page détail
   const isExternal = !!external_url

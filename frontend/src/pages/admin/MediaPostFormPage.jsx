@@ -21,7 +21,8 @@ import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
 import YouTubeLinksField from '../../components/admin/YouTubeLinksField'
 import { isYouTubeUrl } from '../../utils/youtube'
-import { FormErrorBanner, FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
+import { FormErrorBanner, FormSection, Field, FormActionBar, ShortDescriptionPreview, MonthYearField } from '../../components/admin/FormElements'
+import { currentFirstOfMonth } from '../../utils/dates'
 import RattachementField from '../../components/admin/RattachementField'
 
 const CARD_SUMMARY_LENGTH = 200 // même valeur que le backend (mediaPostService.js)
@@ -33,12 +34,11 @@ const MAX_VIDEOS = 5            // même valeur que le backend (mediaPostControl
 // ⚠️ À vérifier au premier test avec l'adresse réelle d'un fichier envoyé.
 const isUploadedFile = (url) => url.startsWith('/') || url.includes('/uploads/')
 
-const today = () => new Date().toISOString().slice(0, 10)
 
 const EMPTY_FORM = {
   title: '',
   theme: '',
-  date: today(),
+  date: currentFirstOfMonth(),
   content: '',
   photos: [],  // [{ file_url, label, is_hero }] — photo principale (carte + haut d'article) + carrousel
   videos: [],  // [{ file_url, label }] — vidéos YouTube du carrousel de l'article (tâche 123)
@@ -78,7 +78,8 @@ function MediaPostFormPage() {
         setFormData({
           title: post.title || '',
           theme: post.theme || '',
-          date: post.date ? post.date.slice(0, 10) : today(),
+          // Mois et année seulement : un ancien article saisi au jour près est ramené au 1er du mois
+          date: post.date ? `${post.date.slice(0, 7)}-01` : currentFirstOfMonth(),
           content: post.content || '',
           // Photo principale en 1er (marquée is_hero), puis les photos du carrousel
           photos: [
@@ -234,8 +235,8 @@ function MediaPostFormPage() {
               required list="theme-list" autoComplete="off" error={fieldErrors.theme}
               hint="choisissez dans la liste ou saisissez un nouveau thème"
             />
-            <Field
-              label="Date" name="date" type="date" value={formData.date} onChange={handleChange}
+            <MonthYearField
+              label="Date" name="date" value={formData.date} onChange={value => setField('date', value)}
               required error={fieldErrors.date}
             />
           </div>
