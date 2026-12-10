@@ -2,14 +2,14 @@
 // GaleriePage.jsx
 // Gestion centralisée des galeries photo — dashboard admin.
 // 3 sélecteurs en cascade : Domaine → Type → Pays.
-// "Pays" propose aussi "Tous les pays" — vue combinée en lecture/gestion
-// seule (case "Toujours afficher" + suppression), pas d'upload possible
-// dans ce mode (impossible de savoir à quelle mission rattacher une
-// nouvelle photo sans avoir choisi un pays précis).
+// Par défaut : "Tous les types" + "Tous les pays" — vue combinée en
+// lecture/gestion seule (case "Toujours afficher" + suppression), pas
+// d'upload possible dans ce mode (impossible de savoir à quelle galerie
+// rattacher une nouvelle photo sans avoir choisi un type et un pays précis).
 // Groupe jeunes / Congé de solidarité n'ont PAS de notion de pays — une seule
 // galerie par type, pas rattachée à une mission (voir galleryController.js
-// côté backend) — le sélecteur "Pays" est masqué pour ces 2 types, l'éditeur
-// s'ouvre directement.
+// côté backend). Le sélecteur "Pays" n'est affiché que pour un type qui a des
+// pays (Volontariat individuel, Service Civique).
 // ════════════════════════════════════════════════════════════════
 
 import { useState, useEffect } from 'react'
@@ -28,7 +28,11 @@ const DOMAINES = [
   { value: 'education', label: 'Éducation & sensibilisation', disabled: true },
 ]
 
+// Valeur du choix "Tous les types" dans le sélecteur
+const ALL_TYPES = 'all'
+
 const TYPES = [
+  { value: ALL_TYPES, label: 'Tous les types' },
   { value: 'volontariat_individuel', label: 'Volontariat individuel' },
   { value: 'service_civique', label: 'Service Civique' },
   { value: 'groupe_jeunes', label: 'Groupe jeunes' },
@@ -38,9 +42,32 @@ const TYPES = [
 // Types sans notion de pays — une seule galerie, pas de mission derrière
 const TYPE_ONLY_TYPES = ['groupe_jeunes', 'conge_solidaire']
 
+const typeLabel = (value) => TYPES.find(t => t.value === value)?.label || value
+
+// Photo au format attendu par l'API
+const toApiImage = (p) => ({
+  file_url: p.file_url,
+  label: p.label || null,
+  force_display: p.force_display || false,
+})
+
+// Photo d'une galerie, avec son origine (mission ou galerie de type) :
+// sert à enregistrer une modification au bon endroit en vue combinée
+const toCombinedPhoto = (m, source) => ({
+  file_url: m.file_url,
+  label: m.label || '',
+  force_display: m.force_display || false,
+  ...source,
+})
+
+// Deux photos viennent-elles de la même galerie ?
+const sameSource = (a, b) =>
+  a.sourceKind === b.sourceKind &&
+  (a.sourceKind === 'mission' ? a.missionId === b.missionId : a.galleryType === b.galleryType)
+
 function GaleriePage() {
   const [domaine, setDomaine] = useState('missions')
-  const [type, setType] = useState('volontariat_individuel')
+  const [type, setType] = useState(ALL_TYPES)
   const [missions, setMissions] = useState([])
   const [selectedMissionId, setSelectedMissionId] = useState('')
   const [loading, setLoading] = useState(true)
@@ -51,17 +78,20 @@ function GaleriePage() {
   const [saving, setSaving] = useState(false)
   const [saveMessage, setSaveMessage] = useState(null)
 
-  // ── Mode "Tous les pays" ──
-  const [allPhotos, setAllPhotos] = useState([]) // [{ ...media, country, missionId }]
+  // ── Vue combinée ("Tous les types" ou "Tous les pays") ──
+  const [allPhotos, setAllPhotos] = useState([]) // [{ ...media, sourceKind, missionId | galleryType, sourceLabel }]
   const [loadingAll, setLoadingAll] = useState(false)
   const [photoToDelete, setPhotoToDelete] = useState(null)
   const [actionError, setActionError] = useState(null)
 
+  const isAllTypes = type === ALL_TYPES
   const isTypeOnlyGallery = TYPE_ONLY_TYPES.includes(type)
   const isAllCountries = selectedMissionId === 'all'
+  const isCombinedView = isAllTypes || (!isTypeOnlyGallery && isAllCountries)
+  const showCountrySelect = !isAllTypes && !isTypeOnlyGallery
 
-  // Charge toutes les missions du type sélectionné, pour peupler le sélecteur
-  // pays — inutile pour les types sans pays (Groupe jeunes/Congé de solidarité)
+  // Charge les missions du type sélectionné (toutes pour "Tous les types"),
+  // et met "Tous les pays" par défaut — inutile pour les types sans pays
   useEffect(() => {
     if (isTypeOnlyGallery) {
       setMissions([])
@@ -69,19 +99,25 @@ function GaleriePage() {
       setLoading(false)
       return
     }
+    let cancelled = false
     setLoading(true)
     fetchAdminMissions()
       .then(data => {
-        setMissions(data.filter(m => m.type === type && !m.slug.startsWith('ancre-')))
-        setSelectedMissionId('')
+        if (cancelled) return
+        const list = data.filter(m => (isAllTypes || m.type === type) && !m.slug.startsWith('ancre-'))
+        setMissions(list)
+        // Un seul pays : on l'ouvre directement ; plusieurs : "Tous les pays"
+        if (list.length === 1) setSelectedMissionId(String(list[0].id))
+        else setSelectedMissionId(list.length > 1 ? 'all' : '')
       })
-      .catch(() => setMissions([]))
-      .finally(() => setLoading(false))
-  }, [type])
+      .catch(() => { if (!cancelled) setMissions([]) })
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [type, isAllTypes, isTypeOnlyGallery])
 
   // Mode "un seul pays" — charge la galerie de la mission choisie
   useEffect(() => {
-    if (isTypeOnlyGallery || !selectedMissionId || isAllCountries) {
+    if (isAllTypes || isTypeOnlyGallery || !selectedMissionId || isAllCountries) {
       if (!isTypeOnlyGallery) setGalleryPhotos([])
       return
     }
@@ -96,7 +132,7 @@ function GaleriePage() {
       })
       .catch(() => setGalleryPhotos([]))
       .finally(() => setLoadingGallery(false))
-  }, [selectedMissionId])
+  }, [selectedMissionId, isAllTypes, isTypeOnlyGallery, isAllCountries])
 
   // Mode "galerie par type" (Groupe jeunes/Congé de solidarité) — charge dès que
   // le type change, pas d'étape "pays" à attendre
@@ -111,44 +147,52 @@ function GaleriePage() {
       })
       .catch(() => setGalleryPhotos([]))
       .finally(() => setLoadingGallery(false))
-  }, [type])
+  }, [type, isTypeOnlyGallery])
 
-  // Mode "Tous les pays" — charge et combine la galerie de toutes les missions du type
+  // Vue combinée — galeries de toutes les missions chargées, plus, pour
+  // "Tous les types", les galeries Groupe jeunes et Congé de solidarité
   useEffect(() => {
-    if (!isAllCountries) {
+    if (!isCombinedView || loading) {
       setAllPhotos([])
       return
     }
+    let cancelled = false
     setLoadingAll(true)
-    Promise.all(missions.map(m => fetchAdminMissionById(m.id)))
-      .then(fullMissions => {
-        const combined = fullMissions.flatMap(mission =>
-          (mission.media || [])
-            .filter(m => m.file_type === 'image')
-            .map(m => ({
-              file_url: m.file_url,
-              label: m.label || '',
-              force_display: m.force_display || false,
-              country: mission.country,
-              missionId: mission.id,
-            }))
-        )
-        setAllPhotos(combined)
-      })
-      .catch(() => setAllPhotos([]))
-      .finally(() => setLoadingAll(false))
-  }, [selectedMissionId, missions])
+
+    const missionPhotos = Promise.all(missions.map(m => fetchAdminMissionById(m.id)))
+      .then(fullMissions => fullMissions.flatMap(mission =>
+        (mission.media || [])
+          .filter(m => m.file_type === 'image')
+          .map(m => toCombinedPhoto(m, {
+            sourceKind: 'mission',
+            missionId: mission.id,
+            sourceLabel: isAllTypes ? `${typeLabel(mission.type)} · ${mission.country}` : mission.country,
+          }))
+      ))
+
+    const typeGalleryPhotos = isAllTypes
+      ? Promise.all(TYPE_ONLY_TYPES.map(t =>
+          fetchAdminTypeGallery(t).then(media => media.map(m => toCombinedPhoto(m, {
+            sourceKind: 'type',
+            galleryType: t,
+            sourceLabel: typeLabel(t),
+          })))
+        )).then(lists => lists.flat())
+      : Promise.resolve([])
+
+    Promise.all([missionPhotos, typeGalleryPhotos])
+      .then(([fromMissions, fromTypes]) => { if (!cancelled) setAllPhotos([...fromMissions, ...fromTypes]) })
+      .catch(() => { if (!cancelled) setAllPhotos([]) })
+      .finally(() => { if (!cancelled) setLoadingAll(false) })
+    return () => { cancelled = true }
+  }, [isCombinedView, isAllTypes, loading, missions])
 
   // ── Enregistrement groupé (bouton) — branche selon le mode ──
   const handleSave = async () => {
     setSaving(true)
     setSaveMessage(null)
     try {
-      const images = galleryPhotos.map(p => ({
-        file_url: p.file_url,
-        label: p.label || null,
-        force_display: p.force_display || false,
-      }))
+      const images = galleryPhotos.map(toApiImage)
       if (isTypeOnlyGallery) {
         await updateTypeGalleryMedia(type, images)
       } else {
@@ -162,15 +206,15 @@ function GaleriePage() {
     }
   }
 
-  // ── Mode "Tous les pays" — chaque action s'enregistre immédiatement,
-  //    sur la mission d'origine de la photo concernée uniquement ──
-  const saveOnePhotoChange = async (missionId, updatedPhotosForThisMission) => {
-    const images = updatedPhotosForThisMission.map(p => ({
-      file_url: p.file_url,
-      label: p.label || null,
-      force_display: p.force_display || false,
-    }))
-    await updateMissionMedia(missionId, images)
+  // ── Vue combinée — chaque action s'enregistre immédiatement, uniquement
+  //    sur la galerie d'origine de la photo (mission ou galerie de type) ──
+  const saveOneGallery = async (photo, updatedPhotos) => {
+    const images = updatedPhotos.filter(p => sameSource(p, photo)).map(toApiImage)
+    if (photo.sourceKind === 'type') {
+      await updateTypeGalleryMedia(photo.galleryType, images)
+    } else {
+      await updateMissionMedia(photo.missionId, images)
+    }
   }
 
   const handleToggleForceDisplay = async (photo) => {
@@ -180,9 +224,8 @@ function GaleriePage() {
     const previous = allPhotos
     setAllPhotos(updated)
 
-    const thisMissionPhotos = updated.filter(p => p.missionId === photo.missionId)
     try {
-      await saveOnePhotoChange(photo.missionId, thisMissionPhotos)
+      await saveOneGallery(photo, updated)
     } catch (err) {
       console.error('Erreur enregistrement photo :', err)
       setAllPhotos(previous) // l'écran reflète à nouveau ce qui est réellement enregistré
@@ -199,9 +242,8 @@ function GaleriePage() {
     const updated = allPhotos.filter(p => p.file_url !== photo.file_url)
     setAllPhotos(updated)
 
-    const thisMissionPhotos = updated.filter(p => p.missionId === photo.missionId)
     try {
-      await saveOnePhotoChange(photo.missionId, thisMissionPhotos)
+      await saveOneGallery(photo, updated)
     } catch (err) {
       console.error('Erreur suppression photo :', err)
       setAllPhotos(previous)
@@ -245,15 +287,8 @@ function GaleriePage() {
           </select>
         </div>
 
-        {/* Pas de sélecteur "Pays" pour Groupe jeunes/Congé de solidarité — une seule galerie */}
-        {isTypeOnlyGallery ? (
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-dash-text">Pays</label>
-            <p className="text-sm text-dash-legend italic px-3 py-2">
-              Pas de pays pour ce type de mission
-            </p>
-          </div>
-        ) : (
+        {/* Sélecteur "Pays" seulement pour un type qui a des pays */}
+        {showCountrySelect && (
           <div className="flex flex-col gap-1">
             <label className="text-sm font-medium text-dash-text">Pays</label>
             <select
@@ -262,10 +297,12 @@ function GaleriePage() {
               disabled={loading || missions.length === 0}
               className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-dash-action/30"
             >
-              <option value="">{loading ? 'Chargement...' : 'Choisir un pays'}</option>
+              {(loading || missions.length === 0) && (
+                <option value="">{loading ? 'Chargement...' : 'Aucun pays'}</option>
+              )}
               {missions.length > 1 && <option value="all">Tous les pays</option>}
               {missions.map(m => (
-                <option key={m.id} value={m.id}>{m.country}</option>
+                <option key={m.id} value={String(m.id)}>{m.country}</option>
               ))}
             </select>
           </div>
@@ -274,7 +311,7 @@ function GaleriePage() {
       </div>
 
       {/* ── Éditeur — "galerie par type" OU "un seul pays" (même composant) ── */}
-      {(isTypeOnlyGallery || (selectedMissionId && !isAllCountries)) && (
+      {!isCombinedView && (isTypeOnlyGallery || selectedMissionId) && (
         <div className="flex flex-col gap-4">
           {loadingGallery ? (
             <p className="text-dash-legend text-sm italic">Chargement de la galerie...</p>
@@ -309,20 +346,27 @@ function GaleriePage() {
         </div>
       )}
 
-      {/* ── Mode "Tous les pays" — consultation/gestion, pas d'upload ── */}
-      {isAllCountries && (
+      {/* ── Vue combinée — consultation/gestion, pas d'upload ── */}
+      {isCombinedView && (
         <div className="flex flex-col gap-4">
           <p className="text-sm text-dash-legend italic">
-            Les photos de tous les pays sont affichées ici. Pour ajouter une photo, sélectionnez d'abord un pays.
+            {isAllTypes
+              ? "Les photos de tous les types de mission sont affichées ici. Pour ajouter une photo, sélectionnez d'abord un type de mission (et un pays s'il y en a)."
+              : "Les photos de tous les pays sont affichées ici. Pour ajouter une photo, sélectionnez d'abord un pays."}
           </p>
-          {loadingAll ? (
+          {loading || loadingAll ? (
             <p className="text-dash-legend text-sm italic">Chargement...</p>
+          ) : allPhotos.length === 0 ? (
+            <p className="text-dash-legend text-sm italic">Aucune photo pour le moment.</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {allPhotos.map((photo) => (
                 <div key={photo.file_url} className="flex flex-col gap-2 border border-gray-200 rounded-lg p-3">
                   <img src={photo.file_url} alt="" className="w-full h-32 object-cover rounded" />
                   <span className="text-sm text-dash-text truncate">{photo.label || 'Sans légende'}</span>
+                  <span className="self-start text-xs px-2 py-0.5 rounded-full bg-dash-editorial/10 text-dash-editorial">
+                    {photo.sourceLabel}
+                  </span>
                   <div className="flex items-center justify-between gap-2">
                     <label className="flex items-center gap-1.5 text-xs text-dash-legend cursor-pointer">
                       <input
@@ -333,9 +377,6 @@ function GaleriePage() {
                       />
                       Toujours afficher
                     </label>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-dash-editorial/10 text-dash-editorial whitespace-nowrap">
-                      {photo.country}
-                    </span>
                     <button
                       onClick={() => setPhotoToDelete(photo)}
                       aria-label="Supprimer cette photo"
@@ -357,7 +398,7 @@ function GaleriePage() {
           message={
             <ConfirmMessage
               intro="Supprimer la photo de la galerie"
-              name={photoToDelete.country}
+              name={photoToDelete.sourceLabel}
               sentences={['La photo sera retirée de la galerie sur le site.']}
               irreversible
             />
