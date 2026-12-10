@@ -4,7 +4,7 @@
 
 import { IoPerson } from 'react-icons/io5'
 import {
-  FiClock, FiImage, FiMapPin, FiX, FiMenu, FiCheck,
+  FiClock, FiMapPin, FiX, FiMenu, FiCheck,
   FiChevronUp, FiChevronDown, FiChevronLeft, FiChevronRight, FiArrowUpCircle,
   FiEdit2, FiPause, FiPlay, FiTrash2, FiLogOut,
 } from 'react-icons/fi'
@@ -14,7 +14,6 @@ import { BiCoinStack } from 'react-icons/bi'
 import { GiFrance } from 'react-icons/gi'
 import { FaHandshakeSimple } from "react-icons/fa6";
 import { FaPlay, FaPlaneDeparture, FaHandHoldingHeart, FaEnvelope, FaYoutube, FaLinkedin, FaInstagram, FaFacebook, FaCreditCard, FaFileContract, FaBook, FaFileAlt, FaRegCheckCircle, FaRegTimesCircle, FaLeaf, FaGlobeAmericas, FaHeart, FaUsers, FaTiktok, FaRegBuilding } from 'react-icons/fa'
-import { LuUserCheck, LuSend, LuFileSearch, LuMessagesSquare, LuHandshake, LuLuggage, LuRocket } from 'react-icons/lu'
 
 // Icônes génériques — utilisées sur tout le site
 export const IconPerson = IoPerson       // âge, profil
@@ -28,7 +27,6 @@ export const IconAbroad = FaPlaneDeparture   // mission à l'étranger
 export const IconGrow = FaHandHoldingHeart   // grandir, s'engager
 export const IconBuilding = FaRegBuilding    // corporate
 export const IconHand = FaHandshakeSimple    // partenariat
-export const IconGallery = FiImage  // galerie photo
 
 // Icônes Inclus / non inclus - page détail mission
 export const IconCheck = FaRegCheckCircle
@@ -56,15 +54,6 @@ export const IconLeaf = FaLeaf
 export const IconGlobe = FaGlobeAmericas
 export const IconHeart = FaHeart
 export const IconPeople = FaUsers
-
-// Icônes Procédure Service Civique — page détail Service Civique
-export const IconEligibilite   = LuUserCheck
-export const IconCandidature   = LuSend
-export const IconEtudeDossier  = LuFileSearch
-export const IconEntretien     = LuMessagesSquare
-export const IconValidation    = LuHandshake
-export const IconPreparation   = LuLuggage
-export const IconDepart        = LuRocket
 
 // Icônes de navigation — famille Feather (Fi) : un seul dessin par concept sur tout le site
 export const IconClose = FiX                 // fermer (menu mobile, modale)

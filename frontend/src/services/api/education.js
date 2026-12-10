@@ -15,13 +15,6 @@ export const fetchEducationSections = async () => {
 
 // ── CARDS (ateliers…) ────────────────────────────────────────────────────
 
-// Récupère toutes les cards visibles
-export const fetchEducationItems = async () => {
-  const response = await fetch(`${API_URL}/education-items`)
-  if (!response.ok) throw new Error("Impossible de charger les ateliers éducatifs. Vérifiez votre connexion ou réessayez.")
-  return await response.json()
-}
-
 // Récupère une card complète par son slug (page détail)
 export const fetchEducationItemBySlug = async (slug) => {
   const response = await fetch(`${API_URL}/education-items/${slug}`)

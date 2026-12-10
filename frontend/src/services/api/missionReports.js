@@ -29,14 +29,6 @@ export const fetchAdminMissionReports = async () => {
   return data.reports
 }
 
-// Récupère un rapport par son id pour le formulaire d'édition
-export const fetchAdminMissionReportById = async (id) => {
-  const response = await authFetch(`${API_URL}/admin/mission-reports/${id}`)
-  if (!response.ok) throw new Error("Impossible de charger ce rapport.")
-  const data = await response.json()
-  return data.report
-}
-
 // Crée un nouveau rapport
 export const createMissionReport = async (reportData) => {
   const response = await authFetch(`${API_URL}/admin/mission-reports`, {

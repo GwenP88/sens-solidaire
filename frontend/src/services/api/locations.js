@@ -8,15 +8,6 @@ import { API_URL, authFetch } from './client.js'
 // ── LIEUX ─────────────────────────────────────────────────────────────────
 // Lieux partenaires associés aux missions, affichés sur les pages mission et lieu.
 
-// Récupère les lieux correspondant à une liste de pays
-export const fetchLocationsByCountry = async (countries) => {
-  const params = new URLSearchParams({ country: countries.join(',') })
-  const response = await fetch(`${API_URL}/locations?${params}`)
-  if (!response.ok) throw new Error("Impossible de charger les lieux partenaires.")
-  const data = await response.json()
-  return data.locations
-}
-
 // Récupère un lieu complet par son slug
 export const fetchLocationBySlug = async (slug) => {
   const response = await fetch(`${API_URL}/locations/${slug}`)

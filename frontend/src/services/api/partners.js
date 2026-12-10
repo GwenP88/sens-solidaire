@@ -28,14 +28,6 @@ export const fetchAdminPartners = async () => {
   return data.partners
 }
 
-// Récupère un partenaire par son id pour le formulaire d'édition
-export const fetchAdminPartnerById = async (id) => {
-  const response = await authFetch(`${API_URL}/admin/partners/${id}`)
-  if (!response.ok) throw new Error("Impossible de charger ce partenaire.")
-  const data = await response.json()
-  return data.partner
-}
-
 // Crée un nouveau partenaire
 export const createPartner = async (partnerData) => {
   const response = await authFetch(`${API_URL}/admin/partners`, {

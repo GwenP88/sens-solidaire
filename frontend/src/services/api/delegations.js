@@ -21,14 +21,6 @@ export const fetchDelegations = async () => {
 // Utilisées à la fois par l'onglet Équipe et par le panneau déplié du
 // formulaire Lieu — mêmes fonctions, même ligne en base dans les deux cas.
 
-// Récupère une délégation par son id pour le formulaire d'édition
-export const fetchAdminDelegationById = async (id) => {
-  const response = await authFetch(`${API_URL}/admin/delegations/${id}`)
-  if (!response.ok) throw new Error("Impossible de charger cette délégation.")
-  const data = await response.json()
-  return data.delegation
-}
-
 // Crée une nouvelle délégation
 export const createDelegation = async (delegationData) => {
   const response = await authFetch(`${API_URL}/admin/delegations`, {
