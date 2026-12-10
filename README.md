@@ -271,7 +271,7 @@ L'enum `Rattachement` (`FRANCE`, `SUISSE`, `COMMUN`) indique sur quelle page fin
 - Pages légales : mentions légales, confidentialité, cookies
 - Responsive (375 / 768 / 1024 / 1440), référencement par page (titre, description, aperçu réseaux sociaux), chargement des pages à la demande
 
-> **Langue** : interface en français. La version français / anglais est à l'étude.
+> **Langue** : interface en français. Version anglaise prévue (traduction assistée par DeepL depuis le dashboard, tâche 135), pas encore réalisée.
 
 ### Dashboard d'administration
 

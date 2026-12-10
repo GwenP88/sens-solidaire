@@ -72,7 +72,7 @@ Le dashboard est utilisé par la **cliente, qui n'est pas développeuse**. Tous 
 
 - **Site public** : accueil, missions (liste + détail), lieux, témoignages, notre impact (actions terrain), éducation & sensibilisation, médias & actualités, à propos, équipe, rapports d'activité, soutenir / dons, contact, pages légales.
 - **Dashboard admin** : authentification JWT, CRUD des contenus (missions, Service Civique, lieux, délégations, équipe, partenaires, rapports, témoignages, actions terrain, médias/articles, galerie), modération des témoignages.
-- **Bilingue français / anglais** : besoin exprimé par Delphine (planning, tâche 135), **en attente de ses réponses** (`questions-cliente.md`, section 8). Arbitrage A11 (9 décembre) : aucun choix technique ni modèle de données anticipé avant ses réponses ; si la version anglaise est demandée pour la 1re livraison, elle devient un chantier obligatoire avant la mise en ligne, suivi d'une recette complémentaire.
+- **Bilingue français / anglais** (tâche 135, `questions-cliente.md` section 8, décision 75 de `docs/decisions.md`) : **traduction assistée par DeepL décidée le 10 décembre**, réalisation à faire. Textes fixes dans les fichiers de traduction du frontend ; contenus éditoriaux avec champs anglais dans le dashboard, bouton « Traduire en anglais » (proposition DeepL en anglais britannique, appel via Express, clé côté serveur) et « Enregistrer » (seul ce qui est enregistré est public) ; aucun appel à DeepL pendant la navigation publique ; saisie manuelle toujours possible (quota gratuit d'un million de caractères, offre payante seulement sur décision de Delphine). Modèle de données défini à l'implémentation. Restent ouverts : public visé (L1), fiche non traduite (L5), calendrier (L6), PDF. Arbitrage A11 : si la version anglaise est demandée pour la 1re livraison, chantier obligatoire avant la mise en ligne, suivi d'une recette complémentaire.
 - **Comptes du dashboard** (arbitrage A6, 9 décembre) : un compte Administrateur et un compte Service civique (volontaires), mêmes droits sur les contenus au départ, gestion des comptes réservée à l'administrateur, plusieurs sessions simultanées (tâches 203, 217). Restrictions éventuelles : `questions-cliente.md`, section 9.
 
 ### Échéances
@@ -516,7 +516,7 @@ Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts l�
 | 8 | Cycle de vie des fichiers, conservation des données | 206, 215 |
 | 9 | Revue des contraintes de la base (périmètre réduit, pas de refonte) | 183 |
 | 10 | RGPD et services tiers | 208, 186, 188 |
-| 11 | Besoins fonctionnels (dont traduction, en attente de Delphine) | 135, 172E, 184, 185, 187, 132 (133 et 129B facultatifs) |
+| 11 | Besoins fonctionnels (dont la version anglaise avec traduction assistée par DeepL) | 135, 172E, 184, 185, 187, 132 (133 et 129B facultatifs) |
 | 12 | Configuration de production | 138, 139, 140 |
 | 13 | Formulaire de contact et services externes | 209 |
 | 14 | Sauvegardes et restauration (bloquant) | 210 |

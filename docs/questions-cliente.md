@@ -93,15 +93,21 @@ Ce qui est acquis :
 - tu souhaites une version en anglais du site (besoin déjà exprimé) ;
 - le site est aujourd'hui en français seulement ; le bouton FR / EN du menu est masqué en attendant.
 
-Rien ne sera développé avant tes réponses : la traduction ajoute des champs dans presque toutes les fiches du dashboard.
+**Décisions validées le 10 décembre 2026** (tâche 135, réalisation à faire) :
+- la version anglaise part des **nouveaux textes français** du site ; les anciens textes anglais de WordPress ne sont pas repris, car les contenus ont changé ;
+- les textes fixes du site (menus, boutons, libellés) sont traduits une fois pour toutes ;
+- les fiches déjà saisies sont traduites, relues, puis enregistrées en anglais avant leur publication ;
+- dans le dashboard, chaque fiche aura ses champs en anglais. Le bouton **« Traduire en anglais »** propose une traduction automatique (DeepL, anglais britannique) que tu relis et corriges ; tu peux aussi écrire ou coller l'anglais toi-même. Rien n'est publié avant que tu cliques sur **« Enregistrer »** ;
+- les visiteurs qui choisissent « EN » voient les textes anglais enregistrés ; leur visite ne consomme aucune traduction ;
+- la traduction automatique démarre avec l'offre gratuite de DeepL (1 million de caractères au total). Une fois ce quota épuisé, un message te prévient : tu peux toujours écrire l'anglais à la main et enregistrer, et tout ce qui est déjà publié reste en ligne. **Passer à l'offre payante ne se fera que si tu le décides.**
 
 | # | Sujet | Question | Réponse |
 |---|---|---|---|
 | L1 | **Public** | À qui s'adresse la version anglaise (futurs volontaires étrangers, partenaires, financeurs, autres) ? | |
-| L2 | **Langues** | L'anglais suffit-il, ou faut-il une autre langue pour un public précis ? | |
-| L3 | **Contenus à traduire** | Que faut-il traduire : **(a)** les textes fixes du site (menus, boutons, pages légales) ; **(b)** les fiches que tu saisis dans le dashboard (missions, lieux, actions terrain, éducation, équipe) ; **(c)** les articles d'actualité ; **(d)** les documents PDF ? Tout, ou seulement une partie (par exemple les missions) ? | |
-| L4 | **Qui écrit l'anglais** | Qu'est-ce qui est réaliste pour l'association au quotidien : écrire vous-mêmes les textes en anglais, relire une traduction automatique, ou publier une traduction automatique sans relecture ? Y a-t-il un budget possible pour un service de traduction ? | |
-| L5 | **Mise à jour** | Qui traduit chaque nouvelle publication et la tient à jour ? Si une fiche n'est pas encore traduite, préfères-tu l'afficher en français sur la version anglaise, ou la masquer en attendant ? | |
+| L2 | **Langues** | L'anglais suffit-il, ou faut-il une autre langue pour un public précis ? | Anglais (britannique) — décision du 10/12 |
+| L3 | **Contenus à traduire** | Que faut-il traduire : **(a)** les textes fixes du site (menus, boutons, pages légales) ; **(b)** les fiches que tu saisis dans le dashboard (missions, lieux, actions terrain, éducation, équipe) ; **(c)** les articles d'actualité ; **(d)** les documents PDF ? Tout, ou seulement une partie (par exemple les missions) ? | (a) oui ; (b) et (c) : contenus éditoriaux du dashboard, oui — décision du 10/12. (d) PDF : à préciser |
+| L4 | **Qui écrit l'anglais** | Qu'est-ce qui est réaliste pour l'association au quotidien : écrire vous-mêmes les textes en anglais, relire une traduction automatique, ou publier une traduction automatique sans relecture ? Y a-t-il un budget possible pour un service de traduction ? | Relecture d'une proposition DeepL dans le dashboard, ou saisie directe en anglais ; offre gratuite de DeepL, offre payante seulement sur décision de Delphine — décision du 10/12 |
+| L5 | **Mise à jour** | Qui traduit chaque nouvelle publication et la tient à jour ? Si une fiche n'est pas encore traduite, préfères-tu l'afficher en français sur la version anglaise, ou la masquer en attendant ? | Traduction : par l'association, depuis le dashboard (décision du 10/12). Fiche non traduite : à préciser |
 | L6 | **Calendrier** | Faut-il la version anglaise dès l'ouverture du nouveau site, ou peut-elle arriver après ? (Dès l'ouverture : la mise en ligne sera plus tardive.) | |
 
 ---
