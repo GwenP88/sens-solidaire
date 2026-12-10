@@ -387,19 +387,21 @@ sens-solidaire/
 
 ## Tests
 
-**Plus de 430 tests automatisés** : 90 unitaires et plus de 190 d'intégration côté backend, 153 côté frontend.
+**Plus de 500 tests automatisés** : 121 unitaires et 244 d'intégration côté backend, 165 côté frontend (9 décembre 2026).
 
 | Commande | Ce qu'elle lance | Base de données |
 |---|---|---|
-| `docker exec sensolidaire_backend npm run test:unit` | tests unitaires backend (90) | Non |
-| `docker exec sensolidaire_backend npm run test:integration` | tests d'intégration backend (routes HTTP réelles) | **Oui** |
-| `docker exec sensolidaire_frontend npm run test:run` | tests frontend (153) | Non |
+| `docker exec sensolidaire_backend npm run test:unit` | tests unitaires backend (121) | Non |
+| `docker exec sensolidaire_backend npm run test:integration` | tests d'intégration backend (routes HTTP réelles) | **Base de test** `sensolidaire_test` |
+| `docker exec sensolidaire_frontend npm run test:run` | tests frontend (165) | Non |
 | `cd frontend && npm run test:run` (sur le poste) | idem + test de cohérence front / back | Non |
 
-> **Avant de lancer les tests d'intégration en local** : faire une sauvegarde de la base ([`docs/sauvegarde-restauration.md`](./docs/sauvegarde-restauration.md)).
-> Ils tournent sur la vraie base, mais ne créent, modifient et suppriment **que** des enregistrements marqués `jest-test`, nettoyés avant et après.
-> Ils se connectent avec le compte admin : une session ouverte dans le dashboard devra se reconnecter.
-> Aucun test n'envoie de vrai e-mail.
+> **Tests d'intégration isolés (tâche 214, 9 décembre 2026)** : ils tournent sur une base dédiée, `sensolidaire_test`, avec ses 2 comptes PostgreSQL propres, jamais sur la base de développement. Mise en place et commandes : [`backend/README.md`](./backend/README.md#tests).
+> - **Base** : construite par les migrations versionnées, ne contient que le compte admin de test et ce que créent les tests (aucune donnée réelle). Les comptes de test n'ont aucun droit sur la base de développement.
+> - **Garde-fous** : avant le premier test, une connexion réelle vérifie la base, le compte et le marqueur de la base de test ; une configuration absente, invalide ou ambiguë arrête tout.
+> - **Fichiers** : écrits dans un dossier temporaire du conteneur, jamais dans `backend/public/uploads/`.
+> - **Services externes** : aucune clé Resend, appels réseau sortants bloqués ; aucun e-mail ne part.
+> - Les enregistrements créés restent marqués `jest-test` et nettoyés avant et après (règle conservée par prudence).
 
 ### Backend — tests unitaires (`backend/tests/unit/`)
 
@@ -414,6 +416,7 @@ sens-solidaire/
 | `prismaErrors.test.js` | `P2025` → 404, `P2002` → 409 |
 | `jwt.test.js` | durées des jetons, secrets distincts, jeton expiré ou falsifié refusé |
 | `authMiddleware.test.js` | 401 sans jeton ou jeton invalide, 403 si le rôle n'est pas admin |
+| `testEnv.test.js` | garde-fous des tests d'intégration : configuration absente, invalide ou ambiguë refusée, aucun mot de passe dans les messages, suppression limitée au dossier de test |
 
 ### Backend — tests d'intégration (`backend/tests/`)
 
@@ -427,7 +430,8 @@ Un scénario commun ([`tests/helpers/adminCrud.js`](./backend/tests/helpers/admi
 | `Contact.integration.test.js` | validation du formulaire de contact |
 | `Missions.admin.test.js` | CRUD des missions |
 | `Testimonials.admin.test.js` | modération, protection contre l'affectation de champs non autorisés |
-| `Upload.security.test.js` | nom de fichier piégé, type refusé, envoi admin sans jeton |
+| `Upload.security.test.js` | nom de fichier piégé, type refusé, envoi admin sans jeton, fichier écrit dans le dossier de test |
+| `TestEnvironment.integration.test.js` | isolation (tâche 214) : base et compte réellement utilisés, refus de la base de développement, aucun droit des comptes de test sur celle-ci, dossier de fichiers, aucun e-mail possible |
 | `*.admin.test.js` (autres) | scénario commun + cas propres à chaque ressource (doublons → 409, vidéos YouTube…) |
 
 ### Frontend (`frontend/tests/`)
@@ -448,9 +452,10 @@ Fichier [`.github/workflows/ci.yml`](./.github/workflows/ci.yml), déclenché à
 |---|---|
 | Frontend | `npm ci` → lint (0 erreur exigée) → tests → build |
 | Backend (unitaires) | `npm ci` → `npm run test:unit` |
-| Backend (intégration) | base PostgreSQL 16 **jetable** → `prisma migrate deploy` → `roles.sql` → seed → `npm run test:integration -- --runInBand` |
+| Backend (intégration) | serveur PostgreSQL 16 **jetable** → base `sensolidaire` reconstruite comme au déploiement (`prisma migrate deploy` → `roles.sql`) → base de test (`prisma/test-database.sql` → `npm run test:db:prepare`) → `npm run test:integration` |
 
-- La base de la CI est créée vide puis détruite à chaque passage : aucune donnée réelle n'est touchée. Elle vérifie aussi que les migrations reconstruisent la base depuis zéro, comme en production.
+- Le serveur de la CI est créé vide puis détruit à chaque passage : aucune donnée réelle n'est touchée. Il vérifie aussi que les migrations reconstruisent la base depuis zéro, comme en production.
+- Même mécanisme de base de test qu'en local (mêmes scripts, mêmes garde-fous) : seuls l'hôte et les mots de passe (factices) changent.
 - La branche `main` est protégée : on n'y arrive que par pull request, mergeable seulement si les 3 blocs sont verts.
 
 ### Tests manuels

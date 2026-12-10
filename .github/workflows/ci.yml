@@ -65,8 +65,10 @@ jobs:
       - run: npm run test:unit
 
   # ── Backend : tests d'intégration sur une base JETABLE ────────────────────
-  # La base est créée vide à chaque passage puis détruite : aucun lien avec les données de la cliente.
-  # Tous les mots de passe ci-dessous sont factices et ne servent qu'à cette base temporaire.
+  # Le serveur PostgreSQL est créé vide à chaque passage puis détruit : aucun lien avec les données de la cliente.
+  # Même mécanisme qu'en local (tâche 214) : base sensolidaire_test + comptes de test (prisma/test-database.sql),
+  # préparée et vérifiée par `npm run test:db:prepare`, garde-fous de tests/setup/.
+  # Tous les mots de passe ci-dessous sont factices et ne servent qu'à ce serveur temporaire.
   integration:
     name: Backend (tests d'intégration)
     runs-on: ubuntu-latest
@@ -92,13 +94,14 @@ jobs:
           --health-retries 10
 
     env:
-      # Compte de l'API (lecture / écriture des données uniquement), comme en vrai
-      DATABASE_URL: postgresql://sensolidaire_app:app-ci@localhost:5432/sensolidaire
-      # Super-utilisateur : sert uniquement à construire la base (migrations + comptes)
+      # Super-utilisateur : sert uniquement à construire les bases et les comptes
       ADMIN_DATABASE_URL: postgresql://postgres:postgres-ci@localhost:5432/sensolidaire
-      JWT_SECRET: jwt-secret-factice-ci
-      JWT_REFRESH_SECRET: jwt-refresh-secret-factice-ci
-      ADMIN_PASSWORD: Admin1234!
+      ADMIN_MAINTENANCE_URL: postgresql://postgres:postgres-ci@localhost:5432/postgres
+      # Base de test : hôte et mots de passe des 2 comptes (nom de la base et des comptes fixés dans tests/setup/testEnv.js)
+      TEST_DB_HOST: localhost
+      TEST_DB_PORT: "5432"
+      TEST_DB_APP_PASSWORD: app-test-ci
+      TEST_DB_OWNER_PASSWORD: owner-test-ci
 
     steps:
       - uses: actions/checkout@v4
@@ -113,18 +116,21 @@ jobs:
       # Client Prisma généré à partir du schéma (comme dans le Dockerfile)
       - run: npx prisma generate
 
-      # 1. Structure : toutes les migrations appliquées sur la base vide (même commande qu'en production)
-      - name: Migrations
+      # 1. Reconstruction de la base "sensolidaire" comme au déploiement : migrations puis 2 comptes (roles.sql).
+      #    Vérifie la procédure de déploiement, et sert de base "à protéger" : le test TestEnvironment
+      #    contrôle que les comptes de test n'y ont aucun droit.
+      - name: Base sensolidaire (procédure de déploiement)
         run: npx prisma migrate deploy
         env:
           MIGRATE_DATABASE_URL: ${{ env.ADMIN_DATABASE_URL }}
-
-      # 2. Les 2 comptes PostgreSQL (owner + app), APRÈS les migrations comme l'indique roles.sql
       - name: Comptes PostgreSQL
         run: psql "$ADMIN_DATABASE_URL" -v ON_ERROR_STOP=1 -v owner_password=owner-ci -v app_password=app-ci -f prisma/roles.sql
 
-      # 3. Compte admin + contenus de la page Éducation
-      - run: npm run seed
+      # 2. Base de test : comptes et base vide, puis structure (migrations) et compte admin de test, après vérification de la cible
+      - name: Base de test (comptes et base vide)
+        run: psql "$ADMIN_MAINTENANCE_URL" -X -q -v ON_ERROR_STOP=1 -v test_owner_password="$TEST_DB_OWNER_PASSWORD" -v test_app_password="$TEST_DB_APP_PASSWORD" -f prisma/test-database.sql
+      - name: Base de test (migrations et compte admin)
+        run: npm run test:db:prepare
 
-      # 4. Tests un par un : ils partagent le compte admin, qui n'a qu'une session active à la fois
-      - run: npm run test:integration -- --runInBand
+      # 3. Tests d'intégration (un fichier à la fois : --runInBand est dans le script npm)
+      - run: npm run test:integration

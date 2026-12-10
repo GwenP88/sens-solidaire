@@ -4,6 +4,8 @@
 // Prérequis : base Docker démarrée et seedée — docker exec sensolidaire_backend npm test
 // Ces tests ne créent ni ne modifient AUCUNE donnée.
 
+// Premier import : refuse de continuer sans la configuration de test (base sensolidaire_test, tâche 214)
+import "./setup/integrationGuard.js"
 import { describe, it, expect, afterAll } from "@jest/globals"
 import request from "supertest"
 import app from "../src/app.js"

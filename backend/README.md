@@ -22,9 +22,10 @@ API REST du site Sens Solidaires : authentification de l'administratrice, conten
 |---|---|
 | `npm run dev` | serveur avec rechargement automatique (`nodemon`) |
 | `npm start` | serveur sans rechargement (production) |
-| `npm test` | tous les tests (utilise la base) |
-| `npm run test:unit` | tests unitaires, sans base |
-| `npm run test:integration` | tests d'intégration Supertest (utilise la base) |
+| `npm test` | tests unitaires puis tests d'intégration |
+| `npm run test:unit` | tests unitaires, sans base (`jest.config.js`) |
+| `npm run test:integration` | tests d'intégration Supertest sur la base de test `sensolidaire_test` (`jest.integration.config.js`) |
+| `npm run test:db:prepare` | base de test : cible vérifiée, migrations, compte admin de test |
 | `npm run seed` | crée ou met à jour le compte administrateur |
 
 En développement, tout tourne dans Docker : le serveur démarre avec le conteneur `sensolidaire_backend`. Exemple : `docker exec sensolidaire_backend npm run test:unit`.
@@ -49,7 +50,8 @@ backend/
 │   ├── roles.sql        création des 2 comptes PostgreSQL
 │   └── seed.js          compte administrateur uniquement
 ├── public/uploads/      fichiers envoyés (images, documents, vidéos, audios)
-├── tests/               unit/ (sans base) + tests d'intégration + helpers/adminCrud.js
+├── tests/               unit/ (sans base) + tests d'intégration + helpers/adminCrud.js + setup/ (garde-fous, tâche 214)
+├── scripts/             prepare-test-db.js, reset-test-db.sh (base de test)
 ├── prisma.config.ts     configuration Prisma 7 (adresse de connexion, migrations)
 └── Dockerfile
 ```
@@ -182,3 +184,47 @@ docker exec sensolidaire_backend npm run test:integration
 ```
 
 Détail des tests : [README racine](../README.md#tests).
+
+### Base de test (tests d'intégration, tâche 214)
+
+Les tests d'intégration ne tournent **jamais** sur la base de développement : ils utilisent la base `sensolidaire_test`, dans le même serveur PostgreSQL (conteneur `sensolidaire_db`), avec 2 comptes propres.
+
+| Compte | Rôle | Droits |
+|---|---|---|
+| `sensolidaire_test_owner` | propriétaire de la base de test, applique les migrations | structure de `sensolidaire_test` uniquement |
+| `sensolidaire_test_app` | utilisé par l'API pendant les tests | lignes de `sensolidaire_test` uniquement |
+
+Ni l'un ni l'autre n'a de droit sur les tables de `sensolidaire`, et les comptes de développement ne peuvent pas se connecter à `sensolidaire_test`.
+
+**Mise en place (une fois par poste)**, depuis la racine du dépôt, conteneurs démarrés :
+
+```bash
+# 1. Fichier de configuration local (jamais versionné), puis remplir les 2 mots de passe (openssl rand -hex 24)
+cp backend/.env.test.example backend/.env.test
+code backend/.env.test
+
+# 2. Création de la base de test : comptes, base vide, migrations, compte admin de test
+bash backend/scripts/reset-test-db.sh
+```
+
+La même commande `reset-test-db.sh` **réinitialise** la base de test (recréée vide puis reconstruite) : elle ne vise que `sensolidaire_test`, dont le nom est écrit en dur dans [`prisma/test-database.sql`](./prisma/test-database.sql). À relancer après l'ajout d'une migration.
+
+**Ce qui protège les autres environnements :**
+
+- **Base fixée dans le code** ([`tests/setup/testEnv.js`](./tests/setup/testEnv.js)) : nom de la base et des comptes non réglables ; `backend/.env.test` ne règle que l'hôte, le port et les mots de passe. Le `DATABASE_URL` du conteneur est ignoré pendant les tests.
+- **Refus d'une configuration absente, invalide ou ambiguë** (même variable avec deux valeurs, environnement et fichier), et de `NODE_ENV=production`.
+- **Vérification réelle avant le premier test** ([`tests/setup/globalSetup.js`](./tests/setup/globalSetup.js)) : base `sensolidaire_test`, compte attendu, marqueur posé sur la base par le script SQL, compte sans droit d'administration. Sinon Jest s'arrête avant toute écriture. `npm run test:db:prepare` fait la même vérification avant les migrations et le seed.
+- **Lancement sans la bonne configuration refusé** : chaque test d'intégration importe d'abord [`tests/setup/integrationGuard.js`](./tests/setup/integrationGuard.js) ; `jest.config.js` ne voit que `tests/unit/`.
+- **Fichiers** : `UPLOADS_DIR` pointe vers un dossier temporaire du conteneur (`/tmp/sensolidaire-tests/uploads`), vidé au début et supprimé à la fin après vérification du chemin (jamais `public/uploads`, même par un lien symbolique).
+- **Services externes** : pas de clé Resend, appels réseau sortants (`fetch`) bloqués pendant les tests, destinataire fictif. Secrets JWT et mot de passe admin factices.
+
+**En CI**, mêmes scripts : `prisma/test-database.sql` puis `npm run test:db:prepare`, avec les variables `TEST_DB_*` (mots de passe factices) au lieu de `backend/.env.test`.
+
+**Messages de refus fréquents :**
+
+| Message | Cause | Que faire |
+|---|---|---|
+| `configuration absente` | `backend/.env.test` manquant ou incomplet | étape 1 ci-dessus |
+| `connexion impossible` | base de test pas encore créée, ou mot de passe modifié | `bash backend/scripts/reset-test-db.sh` |
+| `deux valeurs différentes` | une variable `TEST_DB_*` définie à la fois dans le terminal et dans le fichier | en garder une seule |
+| `configuration de test absente. Lancez-les avec npm run test:integration` | Jest lancé sans `jest.integration.config.js` | utiliser le script npm |

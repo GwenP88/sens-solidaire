@@ -4,6 +4,9 @@
 # Variables d'environnement — contient des données sensibles
 .env
 **/.env
+# Configuration des tests d'intégration (mots de passe des comptes de test)
+.env.test
+**/.env.test
 
 # Dépendances npm
 node_modules/

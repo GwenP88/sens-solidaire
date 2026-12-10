@@ -3,6 +3,8 @@
 //
 // Prérequis : base Docker démarrée et seedée — docker exec sensolidaire_backend npm test
 
+// Premier import : refuse de continuer sans la configuration de test (base sensolidaire_test, tâche 214)
+import "./setup/integrationGuard.js"
 import { expect, afterAll } from "@jest/globals"
 import prisma from "../src/config/db.js"
 import { describeAdminCrud, TEST_MARKER } from "./helpers/adminCrud.js"

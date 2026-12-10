@@ -19,13 +19,16 @@
 //       docker exec sensolidaire_backend npm test
 // ============================================================
 
+// Premier import : refuse de continuer sans la configuration de test (base sensolidaire_test, tâche 214)
+import "./setup/integrationGuard.js"
 import { describe, it, expect, beforeAll, afterAll } from "@jest/globals"
 import request from "supertest"
 import app from "../src/app.js"
 import prisma from "../src/config/db.js"
 
 // Identifiants de l'admin du seed
-const ADMIN = { email: "admin@sensolidaire.org", password: "Admin1234!" }
+// Admin de la base de test : mot de passe fixé par tests/setup/testEnv.js
+const ADMIN = { email: "admin@sensolidaire.org", password: process.env.ADMIN_PASSWORD }
 
 // Slug dédié aux tests — on le nettoie avant ET après pour repartir propre
 const TEST_SLUG = "mission-test-jest"

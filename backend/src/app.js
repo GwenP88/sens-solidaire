@@ -48,6 +48,7 @@ import adminEducationSectionRoutes from "./routes/adminEducationSectionRoutes.js
 import adminEducationItemRoutes from "./routes/adminEducationItemRoutes.js"
 import { prismaErrorToHttp } from "./utils/prismaErrors.js"
 import { buildErrorResponse } from "./utils/errorResponse.js"
+import { UPLOADS_ROOT } from "./services/storageService.js"
 
 
 // ── INITIALISATION EXPRESS ───────────────────────────────────────────────────
@@ -90,8 +91,8 @@ app.use(cookieParser())
 app.use(express.json())
 
 // Fichiers statiques — dossier uploads accessible publiquement
-// Ex: /uploads/images/photo.jpg
-app.use('/uploads', express.static('public/uploads'))
+// Ex: /uploads/images/photo.jpg — même dossier que celui où storageService.js écrit
+app.use('/uploads', express.static(UPLOADS_ROOT))
 
 
 // ── ROUTE DE SANTÉ ────────────────────────────────────────────────────────────

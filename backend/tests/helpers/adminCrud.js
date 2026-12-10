@@ -1,12 +1,12 @@
 // tests/helpers/adminCrud.js
 // Scénario de test commun à tous les CRUD du dashboard (tâche 126) — chaque fichier *.admin.test.js l'appelle avec sa config.
 //
-// ⚠️ Ces tests tournent sur la VRAIE base (celle du conteneur Docker), qui contient
-// les données saisies par la cliente. Règle absolue : on ne crée, ne modifie et ne
-// supprime QUE des enregistrements de test, reconnaissables à un marqueur
-// (TEST_MARKER dans le titre / nom / slug), et on ne supprime jamais "en masse".
+// Ces tests tournent sur la base de test sensolidaire_test (tâche 214), jamais sur la base
+// de développement. Règle conservée par prudence : on ne crée, ne modifie et ne supprime
+// QUE des enregistrements de test, reconnaissables à un marqueur (TEST_MARKER dans le
+// titre / nom / slug), et on ne supprime jamais "en masse".
 //
-// Lancer : docker exec sensolidaire_backend npm test
+// Lancer : docker exec sensolidaire_backend npm run test:integration
 
 import { describe, it, expect, beforeAll, afterAll } from "@jest/globals"
 import request from "supertest"
@@ -15,7 +15,7 @@ import app from "../../src/app.js"
 // Marqueur présent dans tout ce que les tests créent — sert au nettoyage ciblé
 export const TEST_MARKER = "jest-test"
 
-// Identifiants de l'admin créé par le seed (mot de passe = ADMIN_PASSWORD de backend/.env)
+// Identifiants de l'admin de la base de test, créé par le seed (ADMIN_PASSWORD fixé par tests/setup/testEnv.js)
 const ADMIN = {
   email: "admin@sensolidaire.org",
   password: process.env.ADMIN_PASSWORD || "Admin1234!",

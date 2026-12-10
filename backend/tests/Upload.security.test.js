@@ -9,17 +9,20 @@
 //   - a PDF sent to the public (images-only) upload route
 //   - POST /api/admin/upload without a token
 //
-// ⚠️ PRÉREQUIS pour lancer :
-//   - la base Postgres doit tourner (conteneur Docker up + seedée)
-//   - lancer DANS le conteneur backend (sinon "postgres" n'est pas résolu) :
-//       docker exec sensolidaire_backend npm test
+// Lancer : docker exec sensolidaire_backend npm run test:integration
+// Les fichiers envoyés vont dans le dossier temporaire des tests (UPLOADS_DIR, tâche 214),
+// jamais dans le vrai public/uploads.
 // ============================================================
 
+// Premier import : refuse de continuer sans la configuration de test (base sensolidaire_test, tâche 214)
+import "./setup/integrationGuard.js"
 import { describe, it, expect, afterAll } from "@jest/globals"
 import request from "supertest"
 import fs from "fs"
 import path from "path"
 import app from "../src/app.js"
+import { UPLOADS_ROOT } from "../src/services/storageService.js"
+import { REAL_UPLOADS_DIR, TEST_UPLOADS_DIR } from "./setup/testEnv.js"
 
 // A real, minimal, valid 1x1 transparent PNG — not a fake buffer. If a
 // magic-number check gets added to the upload pipeline later, this test
@@ -57,9 +60,11 @@ describe("POST /api/upload — path traversal via le nom de fichier", () => {
     if (res.status === 200) {
       expect(res.body.url).toMatch(/^\/uploads\/(images|videos|documents)\/[^/]+$/)
 
-      const absolutePath = path.join(process.cwd(), "public", res.body.url)
-      const uploadsRoot = path.resolve("public/uploads")
-      expect(absolutePath.startsWith(uploadsRoot + path.sep)).toBe(true)
+      // Fichier écrit dans le dossier de test, et nulle part ailleurs
+      const absolutePath = path.join(UPLOADS_ROOT, res.body.url.replace("/uploads/", ""))
+      expect(absolutePath.startsWith(TEST_UPLOADS_DIR + path.sep)).toBe(true)
+      expect(fs.existsSync(absolutePath)).toBe(true)
+      expect(fs.existsSync(path.join(REAL_UPLOADS_DIR, res.body.url.replace("/uploads/", "")))).toBe(false)
       expect(path.extname(absolutePath)).toBe(".webp")
 
       createdFiles.push(absolutePath)

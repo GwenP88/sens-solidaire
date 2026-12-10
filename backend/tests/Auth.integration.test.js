@@ -1,10 +1,12 @@
 // tests/Auth.integration.test.js
 // Tests d'intégration de l'authentification admin : login, cookie de refresh, rotation, déconnexion.
 //
-// Prérequis : base Docker démarrée et seedée — docker exec sensolidaire_backend npm test
-// ⚠️ Ces tests se connectent avec le compte admin : une session ouverte dans le
-//    dashboard devra se reconnecter après leur passage (un seul refresh token actif).
+// Lancer : docker exec sensolidaire_backend npm run test:integration
+// Compte admin de la base de test (sensolidaire_test, tâche 214) : la session du dashboard
+// de développement n'est plus affectée.
 
+// Premier import : refuse de continuer sans la configuration de test (base sensolidaire_test, tâche 214)
+import "./setup/integrationGuard.js"
 import { describe, it, expect, afterAll } from "@jest/globals"
 import request from "supertest"
 import app from "../src/app.js"

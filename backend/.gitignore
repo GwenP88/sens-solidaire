@@ -3,6 +3,8 @@
 
 # Variables d'environnement — contient des données sensibles (mots de passe, clés secrètes)
 .env
+# Configuration des tests d'intégration (mots de passe des comptes de test) — modèle : .env.test.example
+.env.test
 
 # Dépendances npm — trop lourdes, se réinstallent avec npm install
 node_modules/

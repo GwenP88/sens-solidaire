@@ -6,6 +6,8 @@
 // Particularité : l'année est UNIQUE (1 rapport par an). On cherche donc une année
 // libre au lancement, pour ne jamais toucher aux vrais rapports de la cliente.
 
+// Premier import : refuse de continuer sans la configuration de test (base sensolidaire_test, tâche 214)
+import "./setup/integrationGuard.js"
 import { it, expect, beforeAll, afterAll } from "@jest/globals"
 import request from "supertest"
 import app from "../src/app.js"

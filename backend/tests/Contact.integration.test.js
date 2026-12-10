@@ -4,6 +4,8 @@
 // ⚠️ Volontairement, AUCUN test n'envoie un message valide : il partirait réellement par e-mail (Resend).
 //    On vérifie seulement que le serveur refuse les saisies incorrectes, même sans passer par le site.
 
+// Premier import : refuse de continuer sans la configuration de test (base sensolidaire_test, tâche 214)
+import "./setup/integrationGuard.js"
 import { describe, it, expect } from "@jest/globals"
 import request from "supertest"
 import app from "../src/app.js"

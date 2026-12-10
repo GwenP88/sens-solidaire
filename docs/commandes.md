@@ -96,9 +96,14 @@ docker exec sensolidaire_backend npm run test:unit
 # Tests du frontend
 docker exec sensolidaire_frontend npm run test:run
 
-# Tests d'intégration du backend (utilisent la vraie base : faire une sauvegarde avant)
+# Tests d'intégration du backend (base de test sensolidaire_test, jamais la base de développement)
 docker exec sensolidaire_backend npm run test:integration
+
+# Créer ou réinitialiser la base de test (1re fois, ou après une nouvelle migration)
+bash backend/scripts/reset-test-db.sh
 ```
+
+Première mise en place de la base de test (fichier `backend/.env.test`) : [`backend/README.md`](../backend/README.md#base-de-test-tests-dintégration-tâche-214).
 
 ---
 

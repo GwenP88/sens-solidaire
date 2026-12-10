@@ -7,8 +7,9 @@ import path from 'path'
 import crypto from 'crypto'
 import sharp from 'sharp'
 
-// Dossier racine des fichiers uploadés.
-const UPLOADS_ROOT = path.resolve('public/uploads')
+// Dossier racine des fichiers uploadés. UPLOADS_DIR ne sert qu'aux tests d'intégration
+// (dossier temporaire, tâche 214) : en développement et en production, public/uploads.
+export const UPLOADS_ROOT = path.resolve(process.env.UPLOADS_DIR || 'public/uploads')
 
 // Sous-dossiers autorisés pour éviter l'écriture hors du répertoire prévu.
 const ALLOWED_FOLDERS = ['images', 'videos', 'audios', 'documents']
