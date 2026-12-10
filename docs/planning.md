@@ -191,6 +191,7 @@ Ce qui a été fait, semaine par semaine, puis ce qui reste à faire. Une tâche
 - 222 · Arbitrages de l'audit du 7 décembre intégrés à la documentation
 - 191 · Revue de code, étapes A, B, C1, C2, C4, C5 et D : en-têtes, icônes, blocs de la page Missions, modales de pause et de suppression harmonisées, hook `useAdminForm`, même réaction des formulaires en cas d'échec, code mort et dépendances inutiles retirés
 - Galerie du dashboard ouverte sur tous les types et tous les pays
+- Publications (médias et actualités) : date limitée au mois et à l'année, affichée « mars 2026 »
 - Organisation Git simplifiée : `dev` et `main` seulement, `dev` protégée
 - Version anglaise décidée : traduction assistée par DeepL, après la V1 (135)
 
