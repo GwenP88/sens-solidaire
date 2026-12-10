@@ -137,7 +137,9 @@ cliente ont été transférées par sauvegarde puis restauration, dans cet ordre
    Contrôle sans rien restaurer : `pg_restore -l <fichier> | grep "TABLE DATA"` liste les tables présentes (20 tables).
 2. **Base seule** démarrée sur la nouvelle installation : `docker compose up -d postgres`.
 3. **Comptes PostgreSQL recréés** — un `pg_dump` sauvegarde les tables et les
-   données, **pas les comptes** (objets globaux du serveur) :
+   données, **pas les comptes** (objets globaux du serveur) ni les droits de
+   connexion à la base. `roles.sql` rétablit les deux, y compris le retrait du
+   droit de connexion par défaut (`REVOKE CONNECT … FROM PUBLIC`, arbitrage A15) :
    ```bash
    set -a; source .env; set +a
    docker compose exec -T postgres psql -U postgres -d sensolidaire -v ON_ERROR_STOP=1 \

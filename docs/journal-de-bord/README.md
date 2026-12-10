@@ -74,3 +74,4 @@ Du 12 novembre au 9 décembre 2026, un fichier par jour de travail (`AAAA-MM-JJ.
 | [2026-11-12](2026-11-12.md) | 12 novembre 2026 — Page Éducation générée depuis le dashboard, « Pays concerné » sur les actions terrain et les articles, seed réduit à l'admin, section ODD partagée, journal de bord par jour |
 | [2026-11-21_au_23](2026-11-21_au_23.md) | 21 au 23 novembre 2026 — Rechargement sans F5, adresse de page déjà utilisée, déconnexion révoquée côté serveur |
 | [2026-12-09](2026-12-09.md) | 9 décembre 2026 — Arbitrages de mise en production intégrés, isolation des tests d'intégration (214) |
+| [2026-12-10_au_12-13](2026-12-10_au_12-13.md) | Semaine du 10 au 13 décembre 2026 — Finalisation de la tâche 214 : isolation stricte des connexions (A15), verrou de l'environnement de test (A16) |

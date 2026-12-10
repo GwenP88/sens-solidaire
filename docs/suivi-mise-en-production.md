@@ -31,7 +31,7 @@ Document évolutif de référence pour le traitement des constats de l'[audit du
 
 ---
 
-## 2. Les 14 arbitrages validés (9 décembre 2026)
+## 2. Les arbitrages validés (A1 à A14 le 9 décembre 2026, A15 et A16 le 10 décembre)
 
 Principe commun : solutions minimales suffisantes, standards et éprouvées. La faible fréquentation ne justifie jamais une insuffisance de sécurité, de confidentialité, d'intégrité des données ou de fiabilité. Le site doit pouvoir être repris par un autre développeur sans dépendre de Gwen.
 
@@ -51,6 +51,8 @@ Principe commun : solutions minimales suffisantes, standards et éprouvées. La 
 | A12 | Uploads publics | SEC-02 et SEC-06 en P1 : limites de débit, IP réelle derrière Nginx, 5 Mo, contrôle du contenu et des dimensions des images, légitimité du fichier associé, photos non exposées avant modération, nettoyage des envois abandonnés | SEC-02, SEC-06 | 202, 205 |
 | A13 | Base et migrations | Modèle conservé (dont `Media` polymorphe) ; 183 n'est pas une refonte ; dérive locale résolue proprement et sans destruction ; transfert répété en environnement isolé ; procédure et retour arrière documentés | DB-01, DB-04 | 211, 183, 141 |
 | A14 | Sauvegardes | P0. Base + fichiers + configuration de production ; secrets conservés à part ; sessions exclues ; chiffrées, externes, rotation, alertes ; restauration testée avant production puis tous les 6 mois | BAK-01 | 210 |
+| A15 | Isolation stricte des connexions PostgreSQL | Comptes de développement refusés sur la base de test, comptes de test refusés sur la base de développement : droit `CONNECT` par défaut (`PUBLIC`) retiré sur les deux bases, reproductible (`roles.sql`, `test-database.sql`) ; tests de permissions stricts (seul le refus PostgreSQL 42501 prouve l'isolation) | TEST-01 | 214 |
+| A16 | Verrou de l'environnement de test (G7) | Verrou consultatif PostgreSQL commun (base `postgres`, une seule clé) pour les tests d'intégration, la préparation et la réinitialisation de la base de test et le nettoyage de ses fichiers ; refus immédiat « Environnement de test occupé par une autre session. » ; non contournable par une variable ; libéré en fin normale, erreur ou interruption ; opération arrêtée si le verrou est perdu ; restes d'une opération précédente détectés. Aucun effet sur l'application en production | TEST-01 | 214 |
 
 ### Détail des arbitrages
 
@@ -209,7 +211,10 @@ Pour chaque constat : preuves, critères de validation, tests nécessaires, cond
 - **Réalisation (9 décembre 2026, tâche 214)** : base `sensolidaire_test` + comptes `sensolidaire_test_owner` / `sensolidaire_test_app` (`backend/prisma/test-database.sql`), structure par les 38 migrations versionnées, compte admin de test seul (aucune donnée réelle) ; garde-fous dans `backend/tests/setup/` (nom de base fixé dans le code, refus d'une configuration absente / invalide / ambiguë, vérification réelle base + compte + marqueur + absence de droits d'administration avant tout test et avant migrations / seed, refus d'un lancement sans la configuration d'intégration) ; fichiers dans un dossier temporaire (`UPLOADS_DIR`), suppression encadrée ; Resend sans clé et `fetch` bloqué ; CI alignée sur les mêmes scripts. Détail : journal du 9 décembre, `backend/README.md` (Tests).
 - **Preuves** : 121 tests unitaires, 244 tests d'intégration (3 passages, dont un après réinitialisation de la base de test), 165 tests frontend, lint 0 erreur, build ; refus constatés (configuration absente, ambiguë, lancement contourné, script SQL sur une autre base : code 3) ; empreintes MD5 des 21 tables de la base de développement et SHA-256 des 286 fichiers identiques avant / après ; sauvegarde restaurée dans une base jetable avec empreinte identique.
 - **Reste pour clôturer** : validation de Gwen, commit technique, CI distante verte après le prochain push autorisé.
-- **Constat annexe (non traité, hors périmètre)** : les comptes de test peuvent *ouvrir une connexion* à `sensolidaire` (droit `CONNECT` accordé à tous par défaut par PostgreSQL), sans aucun droit sur ses tables ni sur son schéma (vérifié). Durcissement possible : `REVOKE CONNECT ON DATABASE sensolidaire FROM PUBLIC` — à décider par Gwen (à reporter aussi dans `roles.sql` pour la production).
+- **Constat annexe du 9 décembre, traité le 10 décembre (arbitrage A15)** : les comptes de test pouvaient ouvrir une connexion à `sensolidaire` (droit `CONNECT` accordé par défaut à `PUBLIC`), sans droit sur ses tables. Corrigé : `REVOKE CONNECT ON DATABASE sensolidaire FROM PUBLIC` appliqué sur la base locale (seule modification, droits uniquement) et ajouté à `roles.sql` (CI, production). Comptes légitimes vérifiés par de vraies connexions : API (`sensolidaire_app`), migrations et `pg_dump` (`sensolidaire_owner`), sauvegarde (`postgres`). Retour arrière : `GRANT CONNECT ON DATABASE sensolidaire TO PUBLIC;`.
+- **Finalisation (10 décembre, contre-expertise ChatGPT)** : tests de permissions stricts (refus exigé avec le code PostgreSQL 42501 ; réseau, authentification ou base absente ne valent pas preuve ; régression volontaire détectée : 3 échecs) ; format strict de `backend/.env.test`, lu à l'identique par le shell et par `dotenv`, contrôlé avant toute opération ; portée du blocage `fetch` documentée (pas un pare-feu) ; dépendance `pg` déclarée (commit 864828d). 139 tests unitaires, 252 tests d'intégration verts ; base de développement et fichiers réels identiques avant / après (empreintes).
+- **Sessions Claude simultanées (10 décembre)** : l'environnement de test (base, dossier temporaire) est partagé ; deux lancements simultanés se gêneraient (faux échecs, sans risque pour les données réelles). Verrou commun validé par Gwen (G7) et réalisé le même jour (arbitrage A16).
+- **Verrou (A16, 10 décembre)** : `backend/tests/setup/testLock.js` (tests : du `globalSetup` à la fin du processus Jest ; préparation : du début à la fin, migrations et seed compris) et `prisma/test-database.sql` (réinitialisation). Pas de trou entre réinitialisation et préparation : la base est créée « en préparation » et les tests la refusent tant que la préparation n'est pas terminée. Verrou perdu : Jest s'arrête, la préparation arrête ses migrations (groupe de processus). Restes d'une opération tuée (`kill -9`) : connexions des comptes de test ou processus encore actifs détectés, refus. **Preuves** : 146 tests unitaires et 256 tests d'intégration verts (dont 4 tests du verrou et 7 tests unitaires), 18 scénarios de concurrence et d'interruption reproduits sur l'environnement de test (journal du 10 décembre) ; vraies données préservées (écarts d'empreintes expliqués par l'usage du dashboard pendant la séance).
 - **Couverture supplémentaire** : facultative, au fil des corrections.
 
 ### QUAL-01 — Qualité
@@ -271,6 +276,7 @@ Ordre de référence du 9 décembre, repris dans le planning (Phase 4). **Une mo
 - Hébergement : VPS OVH + Docker Compose (A3).
 - G1 (9 décembre) : 211 réalisée à l'étape 3, avant les nouvelles migrations des comptes, rôles et sessions.
 - G2 (9 décembre) : revue de code 191 suspendue jusqu'à la validation complète de l'isolation des tests (214).
+- G7 (10 décembre) : verrou commun de l'environnement de test validé et réalisé (arbitrage A16) ; règles de travail à deux sessions dans CLAUDE.md § 1.
 
 ### À prendre par Gwen
 
@@ -342,7 +348,7 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 | Intégrité | Contraintes utiles de la base | À corriger | DB-04, 183 |
 | Migrations | Dérive locale résolue ; base vierge reconstruite par `migrate deploy` | À corriger (reconstruction : validée par la CI) | DB-01, 211 |
 | Fichiers | Cycle de vie des fichiers ; inventaire des orphelins | À corriger | DB-02, 206 |
-| Tests | Environnement de test isolé | Réalisé, en attente de validation (CI distante à vérifier) | TEST-01, 214 |
+| Tests | Environnement de test isolé | Réalisé, isolation stricte A15 et verrou A16 ajoutés le 10 décembre ; en attente de validation (commit, CI distante, contre-expertise) | TEST-01, 214 |
 | Tests | Tests unitaires, front et d'intégration verts | Vert en local au 9 décembre (base de test) ; CI distante à revérifier après push | CI |
 | Configuration | Dockerfiles et Compose de production, `NODE_ENV=production` | À corriger | DEP-01, 138 |
 | Sécurité du VPS | SSH, pare-feu, ports, mises à jour, permissions | À corriger | DEP-01, 139 |
@@ -377,3 +383,5 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 | 9 décembre 2026 | Intégration des 14 arbitrages : SEC-01 clôturé, priorités révisées (SEC-08, DB-02, DB-03, RGPD-03, OPS-01, TEST-01), compte Service civique et sessions multiples, ordre des travaux en 20 étapes, tâches 217 à 222, origine de DB-01, checklist étendue |
 | 9 décembre 2026 | Décisions de Gwen : G1 validée (211 à l'étape 3), G2 (191 suspendue jusqu'à la validation de 214), G3 à G6 à arbitrer pendant leurs chantiers ; tâche 222 terminée |
 | 9 décembre 2026 | TEST-01 : isolation des tests réalisée (tâche 214), en attente de validation de Gwen et de la CI distante |
+| 10 décembre 2026 | Arbitrage A15 (isolation stricte des connexions) intégré et appliqué ; finalisation de 214 après contre-expertise ; décision G7 (verrou) ajoutée |
+| 10 décembre 2026 | G7 validée : verrou de l'environnement de test réalisé (arbitrage A16), règles de travail à deux sessions ajoutées à CLAUDE.md |

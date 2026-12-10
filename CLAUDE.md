@@ -3,7 +3,7 @@
 Ce fichier est lu automatiquement par Claude au début de chaque session dans ce dépôt.
 Il décrit le projet, la façon de travailler attendue, ce qui a été fait, pourquoi, et ce qui reste à faire.
 
-Dernière mise à jour : 10 décembre 2026 (état du dépôt : branche `dev`, seule branche de développement depuis le 10 décembre — Phase 4 « finalisation avant livraison » réorganisée en 20 étapes après l'audit de préparation à la mise en production et les arbitrages A1 à A14 : `docs/suivi-mise-en-production.md`, `docs/planning.md`).
+Dernière mise à jour : 10 décembre 2026 (état du dépôt : branche `dev`, seule branche de développement depuis le 10 décembre — Phase 4 « finalisation avant livraison » réorganisée en 20 étapes après l'audit de préparation à la mise en production et les arbitrages A1 à A16 : `docs/suivi-mise-en-production.md`, `docs/planning.md` ; règles de travail à deux sessions Claude simultanées en section 1).
 
 ---
 
@@ -57,6 +57,33 @@ Le dashboard est utilisé par la **cliente, qui n'est pas développeuse**. Tous 
 - utiliser un **vocabulaire non technique** (jamais « slug », « hero », « payload »… → « Adresse de la page », « Photo principale »…) ;
 - **vouvoyer** ;
 - dire **quoi faire**, avec ses mots à elle (ex. « Impossible de contacter le serveur. Vérifiez votre connexion et réessayez. »).
+
+### Deux sessions Claude simultanées (G7, 10 décembre 2026)
+
+Gwen peut faire travailler deux sessions Claude en même temps : même dossier, même branche `dev`, mêmes conteneurs, même index Git.
+
+**Organisation**
+- Un chantier identifié par session.
+- Annoncer les fichiers et ressources concernés avant d'agir.
+- Relire un fichier juste avant de le modifier (l'autre session a pu le changer).
+- Ne jamais écraser ni annuler une modification de l'autre session ; signaler à Gwen tout conflit possible.
+- Documents partagés (planning, suivi, décisions, journaux, CLAUDE.md, README) : modifications ciblées, jamais de réécriture complète quand une modification locale suffit ; préserver le travail et les décisions de l'autre session.
+
+**Git**
+- Une seule session à la fois prépare et réalise un commit (`git add` / `git commit`).
+- `git status` avant toute opération Git qui modifie le dépôt ; fichiers sélectionnés un par un ; contenu exact de l'index vérifié (`git diff --cached --stat`) avant chaque commit.
+- Jamais `git add -A` ni `git acp` dans ce contexte.
+- Pas de `stash`, `reset`, changement de branche, `rebase` ni `push --force` sans autorisation explicite de Gwen ; pas de commit ni de push sans son autorisation.
+- L'index Git est commun aux deux sessions : choisir ses fichiers ne rend pas deux commits indépendants si les deux sessions agissent en même temps.
+
+**PostgreSQL et Prisma**
+- Migrations : une seule session, désignée par Gwen.
+- Administration de la base de développement : une seule session ; jamais de réinitialisation de cette base.
+- Environnement de test : le verrou (arbitrage A16) est obligatoire pour les tests d'intégration, la préparation et la réinitialisation de la base de test. Message « Environnement de test occupé par une autre session. » : attendre, ne rien forcer, ne jamais arrêter l'opération de l'autre session (`backend/README.md`, section Tests).
+
+**Docker et dépendances**
+- Pas d'arrêt, de redémarrage ni de reconstruction des conteneurs sans coordination et autorisation de Gwen.
+- Pas d'installation ni de mise à jour de dépendance pouvant affecter l'autre session sans coordination préalable.
 
 ---
 
@@ -429,8 +456,8 @@ Plus de **500 tests** (détail complet : `README.md`, section Tests).
 
 | Commande | Contenu | Base |
 |---|---|---|
-| `docker exec sensolidaire_backend npm run test:unit` | 121 tests unitaires backend (`tests/unit/` : utils, jwt, authMiddleware, garde-fous des tests) | Non |
-| `docker exec sensolidaire_backend npm run test:integration` | 244 tests Supertest : CRUD des ressources du dashboard (scénario commun `tests/helpers/adminCrud.js`), missions, témoignages, upload, auth, routes publiques, sécurité, contact, isolation | **Base de test** `sensolidaire_test` |
+| `docker exec sensolidaire_backend npm run test:unit` | 146 tests unitaires backend (`tests/unit/` : utils, jwt, authMiddleware, garde-fous et verrou des tests) | Non |
+| `docker exec sensolidaire_backend npm run test:integration` | 256 tests Supertest : CRUD des ressources du dashboard (scénario commun `tests/helpers/adminCrud.js`), missions, témoignages, upload, auth, routes publiques, sécurité, contact, isolation, verrou | **Base de test** `sensolidaire_test` |
 | `docker exec sensolidaire_frontend npm run test:run` | 165 tests Vitest (9 décembre) : `unit/` (dont `useSEO`), `components/` (dont accessibilité), `pages/` (API simulée) | Non |
 
 Règles :
@@ -439,7 +466,11 @@ Règles :
 - Tout nouveau fichier de test d'intégration commence par `import "./setup/integrationGuard.js"` (refuse un lancement sans `jest.integration.config.js`) et lit le mot de passe admin dans `process.env.ADMIN_PASSWORD` (jamais en dur).
 - Le marqueur `jest-test` et l'interdiction des suppressions en masse restent de règle, par prudence.
 - La session du dashboard de développement n'est plus affectée par les tests (compte admin de la base de test).
-- Aucun test ne doit envoyer de vrai e-mail : pas de clé Resend pendant les tests, `fetch` bloqué. Le test réel de réception se fera dans la tâche 209 (API-01).
+- Aucun test ne doit envoyer de vrai e-mail : pas de clé Resend pendant les tests, `fetch` bloqué (pas un blocage de tout le réseau : un nouveau service externe se neutralise à part). Le test réel de réception se fera dans la tâche 209 (API-01).
+- **Isolation stricte des connexions (arbitrage A15, 10 décembre)** : comptes de test refusés sur `sensolidaire`, comptes de développement refusés sur `sensolidaire_test` (`REVOKE CONNECT … FROM PUBLIC` dans `roles.sql` et `test-database.sql`). Ne pas relancer `roles.sql` sur une base existante : appliquer seulement l'instruction concernée.
+- `backend/.env.test` : format strict `CLE=valeur` (pas de guillemets), contrôlé avant toute opération.
+- **Verrou de l'environnement de test (arbitrage A16, 10 décembre)** : tests d'intégration, préparation et réinitialisation de la base de test prennent un verrou PostgreSQL commun (`backend/tests/setup/testLock.js`, clé aussi écrite dans `prisma/test-database.sql`) ; une seconde opération est refusée avec « Environnement de test occupé par une autre session. ». Ne jamais le contourner ni arrêter l'opération d'une autre session : attendre. `docker exec` sans `-it` ne transmet pas Ctrl+C (les tests continuent et gardent le verrou). Marche à suivre : `backend/README.md`, section Tests.
+- Lister les processus de test avec des lignes coupées (`ps … | cut -c1-80`) : Prisma passe l'adresse de connexion, mot de passe compris, en argument au moteur de migration.
 - Nouveau CRUD dashboard → appeler `describeAdminCrud()` dans un nouveau `Xxx.admin.test.js`.
 - `frontend/tests/unit/duplicatedRules.test.js` n'est exécuté que sur le poste (exclu automatiquement du conteneur, qui ne voit pas `backend/`).
 - Manuel : `docs/test_postman_back.md`.

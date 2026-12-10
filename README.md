@@ -391,7 +391,7 @@ sens-solidaire/
 
 | Commande | Ce qu'elle lance | Base de données |
 |---|---|---|
-| `docker exec sensolidaire_backend npm run test:unit` | tests unitaires backend (121) | Non |
+| `docker exec sensolidaire_backend npm run test:unit` | tests unitaires backend (146) | Non |
 | `docker exec sensolidaire_backend npm run test:integration` | tests d'intégration backend (routes HTTP réelles) | **Base de test** `sensolidaire_test` |
 | `docker exec sensolidaire_frontend npm run test:run` | tests frontend (165) | Non |
 | `cd frontend && npm run test:run` (sur le poste) | idem + test de cohérence front / back | Non |
@@ -400,7 +400,9 @@ sens-solidaire/
 > - **Base** : construite par les migrations versionnées, ne contient que le compte admin de test et ce que créent les tests (aucune donnée réelle). Les comptes de test n'ont aucun droit sur la base de développement.
 > - **Garde-fous** : avant le premier test, une connexion réelle vérifie la base, le compte et le marqueur de la base de test ; une configuration absente, invalide ou ambiguë arrête tout.
 > - **Fichiers** : écrits dans un dossier temporaire du conteneur, jamais dans `backend/public/uploads/`.
-> - **Services externes** : aucune clé Resend, appels réseau sortants bloqués ; aucun e-mail ne part.
+> - **Isolation stricte** (arbitrage A15) : les comptes de test ne peuvent pas se connecter à la base de développement, ni l'inverse.
+> - **Verrou** (arbitrage A16) : une seule opération à la fois sur l'environnement de test (tests d'intégration, préparation, réinitialisation) ; la seconde est refusée aussitôt avec « Environnement de test occupé par une autre session. » Fonctionnement et marche à suivre : [`backend/README.md`](./backend/README.md#verrou-de-lenvironnement-de-test-arbitrage-a16).
+> - **Services externes** : aucune clé Resend, requêtes `fetch` bloquées (le SDK Resend passe par `fetch`) ; aucun e-mail ne part. Ce n'est pas un blocage de tout le réseau.
 > - Les enregistrements créés restent marqués `jest-test` et nettoyés avant et après (règle conservée par prudence).
 
 ### Backend — tests unitaires (`backend/tests/unit/`)
@@ -417,6 +419,7 @@ sens-solidaire/
 | `jwt.test.js` | durées des jetons, secrets distincts, jeton expiré ou falsifié refusé |
 | `authMiddleware.test.js` | 401 sans jeton ou jeton invalide, 403 si le rôle n'est pas admin |
 | `testEnv.test.js` | garde-fous des tests d'intégration : configuration absente, invalide ou ambiguë refusée, aucun mot de passe dans les messages, suppression limitée au dossier de test |
+| `testLock.test.js` | verrou de l'environnement de test : même clé et même message côté JavaScript et SQL, base créée « en préparation », détection des processus restants |
 
 ### Backend — tests d'intégration (`backend/tests/`)
 
@@ -432,6 +435,7 @@ Un scénario commun ([`tests/helpers/adminCrud.js`](./backend/tests/helpers/admi
 | `Testimonials.admin.test.js` | modération, protection contre l'affectation de champs non autorisés |
 | `Upload.security.test.js` | nom de fichier piégé, type refusé, envoi admin sans jeton, fichier écrit dans le dossier de test |
 | `TestEnvironment.integration.test.js` | isolation (tâche 214) : base et compte réellement utilisés, refus de la base de développement, aucun droit des comptes de test sur celle-ci, dossier de fichiers, aucun e-mail possible |
+| `TestLock.integration.test.js` | verrou (A16) : détenu pendant le lancement, seconde acquisition refusée aussitôt, préparation et second lancement des tests refusés sans rien modifier |
 | `*.admin.test.js` (autres) | scénario commun + cas propres à chaque ressource (doublons → 409, vidéos YouTube…) |
 
 ### Frontend (`frontend/tests/`)

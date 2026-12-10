@@ -194,7 +194,7 @@ Les tests d'intégration ne tournent **jamais** sur la base de développement : 
 | `sensolidaire_test_owner` | propriétaire de la base de test, applique les migrations | structure de `sensolidaire_test` uniquement |
 | `sensolidaire_test_app` | utilisé par l'API pendant les tests | lignes de `sensolidaire_test` uniquement |
 
-Ni l'un ni l'autre n'a de droit sur les tables de `sensolidaire`, et les comptes de développement ne peuvent pas se connecter à `sensolidaire_test`.
+**Isolation stricte dans les deux sens (arbitrage A15, 10 décembre 2026)** : les comptes de test ne peuvent pas se connecter à `sensolidaire`, et les comptes de développement ne peuvent pas se connecter à `sensolidaire_test` (PostgreSQL répond « permission refusée », code 42501). Le droit de connexion accordé par défaut à tous (`PUBLIC`) est retiré sur les deux bases (`prisma/roles.sql`, `prisma/test-database.sql`). Vérifié à chaque lancement par `tests/TestEnvironment.integration.test.js` (connexions réelles des comptes de test, droits des comptes de développement lus dans le catalogue, sans leurs mots de passe).
 
 **Mise en place (une fois par poste)**, depuis la racine du dépôt, conteneurs démarrés :
 
@@ -213,12 +213,43 @@ La même commande `reset-test-db.sh` **réinitialise** la base de test (recréé
 
 - **Base fixée dans le code** ([`tests/setup/testEnv.js`](./tests/setup/testEnv.js)) : nom de la base et des comptes non réglables ; `backend/.env.test` ne règle que l'hôte, le port et les mots de passe. Le `DATABASE_URL` du conteneur est ignoré pendant les tests.
 - **Refus d'une configuration absente, invalide ou ambiguë** (même variable avec deux valeurs, environnement et fichier), et de `NODE_ENV=production`.
-- **Vérification réelle avant le premier test** ([`tests/setup/globalSetup.js`](./tests/setup/globalSetup.js)) : base `sensolidaire_test`, compte attendu, marqueur posé sur la base par le script SQL, compte sans droit d'administration. Sinon Jest s'arrête avant toute écriture. `npm run test:db:prepare` fait la même vérification avant les migrations et le seed.
+- **Vérification réelle avant le premier test** ([`tests/setup/globalSetup.js`](./tests/setup/globalSetup.js)) : base `sensolidaire_test`, compte attendu, marqueur posé sur la base à la fin de la préparation, compte sans droit d'administration. Sinon Jest s'arrête avant toute écriture. `npm run test:db:prepare` fait la même vérification avant les migrations et le seed.
 - **Lancement sans la bonne configuration refusé** : chaque test d'intégration importe d'abord [`tests/setup/integrationGuard.js`](./tests/setup/integrationGuard.js) ; `jest.config.js` ne voit que `tests/unit/`.
 - **Fichiers** : `UPLOADS_DIR` pointe vers un dossier temporaire du conteneur (`/tmp/sensolidaire-tests/uploads`), vidé au début et supprimé à la fin après vérification du chemin (jamais `public/uploads`, même par un lien symbolique).
-- **Services externes** : pas de clé Resend, appels réseau sortants (`fetch`) bloqués pendant les tests, destinataire fictif. Secrets JWT et mot de passe admin factices.
+- **Services externes** : pas de clé Resend, destinataire fictif, requêtes `fetch` bloquées pendant les tests (le SDK Resend passe par `fetch`). **Limite** : ce n'est pas un blocage de tout le réseau (`http`, `https`, `net` de Node restent possibles) ; un nouveau service externe doit être neutralisé à son tour et vérifié par un test. Secrets JWT et mot de passe admin factices.
+- **Format strict de `backend/.env.test`** : une ligne `CLE=valeur` par variable `TEST_DB_*`, sans guillemet, espace, commentaire ni `export`, caractères `A-Z a-z 0-9 . _ ~ -` ; variable inconnue ou répétée refusée. C'est le seul format que `reset-test-db.sh` (shell) et les tests (`dotenv`) lisent forcément de la même façon ; il est contrôlé avant toute opération (`node scripts/prepare-test-db.js --verifier-configuration`).
 
 **En CI**, mêmes scripts : `prisma/test-database.sql` puis `npm run test:db:prepare`, avec les variables `TEST_DB_*` (mots de passe factices) au lieu de `backend/.env.test`.
+
+### Verrou de l'environnement de test (arbitrage A16)
+
+Deux sessions de travail peuvent tourner en même temps sur le même poste (même base de test, même dossier temporaire). Une seule opération à la fois peut modifier l'environnement de test : la seconde est refusée **immédiatement**, sans rien modifier, avec le message :
+
+```
+Environnement de test occupé par une autre session.
+```
+
+| Opération protégée | Verrou pris | Verrou rendu |
+|---|---|---|
+| `npm run test:integration` | au tout début (`globalSetup`), avant la vérification de la base et le dossier temporaire | à la fin du processus Jest (dossier temporaire supprimé, connexions fermées) |
+| `npm run test:db:prepare` | au début, avant toute écriture | après migrations, seed et marqueur final |
+| `reset-test-db.sh` (partie SQL, `prisma/test-database.sql`) | au début, avant de toucher aux comptes et à la base | à la fin de la session `psql` |
+
+Les tests unitaires (backend, frontend) n'utilisent ni la base ni le dossier temporaire : pas de verrou.
+
+**Fonctionnement** ([`tests/setup/testLock.js`](./tests/setup/testLock.js)) :
+
+- **Verrou consultatif PostgreSQL** (`pg_try_advisory_lock`, clé `2140016`), pris dans la base d'administration `postgres` par le compte de l'opération (`sensolidaire_test_app` pour les tests, `sensolidaire_test_owner` pour la préparation, le super-utilisateur pour la réinitialisation). Il appartient à une connexion : PostgreSQL le libère seul quand elle se ferme, y compris si le processus est interrompu ou tué. Aucune variable d'environnement ne permet de s'en passer ; chaque fichier de test vérifie qu'il tourne dans le processus qui détient le verrou.
+- **Pas de trou entre réinitialisation et préparation** : la base est créée avec le marqueur « en préparation » ; les tests la refusent (« base de test inachevée ») jusqu'à la fin de `npm run test:db:prepare`, qui recrée le schéma, applique les migrations et pose le marqueur final.
+- **Verrou perdu** (serveur redémarré, session coupée) : vérification toutes les 2 secondes ; Jest s'arrête aussitôt ; la préparation arrête ses migrations et son seed (lancés dans leur propre groupe de processus), puis s'arrête. Même chose pour la préparation sur Ctrl+C.
+- **Restes d'une opération tuée** (`kill -9`) : ses processus enfants peuvent continuer après la libération du verrou. Avant de commencer, chaque opération vérifie qu'aucun compte de test n'est encore connecté à `sensolidaire_test` et qu'aucun processus ne porte encore l'environnement de test ; sinon refus : `une opération de test précédente est encore active (…)`.
+
+**Si l'environnement est occupé :**
+
+1. Ne rien forcer : attendre la fin de l'opération en cours (une suite complète dure environ une minute), puis relancer.
+2. Voir qui l'utilise : `docker exec sensolidaire_backend ps -o pid,args | grep -E "jest|prepare-test|prisma" | cut -c1-80` (lignes coupées : Prisma affiche l'adresse de connexion du moteur de migration, mot de passe compris).
+3. N'arrêter **que sa propre opération**, jamais celle de l'autre session : Ctrl+C dans son terminal. Attention : `docker exec` **sans** `-it` (cas des lancements par Claude) ne transmet pas Ctrl+C ; les tests continuent dans le conteneur et gardent le verrou jusqu'à leur fin, ce qui est voulu.
+4. Après une interruption pendant une préparation ou une réinitialisation, la base reste « inachevée » : relancer `bash backend/scripts/reset-test-db.sh`.
 
 **Messages de refus fréquents :**
 
@@ -228,3 +259,7 @@ La même commande `reset-test-db.sh` **réinitialise** la base de test (recréé
 | `connexion impossible` | base de test pas encore créée, ou mot de passe modifié | `bash backend/scripts/reset-test-db.sh` |
 | `deux valeurs différentes` | une variable `TEST_DB_*` définie à la fois dans le terminal et dans le fichier | en garder une seule |
 | `configuration de test absente. Lancez-les avec npm run test:integration` | Jest lancé sans `jest.integration.config.js` | utiliser le script npm |
+| `Environnement de test occupé par une autre session.` | une autre opération détient le verrou (A16) | attendre sa fin, voir ci-dessus |
+| `base de test inachevée` | préparation en cours, ou réinitialisation / préparation interrompue | `bash backend/scripts/reset-test-db.sh` |
+| `une opération de test précédente est encore active` | processus d'une opération tuée encore en vie | attendre sa fin, ou l'arrêter si c'est la sienne |
+| `ne tourne pas dans le processus qui détient le verrou` | Jest lancé avec plusieurs processus | utiliser `npm run test:integration` |
