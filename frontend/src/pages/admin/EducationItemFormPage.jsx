@@ -11,7 +11,7 @@ import {
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
-import { FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
+import { FormErrorBanner, FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
 import { FILTERS_EDUCATION_PUBLIC } from '../../utils/filters'
 
 // Publics proposés (sans l'option « Tous » des filtres du site)
@@ -37,11 +37,10 @@ function EducationItemFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const { formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange } = useAdminForm(EMPTY_FORM)
+  const { formData, setFormData, fieldErrors, setField, handleChange, error, setError, showFormError, failValidation } = useAdminForm(EMPTY_FORM)
   const [sections, setSections] = useState([])
   const [typeSuggestions, setTypeSuggestions] = useState([])
   const [loading, setLoading] = useState(isEditing)
-  const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
   // Sections (liste déroulante) + catégories déjà utilisées (suggestions)
@@ -77,7 +76,7 @@ function EducationItemFormPage() {
     }
 
     load()
-  }, [id, isEditing, setFormData])
+  }, [id, isEditing, setFormData, setError])
 
   const togglePublic = (code) => setField(
     'public',
@@ -99,9 +98,7 @@ function EducationItemFormPage() {
 
     const validationErrors = validate()
     if (Object.keys(validationErrors).length > 0) {
-      setFieldErrors(validationErrors)
-      setError("Certains champs sont à compléter : voir les messages en rouge.")
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      failValidation(validationErrors)
       return
     }
 
@@ -123,8 +120,7 @@ function EducationItemFormPage() {
 
       navigate(BACK)
     } catch (err) {
-      setError(err.message)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      showFormError(err.message)
     } finally {
       setSubmitting(false)
     }
@@ -145,11 +141,7 @@ function EducationItemFormPage() {
         {isEditing ? 'Modifier une carte' : 'Créer une carte'}
       </h1>
 
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-          {error}
-        </div>
-      )}
+      <FormErrorBanner message={error} />
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-10">
 

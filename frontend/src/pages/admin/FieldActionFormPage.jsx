@@ -11,7 +11,7 @@ import {
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
-import { FormSection, Field, FormActionBar } from '../../components/admin/FormElements'
+import { FormErrorBanner, FormSection, Field, FormActionBar } from '../../components/admin/FormElements'
 import RattachementField from '../../components/admin/RattachementField'
 import { ODDS } from '../../utils/odds'
 
@@ -85,12 +85,11 @@ function FieldActionFormPage() {
   const isEditing = Boolean(id)
 
   const {
-    formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange, clearFieldError,
+    formData, setFormData, fieldErrors, setField, handleChange, error, setError, showFormError, failValidation, clearFieldError,
   } = useAdminForm(EMPTY_FORM)
   const [countryInput, setCountryInput] = useState('')
   const [countryNames, setCountryNames] = useState([])
   const [loading, setLoading] = useState(isEditing)
-  const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -131,7 +130,7 @@ function FieldActionFormPage() {
     }
 
     load()
-  }, [id, isEditing, setFormData])
+  }, [id, isEditing, setFormData, setError])
 
   const handleAddCountry = () => {
     const value = countryInput.trim()
@@ -184,8 +183,7 @@ function FieldActionFormPage() {
 
     const validationErrors = validate()
     if (Object.keys(validationErrors).length > 0) {
-      setFieldErrors(validationErrors)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      failValidation(validationErrors)
       return
     }
 
@@ -222,8 +220,7 @@ function FieldActionFormPage() {
 
       navigate('/admin/actions-terrain')
     } catch (err) {
-      setError(err.message)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      showFormError(err.message)
     } finally {
       setSubmitting(false)
     }
@@ -244,11 +241,7 @@ function FieldActionFormPage() {
         {isEditing ? 'Modifier un projet de terrain' : 'Créer un projet de terrain'}
       </h1>
 
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-          {error}
-        </div>
-      )}
+      <FormErrorBanner message={error} />
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-10">
 

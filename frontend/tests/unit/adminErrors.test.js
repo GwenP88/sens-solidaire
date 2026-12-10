@@ -6,7 +6,8 @@ import { ADMIN_ERRORS } from '../../src/utils/adminErrors'
 
 describe('ADMIN_ERRORS', () => {
   it.each(Object.entries(ADMIN_ERRORS))('« %s » est vouvoyé et dit quoi faire', (_, message) => {
-    expect(message).toMatch(/Vérifiez|réessayez/)
+    // Une consigne à l'impératif vouvoyé : Vérifiez, réessayez, Complétez, corrigez...
+    expect(message).toMatch(/\b\p{L}+ez\b/u)
     expect(message).not.toMatch(/Réessaie\b|\btu\b|\bton\b|\bta\b/i) // pas de tutoiement
     expect(message.endsWith('.')).toBe(true)
   })

@@ -16,7 +16,7 @@ import {
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
-import { FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
+import { FormErrorBanner, FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
 
 const EMPTY_FORM = {
   title: '',
@@ -39,9 +39,8 @@ function ServiceCiviqueFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const { formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange } = useAdminForm(EMPTY_FORM)
+  const { formData, setFormData, fieldErrors, setField, handleChange, error, setError, showFormError, failValidation } = useAdminForm(EMPTY_FORM)
   const [loading, setLoading] = useState(isEditing)
-  const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [countryNames, setCountryNames] = useState([])
 
@@ -68,7 +67,7 @@ function ServiceCiviqueFormPage() {
     }
 
     load()
-  }, [id, isEditing, setFormData])
+  }, [id, isEditing, setFormData, setError])
 
   useEffect(() => {
     fetchCountryNames().then(setCountryNames).catch(console.error)
@@ -89,7 +88,7 @@ function ServiceCiviqueFormPage() {
 
     const validationErrors = validate()
     if (Object.keys(validationErrors).length > 0) {
-      setFieldErrors(validationErrors)
+      failValidation(validationErrors)
       return
     }
 
@@ -116,7 +115,7 @@ function ServiceCiviqueFormPage() {
 
       navigate('/admin/missions')
     } catch (err) {
-      setError(err.message)
+      showFormError(err.message)
     } finally {
       setSubmitting(false)
     }
@@ -139,11 +138,7 @@ function ServiceCiviqueFormPage() {
         {isEditing ? 'Modifier la mission de service civique' : 'Creer une mission de service civique'}
       </h1>
 
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-          {error}
-        </div>
-      )}
+      <FormErrorBanner message={error} />
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-10">
 

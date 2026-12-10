@@ -23,7 +23,7 @@ import {
 // ── Composants 
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
-import { FormSection, Field, TextareaField, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
+import { FormErrorBanner, FormSection, Field, TextareaField, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
 import AnchorNav from '../../components/navigation/AnchorNav'
 
 // ── Composants utils
@@ -104,9 +104,8 @@ function MissionFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const { formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange } = useAdminForm(EMPTY_FORM)
+  const { formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange, error, setError, showFormError, failValidation } = useAdminForm(EMPTY_FORM)
   const [loading, setLoading]       = useState(isEditing)
-  const [error, setError]           = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [countryNames, setCountryNames] = useState([])
 
@@ -185,7 +184,7 @@ function MissionFormPage() {
     }
 
     load()
-  }, [id, isEditing, setFormData])
+  }, [id, isEditing, setFormData, setError])
 
   useEffect(() => {
     fetchCountryNames().then(setCountryNames).catch(console.error)
@@ -234,8 +233,7 @@ function MissionFormPage() {
     // Validation des champs obligatoires — arrête tout si erreurs
     const validationErrors = validate()
     if (Object.keys(validationErrors).length > 0) {
-      setFieldErrors(validationErrors)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      failValidation(validationErrors)
       return
     }
 
@@ -289,13 +287,12 @@ function MissionFormPage() {
 
       navigate('/admin/missions')
     } catch (err) {
-      setError(err.message)
+      showFormError(err.message)
       // Adresse de page déjà prise : le message reste en haut, et le champ
       // concerné est encadré en rouge (sans texte dessous) pour le repérer
       if (err.code === 'SLUG_TAKEN') {
         setFieldErrors(prev => ({ ...prev, slug: true }))
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' })
     } finally {
       setSubmitting(false)
     }
@@ -339,11 +336,7 @@ function MissionFormPage() {
         )}
       </div>
 
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-          {error}
-        </div>
-      )}
+      <FormErrorBanner message={error} />
 
       <AnchorNav sections={FORM_SECTIONS} variant="dashboard" />
 

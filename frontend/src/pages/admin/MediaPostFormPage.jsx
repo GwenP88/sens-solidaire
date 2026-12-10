@@ -21,7 +21,7 @@ import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
 import YouTubeLinksField from '../../components/admin/YouTubeLinksField'
 import { isYouTubeUrl } from '../../utils/youtube'
-import { FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
+import { FormErrorBanner, FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
 import RattachementField from '../../components/admin/RattachementField'
 
 const CARD_SUMMARY_LENGTH = 200 // même valeur que le backend (mediaPostService.js)
@@ -56,11 +56,10 @@ function MediaPostFormPage() {
   const isEditing = Boolean(id)
 
   const {
-    formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange, clearFieldError,
+    formData, setFormData, fieldErrors, setField, handleChange, error, setError, showFormError, failValidation, clearFieldError,
   } = useAdminForm(EMPTY_FORM)
   const [themes, setThemes] = useState([])
   const [loading, setLoading] = useState(isEditing)
-  const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
   // La carte ouvre-t-elle un lien / fichier ? (sinon : page article)
@@ -103,7 +102,7 @@ function MediaPostFormPage() {
     }
 
     load()
-  }, [id, isEditing, setFormData])
+  }, [id, isEditing, setFormData, setError])
 
   // ── Thèmes existants, triés à la française (« Événement » à sa place) ──
   useEffect(() => {
@@ -151,7 +150,7 @@ function MediaPostFormPage() {
 
     const validationErrors = validate()
     if (Object.keys(validationErrors).length > 0) {
-      setFieldErrors(validationErrors)
+      failValidation(validationErrors)
       return
     }
 
@@ -192,7 +191,7 @@ function MediaPostFormPage() {
 
       navigate('/admin/medias')
     } catch (err) {
-      setError(err.message)
+      showFormError(err.message)
     } finally {
       setSubmitting(false)
     }
@@ -215,11 +214,7 @@ function MediaPostFormPage() {
         {isEditing ? 'Modifier la publication' : 'Ajouter une publication'}
       </h1>
 
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-          {error}
-        </div>
-      )}
+      <FormErrorBanner message={error} />
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-10">
 

@@ -4,6 +4,17 @@
 
 import { previewShortDescription, CUT_MARKER } from '../../utils/shortDescription'
 
+// Message général en haut du formulaire (incomplet, refus du serveur, chargement impossible).
+// role="alert" : annoncé par les lecteurs d'écran dès qu'il apparaît.
+export function FormErrorBanner({ message }) {
+  if (!message) return null
+  return (
+    <div role="alert" className="mb-6 p-4 bg-dash-danger/5 text-dash-danger text-sm rounded-lg border border-dash-danger/30">
+      {message}
+    </div>
+  )
+}
+
 export function FormSection({ title, description, children, tone = 'bg-dash-action/5', id }) {
   return (
     <div id={id} className={`form-section flex flex-col gap-4 p-6 rounded-xl border border-gray-200 ${tone} transition-colors`}>

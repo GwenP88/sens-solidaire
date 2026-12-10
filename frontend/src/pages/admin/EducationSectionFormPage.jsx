@@ -12,7 +12,7 @@ import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
 import ButtonLinksField from '../../components/admin/ButtonLinksField'
 import RattachementField from '../../components/admin/RattachementField'
-import { FormSection, Field, TextareaField, FormActionBar } from '../../components/admin/FormElements'
+import { FormErrorBanner, FormSection, Field, TextareaField, FormActionBar } from '../../components/admin/FormElements'
 import AnchorNav from '../../components/navigation/AnchorNav'
 import { isValidButtonUrl } from '../../utils/validation'
 import { SECTION_AUDIENCE_OPTIONS } from '../../utils/filters'
@@ -43,9 +43,8 @@ function EducationSectionFormPage() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const { formData, setFormData, fieldErrors, setFieldErrors, setField, handleChange } = useAdminForm(EMPTY_FORM)
+  const { formData, setFormData, fieldErrors, setField, handleChange, error, setError, showFormError, failValidation } = useAdminForm(EMPTY_FORM)
   const [loading, setLoading] = useState(isEditing)
-  const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -75,7 +74,7 @@ function EducationSectionFormPage() {
     }
 
     load()
-  }, [id, isEditing, setFormData])
+  }, [id, isEditing, setFormData, setError])
 
   const toggleAudience = (code) => setField(
     'audience',
@@ -108,9 +107,7 @@ function EducationSectionFormPage() {
 
     const validationErrors = validate()
     if (Object.keys(validationErrors).length > 0) {
-      setFieldErrors(validationErrors)
-      setError("Certains champs sont à compléter ou à corriger : voir les messages en rouge.")
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      failValidation(validationErrors)
       return
     }
 
@@ -144,8 +141,7 @@ function EducationSectionFormPage() {
 
       navigate(BACK)
     } catch (err) {
-      setError(err.message)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      showFormError(err.message)
     } finally {
       setSubmitting(false)
     }
@@ -174,11 +170,7 @@ function EducationSectionFormPage() {
         {isEditing ? 'Modifier une section' : 'Créer une section'}
       </h1>
 
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-          {error}
-        </div>
-      )}
+      <FormErrorBanner message={error} />
 
       <AnchorNav sections={formSections} variant="dashboard" />
 
