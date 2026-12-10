@@ -47,7 +47,7 @@ Principe commun : solutions minimales suffisantes, standards et éprouvées. La 
 | A8 | Validation des URL | SEC-08 passe en P1 : recensement des champs, protocoles autorisés par usage, validation backend + frontend, contrôle sans modification des URL déjà en base | SEC-08 | 213 |
 | A9 | Conservation et fichiers | DB-02 entièrement en P1 ; règles de conservation définies avant la mise en ligne ; cycle de vie des fichiers sûr ; inventaire avant tout nettoyage | DB-02, RGPD-03 | 206, 215 |
 | A10 | Supervision | OPS-01 entièrement en P1 : disponibilité du site et de l'API, base dans `/api/health`, rotation des logs, échecs de sauvegarde, disque, certificat ; alertes reçues par Delphine aussi | OPS-01 | 142, 216 |
-| A11 | Traduction | Besoin exprimé ; **mode de traduction décidé le 10/12** : version anglaise avec traduction assistée par DeepL (tâche 135) ; modèle de données défini à l'implémentation ; si confirmée pour la 1re livraison : périmètre obligatoire + recette complémentaire | — | 135 |
+| A11 | Traduction | Besoin exprimé ; **mode de traduction décidé le 10/12** : version anglaise avec traduction assistée par DeepL (tâche 135) ; modèle de données défini à l'implémentation ; **V1 en français, version anglaise après la mise en ligne** (L6) : ne bloque pas le GO, recette dédiée le moment venu | — | 135 |
 | A12 | Uploads publics | SEC-02 et SEC-06 en P1 : limites de débit, IP réelle derrière Nginx, 5 Mo, contrôle du contenu et des dimensions des images, légitimité du fichier associé, photos non exposées avant modération, nettoyage des envois abandonnés | SEC-02, SEC-06 | 202, 205 |
 | A13 | Base et migrations | Modèle conservé (dont `Media` polymorphe) ; 183 n'est pas une refonte ; dérive locale résolue proprement et sans destruction ; transfert répété en environnement isolé ; procédure et retour arrière documentés | DB-01, DB-04 | 211, 183, 141 |
 | A14 | Sauvegardes | P0. Base + fichiers + configuration de production ; secrets conservés à part ; sessions exclues ; chiffrées, externes, rotation, alertes ; restauration testée avant production puis tous les 6 mois | BAK-01 | 210 |
@@ -72,7 +72,7 @@ Principe commun : solutions minimales suffisantes, standards et éprouvées. La 
 
 **A10 — Supervision.** Outils standards et fonctions natives de l'hébergement, sans frais si possible. Réponse publique de `/api/health` sans détail technique. Gwen ne doit pas être la seule destinataire des alertes (M9). Modalités précises fixées pendant le déploiement. **À ne pas faire** : Grafana, Prometheus, Sentry, centralisation des logs.
 
-**A11 — Traduction.** Questions L1 à L6. Les autres chantiers continuent sans attendre. **Mise à jour du 10 décembre** : traduction assistée par DeepL décidée (décision 75 de `decisions.md`, tâche 135) : clé API côté serveur uniquement, proposition relue avant enregistrement, aucun appel pendant la navigation publique, saisie manuelle toujours possible quand le quota gratuit est épuisé. DeepL devient un service tiers : il reçoit les textes à traduire (contenus destinés à être publiés), à mentionner dans la politique de confidentialité (188) ; conditions d'utilisation des textes par l'offre gratuite à vérifier avant la mise en service ; clé ajoutée aux secrets de production (140). Restent ouverts : L1, L5 (fiche non traduite), L6 (calendrier), PDF.
+**A11 — Traduction.** Questions L1 à L6. Les autres chantiers continuent sans attendre. **Mise à jour du 10 décembre** : traduction assistée par DeepL décidée (décision 75 de `decisions.md`, tâche 135) : clé API côté serveur uniquement, proposition relue avant enregistrement, aucun appel pendant la navigation publique, saisie manuelle toujours possible quand le quota gratuit est épuisé. DeepL devient un service tiers : il reçoit les textes à traduire (contenus destinés à être publiés), à mentionner dans la politique de confidentialité (188) ; conditions d'utilisation des textes par l'offre gratuite à vérifier avant la mise en service ; clé ajoutée aux secrets de production (140). Réponses du même jour : bouton FR / EN pour tous les visiteurs, dashboard en français, fiche non traduite affichée en français, PDF anglais facultatif (sinon PDF français), **V1 en français et version anglaise ajoutée après la mise en ligne**. D'ici là, ne rien figer dans la base qui gênerait l'ajout des champs anglais (183).
 
 **A12 — Uploads publics.** Limite de 5 Mo conservée. Réencodage WebP et protections existantes conservés. Un fichier ne peut pas être rattaché abusivement à un autre contenu. Tests des usages normaux et des tentatives d'abus. **À ne pas faire** : CAPTCHA systématique, analyse d'images externe, quotas complexes, nouvelle infrastructure de stockage temporaire sans besoin démontré.
 
@@ -224,7 +224,7 @@ Pour chaque constat : preuves, critères de validation, tests nécessaires, cond
 | Documentation de transmission (installation, déploiement, mises à jour, migrations, sauvegardes, restauration, incidents) | A4 | 219 | Décision validée, réalisation à faire |
 | Transmission sécurisée des accès et secrets, hors Git | A4 | 145 | À vérifier lors du déploiement |
 | Compte Service civique (nouveau périmètre) | A6 | 217 | Décision validée, réalisation à faire |
-| Traduction français / anglais | A11 | 135 | Mode de traduction décidé (DeepL, 10/12), réalisation à faire ; restent L1, L5, L6 et PDF |
+| Traduction français / anglais | A11 | 135 | Décidée (DeepL, 10/12) ; réalisation après la mise en ligne de la V1 |
 | Procédure de transfert des données et fichiers, répétée, avec retour arrière | A13 | 141 | Décision validée, réalisation à faire |
 
 ---
@@ -355,7 +355,7 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 | Données personnelles | Polices et carte sans appel tiers ; bouton cookies ; inventaire des traceurs | À corriger | RGPD-01, 208, 186 |
 | Mentions légales | Mentions et politique de confidentialité complètes | Décision nécessaire (M6, M7) | RGPD-02, 188 |
 | Messages d'erreur | Lisibles en production, sans détail technique | À vérifier (en production) | SEC-04, 190 |
-| Traduction | Version anglaise | Mode décidé (DeepL, 10/12) ; calendrier à décider (L6) : obligatoire seulement si confirmée pour la 1re livraison | A11, 135 |
+| Traduction | Version anglaise | Hors V1 (décision du 10/12) : ajoutée après la mise en ligne, ne bloque pas le GO | A11, 135 |
 | Sauvegardes | Base + fichiers, automatiques, chiffrées, externes, rotation, alerte | À corriger + Décision nécessaire (M1 à M3) | BAK-01, 210 |
 | Restauration | Restauration complète testée, réalisable sans Gwen | À vérifier | BAK-01, 210 |
 | Supervision | Disponibilité, API, base, disque, certificat, sauvegardes ; destinataires | À corriger + Décision nécessaire (M9) | OPS-01, 142, 216 |
