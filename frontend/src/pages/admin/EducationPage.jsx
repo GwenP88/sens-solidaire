@@ -11,11 +11,10 @@ import {
   fetchAdminEducationItems, toggleEducationItemActive, hardDeleteEducationItem,
 } from '../../services/api'
 import DashboardTable from '../../components/admin/DashboardTable'
-import ConfirmModal from '../../components/admin/ConfirmModal'
+import PauseConfirmModal from '../../components/admin/PauseConfirmModal'
 import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
-import { buildConfirmMessage } from '../../utils/confirmMessage'
 import RattachementBadge from '../../components/admin/RattachementBadge'
 import { FILTERS_EDUCATION_PUBLIC } from '../../utils/filters'
 
@@ -24,7 +23,7 @@ const StatusBadge = ({ active }) => (
   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
     active ? 'bg-dash-success/10 text-dash-success' : 'bg-dash-warning/10 text-dash-warning'
   }`}>
-    {active ? 'Visible' : 'Masquée'}
+    {active ? 'Active' : 'Inactive'}
   </span>
 )
 
@@ -199,29 +198,18 @@ function EducationPage() {
 
       {toDelete && (
         <DeleteConfirmModal
-          what={toDelete.kind === 'section' ? 'la section' : 'la carte'}
+          entity={toDelete.kind === 'section' ? 'section' : 'carte'}
           name={pendingTitle(toDelete)}
-          details={toDelete.kind === 'section'
-            ? 'Ses photos et ses boutons seront supprimés. Ses cartes sont conservées : vous pourrez les placer dans une autre section.'
-            : undefined}
           onConfirm={confirmDelete}
           onCancel={() => setToDelete(null)}
         />
       )}
 
       {toToggle && (
-        <ConfirmModal
-          variant={toToggle.row.is_active ? 'warning' : 'success'}
-          title={toToggle.row.is_active ? 'Masquer' : 'Rendre visible'}
-          message={buildConfirmMessage({
-            action: toToggle.row.is_active ? 'Masquer' : 'Rendre visible',
-            what: toToggle.kind === 'section' ? 'la section' : 'la carte',
-            name: pendingTitle(toToggle),
-            consequences: [toToggle.row.is_active
-              ? 'Elle deviendra invisible sur le site, mais reste récupérable.'
-              : 'Elle apparaîtra de nouveau sur le site.'],
-          })}
-          confirmLabel={toToggle.row.is_active ? 'Masquer' : 'Rendre visible'}
+        <PauseConfirmModal
+          item={toToggle.row}
+          entity={toToggle.kind === 'section' ? 'section' : 'carte'}
+          name={pendingTitle(toToggle)}
           onConfirm={confirmToggle}
           onCancel={() => setToToggle(null)}
         />

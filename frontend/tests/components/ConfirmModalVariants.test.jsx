@@ -1,47 +1,64 @@
 // tests/components/ConfirmModalVariants.test.jsx
-// Modales « pause / réactiver » et « suppression définitive » du dashboard, et format commun de leur texte.
+// Modales « pause / réactiver » et « suppression définitive » du dashboard : textes, nom en gras, liste, avertissement rouge.
 
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import PauseConfirmModal from '../../src/components/admin/PauseConfirmModal'
 import DeleteConfirmModal from '../../src/components/admin/DeleteConfirmModal'
-import { buildConfirmMessage } from '../../src/utils/confirmMessage'
+import { CONFIRM_ENTITIES, pauseSentence } from '../../src/utils/confirmMessage'
 
-// Texte du paragraphe de la modale (les sauts de ligne sont conservés par whitespace-pre-line)
-const messageText = () => screen.getByRole('dialog').querySelector('p').textContent
+const noop = () => {}
 
-describe('buildConfirmMessage', () => {
-  it('assemble action + type, puis nom, puis conséquences, avec un espace insécable avant « ? »', () => {
-    const text = buildConfirmMessage({ action: 'Mettre en pause', what: 'la mission', name: 'Kenya', consequences: ['Conséquence.', null] })
-    expect(text).toBe('Mettre en pause la mission\n"Kenya"\u00a0?\n\nConséquence.')
+describe('Textes des modales (utils/confirmMessage.js)', () => {
+  it('accorde la phrase de mise en pause au genre du contenu', () => {
+    expect(pauseSentence('mission')).toBe('La mission ne sera plus visible sur le site. Vous pourrez la réactiver à tout moment.')
+    expect(pauseSentence('lieu')).toBe('Le lieu ne sera plus visible sur le site. Vous pourrez le réactiver à tout moment.')
+  })
+
+  it('chaque type a un article cohérent avec son pronom', () => {
+    Object.values(CONFIRM_ENTITIES).forEach(({ what, subject, pronoun }) => {
+      expect(what.startsWith(`${pronoun} `)).toBe(true)
+      expect(subject.toLowerCase().startsWith(`${pronoun} `)).toBe(true)
+    })
   })
 })
 
 describe('PauseConfirmModal', () => {
-  it('contenu visible : propose la mise en pause, avec le bon pronom', () => {
-    render(<PauseConfirmModal item={{ is_active: true }} what="la mission" name="Pérou" pronoun="Elle" onConfirm={() => {}} onCancel={() => {}} />)
-    expect(screen.getByRole('heading', { name: 'Mettre en pause' })).toBeInTheDocument()
-    expect(messageText()).toBe('Mettre en pause la mission\n"Pérou"\u00a0?\n\nElle deviendra invisible sur le site, mais reste récupérable.')
+  it('contenu visible : « Masquer la mission », nom en gras sans guillemets, conséquence accordée', () => {
+    render(<PauseConfirmModal item={{ is_active: true }} entity="mission" name="Kenya" onConfirm={noop} onCancel={noop} />)
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: 'Mettre en pause' })).toBeInTheDocument()
+    expect(within(dialog).getByText('Masquer la mission')).toBeInTheDocument()
+    expect(within(dialog).getByText('Kenya')).toHaveClass('font-semibold')
+    expect(dialog.textContent).not.toMatch(/"|\?/)
+    expect(within(dialog).getByText(pauseSentence('mission'))).toBeInTheDocument()
   })
 
   it('contenu en pause : propose la réactivation et appelle onConfirm', () => {
     const onConfirm = vi.fn()
-    render(<PauseConfirmModal item={{ is_active: false }} what="le lieu" name="Lima" onConfirm={onConfirm} onCancel={() => {}} />)
-    expect(messageText()).toContain('Il redeviendra visible sur le site.')
+    render(<PauseConfirmModal item={{ is_active: false }} entity="lieu" name="Lima" onConfirm={onConfirm} onCancel={noop} />)
+    expect(screen.getByText('Le lieu sera de nouveau visible sur le site.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Réactiver' }))
     expect(onConfirm).toHaveBeenCalledTimes(1)
   })
 })
 
 describe('DeleteConfirmModal', () => {
-  it('affiche le type, le nom, la mention irréversible et le détail facultatif', () => {
-    render(<DeleteConfirmModal what="le lieu" name="Lima" details="La galerie associée sera supprimée." onConfirm={() => {}} onCancel={() => {}} />)
-    expect(messageText()).toBe('Supprimer définitivement le lieu\n"Lima"\u00a0?\n\nCette action est irréversible.\n\nLa galerie associée sera supprimée.')
+  it('suppression avec conséquences : liste à puces puis avertissement rouge en dernier', () => {
+    render(<DeleteConfirmModal entity="lieu" name="Lima" onConfirm={noop} onCancel={noop} />)
+    expect(screen.getByText('Conséquences de la suppression :')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem').length).toBeGreaterThan(0)
+    const warning = screen.getByText('Cette action est irréversible.')
+    expect(warning).toHaveClass('text-dash-danger')
+    expect(warning.parentElement.lastElementChild).toBe(warning)
   })
 
-  it('appelle onCancel sur « Annuler »', () => {
+  it('suppression simple : pas de liste, avertissement rouge, onCancel sur « Annuler »', () => {
     const onCancel = vi.fn()
-    render(<DeleteConfirmModal what="le membre" name="Léa" onConfirm={() => {}} onCancel={onCancel} />)
+    render(<DeleteConfirmModal entity="membre" name="Léa" onConfirm={noop} onCancel={onCancel} />)
+    expect(screen.getByText('Supprimer définitivement le membre')).toBeInTheDocument()
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    expect(screen.getByText('Cette action est irréversible.')).toHaveClass('text-dash-danger')
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
     expect(onCancel).toHaveBeenCalledTimes(1)
   })

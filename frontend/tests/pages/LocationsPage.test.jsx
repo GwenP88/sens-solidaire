@@ -38,7 +38,7 @@ describe('LocationsPage', () => {
   it('mise en pause : confirmation demandée avant tout appel au serveur', async () => {
     renderPage()
     fireEvent.click(await screen.findByRole('button', { name: 'Mettre en pause 1' }))
-    expect(screen.getByText(/deviendra invisible sur le site/)).toBeInTheDocument()
+    expect(screen.getByText(/ne sera plus visible sur le site/)).toBeInTheDocument()
     expect(toggleLocationActive).not.toHaveBeenCalled()
   })
 

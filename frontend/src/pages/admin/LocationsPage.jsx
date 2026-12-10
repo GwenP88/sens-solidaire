@@ -117,8 +117,8 @@ function LocationsPage() {
 
       {locationToHardDelete && (
         <DeleteConfirmModal
-          what="le lieu" name={locationToHardDelete.name}
-          details="La galerie associée sera supprimée. La délégation, si présente, ne sera pas supprimée."
+          entity="lieu"
+          name={locationToHardDelete.name}
           onConfirm={confirmHardDelete}
           onCancel={() => setLocationToHardDelete(null)}
         />
@@ -127,7 +127,8 @@ function LocationsPage() {
       {locationToTogglePause && (
         <PauseConfirmModal
           item={locationToTogglePause}
-          what="le lieu" name={locationToTogglePause.name}
+          entity="lieu"
+          name={locationToTogglePause.name}
           onConfirm={confirmTogglePause}
           onCancel={() => setLocationToTogglePause(null)}
         />

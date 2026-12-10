@@ -17,7 +17,7 @@ import PauseConfirmModal from '../../components/admin/PauseConfirmModal'
 import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
-import { buildConfirmMessage } from '../../utils/confirmMessage'
+import ConfirmMessage from '../../components/admin/ConfirmMessage'
 import TestimonialEditModal from '../../components/admin/TestimonialEditModal'
 import MissionReportEditModal from '../../components/admin/MissionReportEditModal'
 import { FILTERS_MISSION_TYPE, buildCountryOptions } from '../../utils/filters'
@@ -522,8 +522,8 @@ function TemoignagesRapportsPage() {
 
       {testimonialToDelete && (
         <DeleteConfirmModal
-          what="le témoignage de" name={testimonialToDelete.author_name}
-          details="Droit à l'oubli (RGPD)."
+          entity="temoignage"
+          name={testimonialToDelete.author_name}
           onConfirm={confirmDelete}
           onCancel={() => setTestimonialToDelete(null)}
         />
@@ -533,14 +533,15 @@ function TemoignagesRapportsPage() {
         <ConfirmModal
           variant={statusChangeTarget.newStatus === 'approved' ? 'success' : 'warning'}
           title={statusChangeTarget.newStatus === 'approved' ? 'Approuver ce témoignage' : 'Refuser ce témoignage'}
-          message={buildConfirmMessage({
-            action: statusChangeTarget.newStatus === 'approved' ? 'Approuver' : 'Refuser',
-            what: 'le témoignage de',
-            name: statusChangeTarget.testimonial.author_name,
-            consequences: [statusChangeTarget.newStatus === 'approved'
-              ? 'Il sera visible sur le site.'
-              : "Il ne sera plus visible sur le site, et retiré de l'accueil si mis en avant."],
-          })}
+          message={
+            <ConfirmMessage
+              intro={`${statusChangeTarget.newStatus === 'approved' ? 'Approuver' : 'Refuser'} le témoignage de`}
+              name={statusChangeTarget.testimonial.author_name}
+              sentences={[statusChangeTarget.newStatus === 'approved'
+                ? 'Le témoignage sera visible sur le site.'
+                : "Le témoignage ne sera plus visible sur le site, et sera retiré de l'accueil s'il y était mis en avant."]}
+            />
+          }
           confirmLabel={statusChangeTarget.newStatus === 'approved' ? 'Approuver' : 'Refuser'}
           onConfirm={confirmStatusChange}
           onCancel={() => setStatusChangeTarget(null)}
@@ -558,7 +559,8 @@ function TemoignagesRapportsPage() {
       {reportToTogglePause && (
         <PauseConfirmModal
           item={reportToTogglePause}
-          what="le rapport de mission de" name={reportToTogglePause.auteur}
+          entity="rapportMission"
+          name={reportToTogglePause.auteur}
           onConfirm={confirmReportTogglePause}
           onCancel={() => setReportToTogglePause(null)}
         />
@@ -566,7 +568,8 @@ function TemoignagesRapportsPage() {
 
       {reportToHardDelete && (
         <DeleteConfirmModal
-          what="le rapport de mission de" name={reportToHardDelete.auteur}
+          entity="rapportMission"
+          name={reportToHardDelete.auteur}
           onConfirm={confirmReportHardDelete}
           onCancel={() => setReportToHardDelete(null)}
         />

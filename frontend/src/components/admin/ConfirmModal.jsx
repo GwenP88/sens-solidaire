@@ -1,6 +1,6 @@
 // ConfirmModal.jsx
 // Modale de confirmation générique — s'appuie sur DashboardModal pour la coquille.
-// variant : 'danger' (rouge, défaut) | 'warning' (orange) | 'success' (vert).
+// variant : 'danger' (rouge, défaut) | 'warning' (orange) | 'success' (vert) · message : texte ou <ConfirmMessage />.
 
 import DashboardModal from './DashboardModal'
 
@@ -24,9 +24,10 @@ function ConfirmModal({ title, message, confirmLabel = 'Confirmer', onConfirm, o
 
   return (
     <DashboardModal title={title} titleClassName={`text-center ${styles.title}`}>
-      <p className="text-sm text-dash-legend whitespace-pre-line">
+      {/* div et non p : le message peut contenir des paragraphes et une liste (ConfirmMessage) */}
+      <div className="text-sm text-dash-legend whitespace-pre-line">
         {message}
-      </p>
+      </div>
       <div className="flex justify-end gap-2">
         <button
           onClick={onCancel}

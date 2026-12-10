@@ -2,22 +2,27 @@
 // Confirmation « Mettre en pause / Réactiver » d'un contenu du dashboard (texte choisi selon item.is_active).
 
 import ConfirmModal from './ConfirmModal'
-import { buildConfirmMessage } from '../../utils/confirmMessage'
+import ConfirmMessage from './ConfirmMessage'
+import { CONFIRM_ENTITIES, pauseSentence, reactivateSentence } from '../../utils/confirmMessage'
 
-// what : type du contenu (« la mission ») · name : son nom · pronoun : « Il », « Elle » ou « Il/elle »
-function PauseConfirmModal({ item, what, name, pronoun = 'Il', onConfirm, onCancel }) {
+// entity : clé de CONFIRM_ENTITIES (« mission », « lieu »…) · name : nom du contenu
+function PauseConfirmModal({ item, entity, name, onConfirm, onCancel }) {
   const isActive = item.is_active
-  const action = isActive ? 'Mettre en pause' : 'Réactiver'
-  const consequence = isActive
-    ? `${pronoun} deviendra invisible sur le site, mais reste récupérable.`
-    : `${pronoun} redeviendra visible sur le site.`
+  const title = isActive ? 'Mettre en pause' : 'Réactiver'
+  const { what } = CONFIRM_ENTITIES[entity]
 
   return (
     <ConfirmModal
       variant={isActive ? 'warning' : 'success'}
-      title={action}
-      message={buildConfirmMessage({ action, what, name, consequences: [consequence] })}
-      confirmLabel={action}
+      title={title}
+      message={
+        <ConfirmMessage
+          intro={`${isActive ? 'Masquer' : 'Réactiver'} ${what}`}
+          name={name}
+          sentences={[isActive ? pauseSentence(entity) : reactivateSentence(entity)]}
+        />
+      }
+      confirmLabel={title}
       onConfirm={onConfirm}
       onCancel={onCancel}
     />

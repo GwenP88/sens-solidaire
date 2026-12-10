@@ -1,20 +1,24 @@
 // DeleteConfirmModal.jsx
-// Confirmation « Supprimer définitivement » d'un contenu du dashboard, avec un détail facultatif.
+// Confirmation « Supprimer définitivement » d'un contenu du dashboard (conséquences lues dans utils/confirmMessage.js).
 
 import ConfirmModal from './ConfirmModal'
-import { buildConfirmMessage } from '../../utils/confirmMessage'
+import ConfirmMessage from './ConfirmMessage'
+import { CONFIRM_ENTITIES, DELETE_CONSEQUENCES, DELETE_NOTES } from '../../utils/confirmMessage'
 
-// what : type du contenu (« le lieu ») · name : son nom · details : ce que la suppression entraîne (facultatif)
-function DeleteConfirmModal({ what, name, details, onConfirm, onCancel }) {
+// entity : clé de CONFIRM_ENTITIES (« mission », « lieu »…) · name : nom du contenu
+function DeleteConfirmModal({ entity, name, onConfirm, onCancel }) {
   return (
     <ConfirmModal
       title="Supprimer définitivement"
-      message={buildConfirmMessage({
-        action: 'Supprimer définitivement',
-        what,
-        name,
-        consequences: ['Cette action est irréversible.', details],
-      })}
+      message={
+        <ConfirmMessage
+          intro={`Supprimer définitivement ${CONFIRM_ENTITIES[entity].what}`}
+          name={name}
+          sentences={[DELETE_NOTES[entity]]}
+          consequences={DELETE_CONSEQUENCES[entity]}
+          irreversible
+        />
+      }
       confirmLabel="Supprimer définitivement"
       onConfirm={onConfirm}
       onCancel={onCancel}
