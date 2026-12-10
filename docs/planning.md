@@ -295,7 +295,7 @@ Ce qui était déjà fait avant cette réorganisation :
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 214 | Gwen | **(9/12, avancée du backlog, prérequis)** Environnement de test isolé (audit TEST-01, arbitrage A5) : base de test dédiée dans l'instance PostgreSQL locale, identifiants distincts, garde-fou qui refuse de lancer les tests sur une autre base, fichiers envoyés pendant les tests isolés, aucun appel réel à un service externe, mécanismes de la CI réutilisés, contenus et fichiers réels vérifiés intacts avant / après | ❌ |
+| 214 | Gwen | **(9/12, avancée du backlog, prérequis)** Environnement de test isolé (audit TEST-01, arbitrage A5) : base de test dédiée dans l'instance PostgreSQL locale, identifiants distincts, garde-fou qui refuse de lancer les tests sur une autre base, fichiers envoyés pendant les tests isolés, aucun appel réel à un service externe, mécanismes de la CI réutilisés, contenus et fichiers réels vérifiés intacts avant / après → **réalisé le 9 décembre** (base `sensolidaire_test`, garde-fous `tests/setup/`, 244 tests d'intégration verts), en attente de validation de Gwen, du commit technique et de la CI distante | 🔵 |
 
 ### Étape 3 — Fondations techniques
 
