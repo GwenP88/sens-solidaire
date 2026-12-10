@@ -290,7 +290,7 @@ function MediaPostFormPage() {
             <AdminFileUpload
               value={formData.file}
               onChange={(file) => { setField('file', file); clearFieldError('url') }}
-              accept="application/pdf,audio/mpeg,audio/mp4,audio/x-m4a,video/mp4,video/webm"
+              accept="application/pdf,audio/mpeg,audio/mp4,audio/x-m4a,video/mp4,video/webm,.pdf,.mp3,.m4a,.mp4,.webm"
               maxFiles={1}
               showLabel={false}
               helperText="PDF, audio (mp3, m4a) ou vidéo courte (mp4) — 20 Mo maximum. Pour une vidéo plus longue, publiez-la sur YouTube et collez le lien ci-dessus."

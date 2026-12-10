@@ -1,6 +1,6 @@
 // AdminFileUpload.jsx
 // Composant réutilisable — upload de fichiers pour le dashboard admin
-// Chaque fichier est uploadé immédiatement à la sélection (feedback rapide)
+// Chaque fichier est uploadé immédiatement à la sélection ou au glisser-déposer (feedback rapide)
 // Props :
 //   value           : tableau [{ file_url, label, force_display?, original_name? }]
 //                     — état actuel (contrôlé par le parent)
@@ -15,9 +15,10 @@
 //   allowReorder    : true = affiche les flèches ▲▼ (défaut : true — désactivé pour la galerie,
 //                     dont l'ordre d'affichage public est automatique, pas manuel)
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { IconChevronDown, IconChevronUp } from '../../utils/icons'
 import { uploadAdminFile } from '../../services/api'
+import { matchesAccept } from '../../utils/fileAccept'
 
 function AdminFileUpload({
   value = [],
@@ -37,18 +38,44 @@ function AdminFileUpload({
   // Suivi des uploads en cours — évite de bloquer toute l'UI pendant l'envoi
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState(null)
+  // Un fichier est-il en train d'être glissé au-dessus de la zone ?
+  const [dragging, setDragging] = useState(false)
 
-  // ── Sélection de nouveaux fichiers ──
-  const handleFileSelect = async (e) => {
-    const files = Array.from(e.target.files)
-    if (files.length === 0) return
+  // Fichier lâché à côté de la zone : sans ce garde-fou, le navigateur ouvre
+  // le fichier à la place de la page et tout ce qui était saisi est perdu.
+  // Seuls les glisser de fichiers sont bloqués (le glisser de texte reste possible).
+  useEffect(() => {
+    const blockFileDrop = (e) => {
+      if (e.dataTransfer?.types?.includes('Files')) e.preventDefault()
+    }
+    window.addEventListener('dragover', blockFileDrop)
+    window.addEventListener('drop', blockFileDrop)
+    return () => {
+      window.removeEventListener('dragover', blockFileDrop)
+      window.removeEventListener('drop', blockFileDrop)
+    }
+  }, [])
+
+  // ── Envoi des fichiers choisis (sélection ou glisser-déposer) ──
+  const uploadFiles = async (files) => {
+    if (files.length === 0 || uploading) return
+
+    // Un fichier déposé n'est pas filtré par le navigateur : on vérifie son type
+    const accepted = files.filter(file => matchesAccept(file, accept))
+    const refused = files.length - accepted.length
 
     // Respecte la limite maxFiles (compte les fichiers déjà présents)
     const remainingSlots = maxFiles - value.length
-    const filesToUpload = files.slice(0, remainingSlots)
+    const filesToUpload = accepted.slice(0, remainingSlots)
+    const overLimit = accepted.length - filesToUpload.length
+
+    const warnings = []
+    if (refused > 0) warnings.push(refused === 1 ? "1 fichier n'est pas d'un type accepté ici." : `${refused} fichiers ne sont pas d'un type accepté ici.`)
+    if (overLimit > 0) warnings.push(`${overLimit} fichier${overLimit > 1 ? 's' : ''} non ajouté${overLimit > 1 ? 's' : ''} : ${maxFiles} au maximum.`)
+    setUploadError(warnings.length ? warnings.join(' ') : null)
+    if (filesToUpload.length === 0) return
 
     setUploading(true)
-    setUploadError(null)
 
     try {
       // Upload séquentiel — plus simple à débugger qu'en parallèle, et évite
@@ -63,8 +90,29 @@ function AdminFileUpload({
       setUploadError(err.message)
     } finally {
       setUploading(false)
-      e.target.value = '' // permet de resélectionner le même fichier si besoin
     }
+  }
+
+  // ── Sélection par la fenêtre du navigateur ──
+  const handleFileSelect = async (e) => {
+    const files = Array.from(e.target.files)
+    e.target.value = '' // permet de resélectionner le même fichier si besoin
+    await uploadFiles(files)
+  }
+
+  // ── Glisser-déposer sur la zone ──
+  const handleDragOver = (e) => {
+    e.preventDefault()
+    if (!uploading) setDragging(true)
+  }
+  const handleDragLeave = (e) => {
+    // Ignore le passage d'un élément intérieur à un autre (le texte de la zone)
+    if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false)
+  }
+  const handleDrop = async (e) => {
+    e.preventDefault()
+    setDragging(false)
+    await uploadFiles(Array.from(e.dataTransfer.files))
   }
 
   // ── Suppression d'un fichier ──
@@ -214,10 +262,19 @@ function AdminFileUpload({
 
       {/* ── Zone de sélection ── */}
       {value.length < maxFiles && (
-        <label className={`text-sm text-dash-action hover:text-dash-action/70 border border-dashed rounded-lg px-4 py-2 transition-colors cursor-pointer text-center ${
-          error ? 'border-red-400' : 'border-dash-action/30'
-        }`}>
-          {uploading ? 'Envoi en cours...' : '+ Ajouter un fichier'}
+        <label
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={`text-sm text-dash-action hover:text-dash-action/70 border border-dashed rounded-lg px-4 py-2 transition-colors cursor-pointer text-center ${
+            dragging ? 'border-dash-action bg-dash-action/10' : error ? 'border-red-400' : 'border-dash-action/30'
+          }`}
+        >
+          {uploading
+            ? 'Envoi en cours...'
+            : dragging
+              ? 'Déposez vos fichiers ici'
+              : <>+ Ajouter un fichier <span className="hidden md:inline text-dash-legend">ou glissez-le ici</span></>}
           <input
             type="file"
             accept={accept}
