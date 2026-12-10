@@ -86,7 +86,7 @@ Le dashboard est utilisé par la **cliente, qui n'est pas développeuse**. Tous 
 
 | Côté | Technologies |
 |---|---|
-| Frontend | React 19, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), React Router v7, Swiper 12, react-icons, react-world-flags |
+| Frontend | React 19, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), React Router v7, Swiper 12, react-icons |
 | Backend | Node.js (ES modules), Express 5, Prisma v7 (`@prisma/adapter-pg`), PostgreSQL 16 |
 | Auth | JWT access token (15 min, header `Authorization`) + refresh token (7 j, cookie HTTP-only), bcrypt |
 | Upload | Multer + Sharp (redimensionnement + conversion WebP) |

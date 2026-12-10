@@ -11,7 +11,7 @@ Application React qui contient le site public et le dashboard d'administration d
 | Style | Tailwind CSS v4 (`@tailwindcss/vite`) |
 | Routage | React Router v7 |
 | Carrousels | Swiper 12 |
-| Icônes | react-icons, react-world-flags |
+| Icônes | react-icons |
 | Tests | Vitest + React Testing Library |
 
 ## Scripts

@@ -245,7 +245,7 @@ Ordre de référence du 9 décembre, repris dans le planning (Phase 4). **Une mo
 | 8 | Cycle de vie des fichiers, conservation | 206, 215 | Durée des refusés : oui (M5), sans bloquer le mécanisme |
 | 9 | Revue des contraintes de la base (réduite) | 183 | Non |
 | 10 | RGPD et services tiers | 208, 186, 188 | Contenus légaux : oui (M6, M7) |
-| 11 | Besoins fonctionnels à confirmer | 135, 172E, 184, 185, 187, 132 (+ 133, 129B facultatifs) | Oui pour 135, 172E, 184 |
+| 11 | Besoins fonctionnels à confirmer | 172E, 184, 185, 187, 132 (+ 133, 129B facultatifs) ; 135 (version anglaise) déplacée après la mise en ligne de la V1 le 10/12 | Oui pour 172E, 184 |
 | 12 | Configuration de production, VPS, secrets | 138, 139, 140 | Accès OVH (M3) |
 | 13 | Formulaire de contact et services externes | 209 | Oui (M3, M4) |
 | 14 | Sauvegardes et restauration | 210 | Oui (M1, M2, M3) |
