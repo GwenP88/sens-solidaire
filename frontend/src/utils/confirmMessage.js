@@ -31,22 +31,18 @@ export const IRREVERSIBLE_WARNING = 'Cette action est irréversible.'
 export const DELETE_CONSEQUENCES_TITLE = 'Conséquences de la suppression :'
 
 // Conséquences sur d'autres contenus, conformes au backend (services *.hardDelete).
-// Les fichiers restent sur le serveur : seules leurs associations sont supprimées → « retirées du site ».
+// Textes alignés sur la décision de la tâche 206 : les fichiers d'un contenu supprimé sont aussi supprimés du serveur.
 export const DELETE_CONSEQUENCES = {
   mission: [
-    'La mission et ses tarifs seront supprimés.',
-    'Ses photos seront retirées du site.',
+    'La mission sera supprimée.',
+    'Ses photos seront supprimées.',
     'Les lieux partenaires associés seront conservés.',
-    'Les témoignages et rapports de mission liés seront conservés, sans lien avec cette mission.',
+    'Les témoignages et rapports de mission liés seront conservés.',
   ],
   lieu: [
-    'Sa galerie sera retirée du site.',
-    'La délégation associée, le cas échéant, sera conservée.',
+    'Sa galerie sera supprimée.',
+    'La délégation associée sera conservée.',
     'Les missions associées seront conservées.',
-  ],
-  section: [
-    'Ses photos et ses boutons seront retirés du site.',
-    'Ses cartes seront conservées : vous pourrez les placer dans une autre section.',
   ],
 }
 

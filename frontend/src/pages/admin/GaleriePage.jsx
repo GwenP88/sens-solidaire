@@ -399,7 +399,7 @@ function GaleriePage() {
             <ConfirmMessage
               intro="Supprimer la photo de la galerie"
               name={photoToDelete.sourceLabel}
-              sentences={['La photo sera retirée de la galerie sur le site.']}
+              sentences={['La photo sera supprimée.']}
               irreversible
             />
           }
