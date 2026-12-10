@@ -339,8 +339,8 @@ Le socle se prépare sans attendre Delphine ; les restrictions du rôle Service 
 
 | # | Dev | Tâche | Statut |
 |---|---|---|---|
-| 206 | Gwen | **(9/12, périmètre élargi à tous les fichiers)** Cycle de vie des fichiers (audit DB-02, arbitrage A9) : fichier référencé jamais supprimé, fichier supprimé ou remplacé plus accessible, envois jamais associés repérés, aucune perte en cas d'échec d'enregistrement. **Inventaire des orphelins existants remis à Gwen avant tout nettoyage ; aucune suppression massive sans son autorisation** | ❌ |
-| 215 | Gwen | **(9/12, avancée du backlog en P1)** Règles de conservation (audit RGPD-03, arbitrage A9) : témoignages refusés (6 mois proposés, M5), témoignages en attente suivis, sessions expirées ou révoquées nettoyées ; règles reportées dans la politique de confidentialité (188) | ❌ |
+| 206 | Gwen | **(9/12, périmètre élargi à tous les fichiers)** Cycle de vie des fichiers (audit DB-02, arbitrage A9) : fichier référencé jamais supprimé, fichier supprimé ou remplacé plus accessible, envois jamais associés repérés, aucune perte en cas d'échec d'enregistrement. **Inventaire des orphelins existants remis à Gwen avant tout nettoyage ; aucune suppression massive sans son autorisation**. **Décision de Gwen (10/12) : aucun fichier orphelin. Supprimer un contenu (mission, lieu, section, carte, projet, publication, membre, partenaire, rapport, témoignage, photo de galerie) supprime aussi ses fichiers du serveur.** Les modales de suppression annoncent déjà « supprimées » (10/12, `frontend/src/utils/confirmMessage.js`) : **tâche à terminer avant la mise en ligne**, sinon ces textes sont inexacts | ❌ |
+| 215 | Gwen | **(9/12, avancée du backlog en P1)** Règles de conservation (audit RGPD-03, arbitrage A9) : témoignages refusés (6 mois proposés, M5), témoignages en attente suivis, sessions expirées ou révoquées nettoyées ; règles reportées dans la politique de confidentialité (188). **Décision de Gwen (10/12) : aucun fichier orphelin. Un témoignage effacé à la fin de sa durée de conservation l'est avec sa photo, y compris sur le serveur (voir 206)** | ❌ |
 
 ### Étape 9 — Revue des contraintes de la base (Prisma)
 
