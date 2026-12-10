@@ -256,7 +256,7 @@ function MissionsPage() {
 
       {missionToHardDelete && (
         <DeleteConfirmModal
-          label={`la mission "${missionToHardDelete.title}"`}
+          what="la mission" name={missionToHardDelete.title}
           details="La mission, ses tarifs et toutes les photos associées seront supprimés. Les lieux partenaires utilisés par d'autres missions ne seront pas supprimés."
           onConfirm={confirmHardDelete}
           onCancel={() => setMissionToHardDelete(null)}
@@ -266,7 +266,7 @@ function MissionsPage() {
       {missionToTogglePause && (
         <PauseConfirmModal
           item={missionToTogglePause}
-          label={`la mission "${missionToTogglePause.title}"`}
+          what="la mission" name={missionToTogglePause.title}
           pronoun="Elle"
           onConfirm={confirmTogglePause}
           onCancel={() => setMissionToTogglePause(null)}

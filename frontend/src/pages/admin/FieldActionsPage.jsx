@@ -120,7 +120,7 @@ function FieldActionsPage() {
 
       {actionToHardDelete && (
         <DeleteConfirmModal
-          label={`"${actionToHardDelete.title}"`}
+          what="le projet" name={actionToHardDelete.title}
           onConfirm={confirmHardDelete}
           onCancel={() => setActionToHardDelete(null)}
         />
@@ -129,7 +129,7 @@ function FieldActionsPage() {
       {actionToTogglePause && (
         <PauseConfirmModal
           item={actionToTogglePause}
-          label={`"${actionToTogglePause.title}"`}
+          what="le projet" name={actionToTogglePause.title}
           pronoun="Elle"
           onConfirm={confirmTogglePause}
           onCancel={() => setActionToTogglePause(null)}

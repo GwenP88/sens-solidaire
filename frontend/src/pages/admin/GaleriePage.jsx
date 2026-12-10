@@ -21,6 +21,7 @@ import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import ConfirmModal from '../../components/admin/ConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
+import { buildConfirmMessage } from '../../utils/confirmMessage'
 
 const DOMAINES = [
   { value: 'missions', label: 'Missions' },
@@ -353,7 +354,12 @@ function GaleriePage() {
       {photoToDelete && (
         <ConfirmModal
           title="Supprimer la photo"
-          message={`Voulez-vous supprimer cette photo de la galerie ${photoToDelete.country} ?`}
+          message={buildConfirmMessage({
+            action: 'Supprimer',
+            what: 'la photo de la galerie',
+            name: photoToDelete.country,
+            consequences: ['Elle sera retirée de la galerie sur le site.'],
+          })}
           confirmLabel="Supprimer"
           onConfirm={confirmDeletePhoto}
           onCancel={() => setPhotoToDelete(null)}

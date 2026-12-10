@@ -130,7 +130,7 @@ function MediaPostsPage() {
 
       {postToHardDelete && (
         <DeleteConfirmModal
-          label={`la publication "${postToHardDelete.title}"`}
+          what="la publication" name={postToHardDelete.title}
           onConfirm={confirmHardDelete}
           onCancel={() => setPostToHardDelete(null)}
         />
@@ -139,7 +139,7 @@ function MediaPostsPage() {
       {postToTogglePause && (
         <PauseConfirmModal
           item={postToTogglePause}
-          label={`la publication "${postToTogglePause.title}"`}
+          what="la publication" name={postToTogglePause.title}
           pronoun="Elle"
           onConfirm={confirmTogglePause}
           onCancel={() => setPostToTogglePause(null)}

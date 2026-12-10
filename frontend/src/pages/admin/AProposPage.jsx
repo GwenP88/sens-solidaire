@@ -379,7 +379,7 @@ function AProposPage() {
       {memberToTogglePause && (
         <PauseConfirmModal
           item={memberToTogglePause}
-          label={`"${memberToTogglePause.nom}"`}
+          what="le membre" name={memberToTogglePause.nom}
           pronoun="Il/elle"
           onConfirm={confirmMemberTogglePause}
           onCancel={() => setMemberToTogglePause(null)}
@@ -388,7 +388,7 @@ function AProposPage() {
 
       {memberToHardDelete && (
         <DeleteConfirmModal
-          label={`"${memberToHardDelete.nom}"`}
+          what="le membre" name={memberToHardDelete.nom}
           onConfirm={confirmMemberHardDelete}
           onCancel={() => setMemberToHardDelete(null)}
         />
@@ -397,7 +397,7 @@ function AProposPage() {
       {reportToTogglePause && (
         <PauseConfirmModal
           item={reportToTogglePause}
-          label={`le rapport ${reportToTogglePause.annee}`}
+          what="le rapport d'activité" name={reportToTogglePause.annee}
           onConfirm={confirmReportTogglePause}
           onCancel={() => setReportToTogglePause(null)}
         />
@@ -405,7 +405,7 @@ function AProposPage() {
 
       {reportToHardDelete && (
         <DeleteConfirmModal
-          label={`le rapport ${reportToHardDelete.annee}`}
+          what="le rapport d'activité" name={reportToHardDelete.annee}
           onConfirm={confirmReportHardDelete}
           onCancel={() => setReportToHardDelete(null)}
         />
@@ -422,7 +422,7 @@ function AProposPage() {
       {partnerToTogglePause && (
         <PauseConfirmModal
           item={partnerToTogglePause}
-          label={`"${partnerToTogglePause.name}"`}
+          what="le partenaire" name={partnerToTogglePause.name}
           onConfirm={confirmPartnerTogglePause}
           onCancel={() => setPartnerToTogglePause(null)}
         />
@@ -430,7 +430,7 @@ function AProposPage() {
 
       {partnerToHardDelete && (
         <DeleteConfirmModal
-          label={`"${partnerToHardDelete.name}"`}
+          what="le partenaire" name={partnerToHardDelete.name}
           onConfirm={confirmPartnerHardDelete}
           onCancel={() => setPartnerToHardDelete(null)}
         />

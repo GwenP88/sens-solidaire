@@ -15,6 +15,7 @@ import ConfirmModal from '../../components/admin/ConfirmModal'
 import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
+import { buildConfirmMessage } from '../../utils/confirmMessage'
 import RattachementBadge from '../../components/admin/RattachementBadge'
 import { FILTERS_EDUCATION_PUBLIC } from '../../utils/filters'
 
@@ -198,9 +199,8 @@ function EducationPage() {
 
       {toDelete && (
         <DeleteConfirmModal
-          label={toDelete.kind === 'section'
-            ? `la section "${pendingTitle(toDelete)}"`
-            : `la carte "${pendingTitle(toDelete)}"`}
+          what={toDelete.kind === 'section' ? 'la section' : 'la carte'}
+          name={pendingTitle(toDelete)}
           details={toDelete.kind === 'section'
             ? 'Ses photos et ses boutons seront supprimés. Ses cartes sont conservées : vous pourrez les placer dans une autre section.'
             : undefined}
@@ -213,9 +213,14 @@ function EducationPage() {
         <ConfirmModal
           variant={toToggle.row.is_active ? 'warning' : 'success'}
           title={toToggle.row.is_active ? 'Masquer' : 'Rendre visible'}
-          message={toToggle.row.is_active
-            ? `Masquer "${pendingTitle(toToggle)}" ?\n\nElle deviendra invisible sur le site, mais reste récupérable.`
-            : `Rendre visible "${pendingTitle(toToggle)}" ?\n\nElle apparaîtra de nouveau sur le site.`}
+          message={buildConfirmMessage({
+            action: toToggle.row.is_active ? 'Masquer' : 'Rendre visible',
+            what: toToggle.kind === 'section' ? 'la section' : 'la carte',
+            name: pendingTitle(toToggle),
+            consequences: [toToggle.row.is_active
+              ? 'Elle deviendra invisible sur le site, mais reste récupérable.'
+              : 'Elle apparaîtra de nouveau sur le site.'],
+          })}
           confirmLabel={toToggle.row.is_active ? 'Masquer' : 'Rendre visible'}
           onConfirm={confirmToggle}
           onCancel={() => setToToggle(null)}
