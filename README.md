@@ -446,7 +446,7 @@ Un scénario commun ([`tests/helpers/adminCrud.js`](./backend/tests/helpers/admi
 
 ### Intégration continue (GitHub Actions)
 
-Fichier [`.github/workflows/ci.yml`](./.github/workflows/ci.yml), déclenché à chaque push sur `dev-front`, `dev` et `main`, et à chaque pull request vers `dev` ou `main`. Trois blocs en parallèle :
+Fichier [`.github/workflows/ci.yml`](./.github/workflows/ci.yml), déclenché à chaque push sur `dev` et `main`, et à chaque pull request vers `dev` ou `main`. Trois blocs en parallèle :
 
 | Bloc | Étapes |
 |---|---|

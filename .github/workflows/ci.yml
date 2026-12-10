@@ -1,11 +1,11 @@
 # .github/workflows/ci.yml
-# Intégration continue : lint, tests et build à chaque push sur dev-front, dev et main (donc aussi à chaque merge).
+# Intégration continue : lint, tests et build à chaque push sur dev et main (donc aussi à chaque merge).
 
 name: CI
 
 on:
   push:
-    branches: [dev-front, dev, main]
+    branches: [dev, main]
   # Pull requests vers dev / main : la CI vérifie le résultat AVANT le merge
   pull_request:
     branches: [dev, main]

@@ -57,32 +57,28 @@ Les données restent dans le volume Docker.
 
 ## Git
 
-**Commits thématiques sur `dev-front`** (un commit par changement logique) :
+Deux branches permanentes : `main` (version stable, protégée) et `dev` (tout le développement). Une branche temporaire seulement si un chantier le justifie.
+
+**Commits thématiques sur `dev`** (un commit par changement logique) :
 ```bash
 git add <fichiers concernés>
 git commit -m "type(portée): description"
-git push origin dev-front
+git push origin dev
 ```
 
-La CI GitHub Actions se lance à chaque push (onglet **Actions** du dépôt) : attendre la coche verte.
+La CI GitHub Actions se lance à chaque push (onglet **Actions** du dépôt) : attendre la coche verte. Pousser après chaque commit : la contre-expertise sur GitHub ne voit que ce qui est poussé.
 
-**Contrôle des dépendances puis merge dans `dev` :**
+**Vers `main`** : contrôle des dépendances d'abord :
 ```bash
 docker exec sensolidaire_backend npm audit
 docker exec sensolidaire_frontend npm audit
 ```
-```bash
-git checkout dev
-git merge dev-front
-git push origin dev
-git checkout dev-front
-```
 
-**Vers `main`** : `main` est protégée, pas de push direct. Sur GitHub : **Pull requests → New pull request**, base `main` ← compare `dev`, attendre la CI verte, **Merge pull request**. Puis en local :
+`main` est protégée, pas de push direct. Sur GitHub : **Pull requests → New pull request**, base `main` ← compare `dev`, attendre la CI verte, **Merge pull request** (ou `gh pr create --base main --head dev`). Puis en local :
 ```bash
 git checkout main
 git pull
-git checkout dev-front
+git checkout dev
 ```
 
 ---

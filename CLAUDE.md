@@ -3,7 +3,7 @@
 Ce fichier est lu automatiquement par Claude au début de chaque session dans ce dépôt.
 Il décrit le projet, la façon de travailler attendue, ce qui a été fait, pourquoi, et ce qui reste à faire.
 
-Dernière mise à jour : 9 décembre 2026 (état du dépôt : branche `dev-front` — Phase 4 « finalisation avant livraison » réorganisée en 20 étapes après l'audit de préparation à la mise en production et les arbitrages A1 à A14 : `docs/suivi-mise-en-production.md`, `docs/planning.md`).
+Dernière mise à jour : 10 décembre 2026 (état du dépôt : branche `dev`, seule branche de développement depuis le 10 décembre — Phase 4 « finalisation avant livraison » réorganisée en 20 étapes après l'audit de préparation à la mise en production et les arbitrages A1 à A14 : `docs/suivi-mise-en-production.md`, `docs/planning.md`).
 
 ---
 
@@ -33,6 +33,13 @@ Ces règles sont **fermes**. Elles priment sur les habitudes par défaut de Clau
 - Chaque fichier commence par **un commentaire d'en-tête de 1 à 2 lignes** qui dit ce qu'il fait (convention du projet, voir les fichiers existants).
 - **Réutiliser les composants existants** avant d'en créer un nouveau (voir section 8).
 - Pas de « quick fix » non maintenable.
+
+### Répartition des rôles (depuis le 10 décembre 2026)
+
+- **Gwen** : pilote du projet, prend toutes les décisions.
+- **Claude** : analyse technique, développement, tests et interventions dans l'environnement local.
+- **ChatGPT** : analyse indépendante du code, contre-expertise (sécurité, architecture), confrontation des recommandations. Il a accès au dépôt GitHub mais **ne voit que ce qui est poussé** : pousser `dev` après chaque commit pour qu'il travaille sur l'état réel.
+- Principe directeur : une application professionnelle, robuste, fiable, sécurisée, maintenable et transmissible, sans sous-développement ni surdéveloppement.
 
 ### Ce que Claude ne fait PAS
 
@@ -326,14 +333,14 @@ Lora (`font-heading`, titres) + Source Sans 3 (`font-body`, corps).
 
 ## 9. Workflow Git
 
-- Branches : `main` (production), `dev` (intégration), **`dev-front` (branche de travail de Gwen)**, `dev-back` (Alison, inactive depuis juillet), `fix/audit-securite-aout` (mergée).
+- Branches (organisation simplifiée le 10 décembre, décision 74 de `docs/decisions.md`) : `main` (version stable destinée à la production, protégée) et **`dev` (seule branche de développement : frontend, backend, base, tests, documentation, corrections)**. Une branche temporaire peut être créée ponctuellement si un chantier le justifie, sans que cela devienne systématique. Les anciennes branches `dev-front`, `dev-back` et `fix/audit-securite-aout` ont été intégrées dans `dev` puis supprimées.
 - **Commits thématiques** : un commit par changement logique (pas un par session).
 - Format des messages : `type(portée): description en français`, ex. `feat(admin): ...`, `fix(api): ...`, `docs: ...`, `chore(seed): ...`, `refactor(medias): ...`.
 - Gwen utilise un alias personnel **`git acp "message"`** (add + commit + push).
-- Merge `dev-front` → `dev` en fin de session ou par groupe logique (en local, puis `git push`) ; `npm audit` (front et back) avant chaque merge sur `dev`.
+- Commits et push directement sur `dev` ; `npm audit` (front et back) avant chaque pull request `dev` → `main`.
 - **`main` est protégée** (ruleset GitHub « Protection main ») : pas de push direct ; `dev` → `main` **uniquement par pull request**, mergeable seulement si la CI est verte.
 - **`gh` (GitHub CLI) est installé et connecté** au compte de Gwen depuis le 7 décembre : `gh run list` / `gh run view` pour l'état de la CI, `gh pr create --base main --head dev`, `gh pr checks --watch`, `gh pr merge --merge`.
-- **CI GitHub Actions** (`.github/workflows/ci.yml`) à chaque push sur `dev-front`, `dev`, `main` et à chaque PR vers `dev` / `main` — 3 blocs en parallèle : *Frontend* (lint, tests, build), *Backend (tests unitaires)*, *Backend (tests d'intégration)* sur une **base PostgreSQL jetable** (migrations `prisma migrate deploy` + `roles.sql` + seed, mots de passe factices). Le lint doit rester à **0 erreur** (les avertissements ne bloquent pas).
+- **CI GitHub Actions** (`.github/workflows/ci.yml`) à chaque push sur `dev` et `main`, et à chaque PR vers `dev` / `main` — 3 blocs en parallèle : *Frontend* (lint, tests, build), *Backend (tests unitaires)*, *Backend (tests d'intégration)* sur une **base PostgreSQL jetable** (migrations `prisma migrate deploy` + `roles.sql` + seed, mots de passe factices). Le lint doit rester à **0 erreur** (les avertissements ne bloquent pas).
 - Piège : `git checkout dev` peut échouer à cause de fichiers créés par Docker (propriétaire `root`) → `sudo chown -R $USER:$USER <dossier>` avant.
 
 ---
