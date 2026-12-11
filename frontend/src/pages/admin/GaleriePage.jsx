@@ -10,6 +10,7 @@
 // galerie par type, pas rattachée à une mission (voir galleryController.js
 // côté backend). Le sélecteur "Pays" n'est affiché que pour un type qui a des
 // pays (Volontariat individuel, Service Civique).
+// Domaine « Éducation & sensibilisation » : photos de chaque section, dans EducationGalleryEditor.
 // ════════════════════════════════════════════════════════════════
 
 import { useState, useEffect } from 'react'
@@ -18,6 +19,7 @@ import {
   fetchAdminTypeGallery, updateTypeGalleryMedia,
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
+import EducationGalleryEditor from '../../components/admin/EducationGalleryEditor'
 import ConfirmModal from '../../components/admin/ConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
@@ -25,7 +27,7 @@ import ConfirmMessage from '../../components/admin/ConfirmMessage'
 
 const DOMAINES = [
   { value: 'missions', label: 'Missions' },
-  { value: 'education', label: 'Éducation & sensibilisation', disabled: true },
+  { value: 'education', label: 'Éducation & sensibilisation' },
 ]
 
 // Valeur du choix "Tous les types" dans le sélecteur
@@ -84,6 +86,7 @@ function GaleriePage() {
   const [photoToDelete, setPhotoToDelete] = useState(null)
   const [actionError, setActionError] = useState(null)
 
+  const isMissions = domaine === 'missions'
   const isAllTypes = type === ALL_TYPES
   const isTypeOnlyGallery = TYPE_ONLY_TYPES.includes(type)
   const isAllCountries = selectedMissionId === 'all'
@@ -272,23 +275,26 @@ function GaleriePage() {
           </select>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium text-dash-text">Type de mission</label>
-          <select
-            value={type}
-            onChange={e => setType(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-dash-action/30"
-          >
-            {TYPES.map(t => (
-              <option key={t.value} value={t.value} disabled={t.disabled}>
-                {t.label}{t.disabled ? ' (bientôt disponible)' : ''}
-              </option>
-            ))}
-          </select>
-        </div>
+        {/* Type et pays : domaine Missions seulement */}
+        {isMissions && (
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-dash-text">Type de mission</label>
+            <select
+              value={type}
+              onChange={e => setType(e.target.value)}
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-dash-action/30"
+            >
+              {TYPES.map(t => (
+                <option key={t.value} value={t.value} disabled={t.disabled}>
+                  {t.label}{t.disabled ? ' (bientôt disponible)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* Sélecteur "Pays" seulement pour un type qui a des pays */}
-        {showCountrySelect && (
+        {isMissions && showCountrySelect && (
           <div className="flex flex-col gap-1">
             <label className="text-sm font-medium text-dash-text">Pays</label>
             <select
@@ -310,8 +316,11 @@ function GaleriePage() {
 
       </div>
 
+      {/* ── Domaine Éducation : photos par section ── */}
+      {!isMissions && <EducationGalleryEditor />}
+
       {/* ── Éditeur — "galerie par type" OU "un seul pays" (même composant) ── */}
-      {!isCombinedView && (isTypeOnlyGallery || selectedMissionId) && (
+      {isMissions && !isCombinedView && (isTypeOnlyGallery || selectedMissionId) && (
         <div className="flex flex-col gap-4">
           {loadingGallery ? (
             <p className="text-dash-legend text-sm italic">Chargement de la galerie...</p>
@@ -347,7 +356,7 @@ function GaleriePage() {
       )}
 
       {/* ── Vue combinée — consultation/gestion, pas d'upload ── */}
-      {isCombinedView && (
+      {isMissions && isCombinedView && (
         <div className="flex flex-col gap-4">
           <p className="text-sm text-dash-legend italic">
             {isAllTypes
