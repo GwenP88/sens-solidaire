@@ -8,10 +8,14 @@ import { API_URL, authFetch } from './client.js'
 // ── ACTIONS SUR LE TERRAIN ───────────────────────────────────────────────
 // Actions affichées sur la page Notre Impact, listées puis détaillées.
 
-// Récupère les actions terrain, filtrables par pays
-export const fetchFieldActions = async (country = null) => {
-  const params = country ? `?country=${encodeURIComponent(country)}` : ''
-  const response = await fetch(`${API_URL}/field-actions${params}`)
+// Récupère les actions terrain, filtrables par pays de réalisation (country)
+// et par page pays /france ou /suisse (rattachement : 'FRANCE' | 'SUISSE', tâche 172E)
+export const fetchFieldActions = async (country = null, rattachement = null) => {
+  const params = new URLSearchParams()
+  if (country) params.set('country', country)
+  if (rattachement) params.set('rattachement', rattachement)
+  const query = params.toString() ? `?${params}` : ''
+  const response = await fetch(`${API_URL}/field-actions${query}`)
   if (!response.ok) throw new Error("Impossible de charger les actions terrain. Vérifiez votre connexion ou réessayez.")
   return await response.json()
 }

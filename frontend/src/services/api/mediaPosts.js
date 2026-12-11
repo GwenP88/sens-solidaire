@@ -8,9 +8,10 @@ import { API_URL, authFetch } from './client.js'
 // ── MÉDIAS ET ACTUALITÉS ─────────────────────────────────────────────────
 // Articles publiés par l'association, listés puis détaillés.
 
-// Récupère tous les articles publiés
-export const fetchMediaPosts = async () => {
-  const response = await fetch(`${API_URL}/media-posts`)
+// Récupère tous les articles publiés, ou ceux d'une page pays (rattachement : 'FRANCE' | 'SUISSE', tâche 172E)
+export const fetchMediaPosts = async (rattachement = null) => {
+  const query = rattachement ? `?rattachement=${encodeURIComponent(rattachement)}` : ''
+  const response = await fetch(`${API_URL}/media-posts${query}`)
   if (!response.ok) throw new Error("Impossible de charger les médias et actualités. Vérifiez votre connexion ou réessayez.")
   return await response.json()
 }
