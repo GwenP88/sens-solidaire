@@ -15,7 +15,7 @@ const SHORTCUTS = [
 
 function ShortcutsCard() {
   return (
-    <section className="flex flex-col gap-4 p-6 bg-gray-50 border border-gray-200 rounded-xl" aria-labelledby="raccourcis-titre">
+    <section className="flex flex-col gap-3 p-5 bg-gray-50 border border-gray-200 rounded-xl" aria-labelledby="raccourcis-titre">
       <h2 id="raccourcis-titre" className="font-heading font-bold text-lg text-dash-title">Raccourcis</h2>
       <ul className="flex flex-col gap-2">
         {SHORTCUTS.map(({ label, path, icon: Icon, mobile }) => (

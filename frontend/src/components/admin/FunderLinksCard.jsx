@@ -52,11 +52,12 @@ function FunderLinkRow({ nom, url, lists }) {
   const inputId = `lien-financeurs-${nom.toLowerCase()}`
 
   return (
-    <div className="flex flex-col gap-2 p-4 bg-white border border-gray-200 rounded-lg">
+    <div className="flex flex-col gap-2 p-3 bg-white border border-gray-200 rounded-lg">
       <label htmlFor={inputId} className="text-sm font-medium text-dash-text">Page {nom}</label>
 
-      <div className="flex flex-col md:flex-row gap-2">
-        {/* Adresse en lecture seule : sélectionnable si la copie automatique échoue */}
+      <div className="flex flex-col @xl:flex-row gap-2">
+        {/* @xl (bloc d'au moins 576px de large, pas l'écran) : adresse et boutons sur une ligne ; sinon l'un sous l'autre.
+            Adresse en lecture seule : sélectionnable si la copie automatique échoue */}
         <input
           id={inputId}
           type="text"
@@ -65,11 +66,12 @@ function FunderLinkRow({ nom, url, lists }) {
           onFocus={e => e.target.select()}
           className="flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-sm text-dash-text bg-gray-50"
         />
-        <div className="flex gap-2">
+        {/* Boutons l'un sous l'autre si le bloc fait moins de 256px de large (téléphone de 320px) */}
+        <div className="flex flex-col @min-[16rem]:flex-row gap-2">
           <button
             type="button"
             onClick={handleCopy}
-            className="flex-1 md:flex-none px-4 py-2 text-sm font-medium bg-dash-action text-white rounded-lg hover:bg-dash-action/90 transition-colors"
+            className="flex-1 @xl:flex-none px-4 py-2 text-sm font-medium bg-dash-action text-white rounded-lg hover:bg-dash-action/90 transition-colors"
           >
             {copyState === 'ok' ? 'Lien copié' : 'Copier le lien'}
           </button>
@@ -77,7 +79,7 @@ function FunderLinkRow({ nom, url, lists }) {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 md:flex-none px-4 py-2 text-sm text-center text-dash-action border border-dash-action rounded-lg hover:bg-dash-action/10 transition-colors"
+            className="flex-1 @xl:flex-none px-4 py-2 text-sm text-center text-dash-action border border-dash-action rounded-lg hover:bg-dash-action/10 transition-colors"
           >
             Voir la page
           </a>
@@ -119,7 +121,7 @@ function FunderLinksCard() {
   const unassignedCount = unassigned ? total(unassigned) : 0
 
   return (
-    <section className="flex flex-col gap-4 p-6 bg-gray-50 border border-gray-200 rounded-xl" aria-labelledby="liens-financeurs-titre">
+    <section className="@container flex flex-col gap-3 p-5 bg-gray-50 border border-gray-200 rounded-xl" aria-labelledby="liens-financeurs-titre">
       <div className="flex flex-col gap-1">
         <h2 id="liens-financeurs-titre" className="font-heading font-bold text-lg text-dash-title">Liens par pays</h2>
         <p className="text-sm text-dash-legend">

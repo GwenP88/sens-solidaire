@@ -9,7 +9,7 @@ import FunderLinksCard from '../../components/admin/FunderLinksCard'
 // Bloc réservé : la mesure d'audience n'est pas encore choisie (outil, consentement aux cookies)
 function AudiencePlaceholder() {
   return (
-    <section className="flex flex-col gap-2 p-6 border border-dashed border-gray-300 rounded-xl" aria-labelledby="frequentation-titre">
+    <section className="flex flex-col gap-2 p-5 border border-dashed border-gray-300 rounded-xl" aria-labelledby="frequentation-titre">
       <div className="flex items-center gap-2 flex-wrap">
         <FiBarChart2 aria-hidden="true" className="text-dash-legend" />
         <h2 id="frequentation-titre" className="font-heading font-bold text-lg text-dash-title">Fréquentation du site</h2>
@@ -25,17 +25,16 @@ function AudiencePlaceholder() {
 
 function DashboardHome() {
   return (
-    <div className="max-w-5xl mx-auto py-10 flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <h1 className="font-heading font-bold text-2xl text-dash-title">Tableau de bord</h1>
 
-      {/* Côte à côte dès 1024px, l'un sous l'autre sur téléphone et tablette */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* 2 colonnes × 2 lignes dès 1024px (blocs d'une même ligne à la même hauteur), une colonne avant */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <ShortcutsCard />
         <PendingTestimonialsCard />
+        <FunderLinksCard />
+        <AudiencePlaceholder />
       </div>
-
-      <FunderLinksCard />
-      <AudiencePlaceholder />
     </div>
   )
 }

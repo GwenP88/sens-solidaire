@@ -21,12 +21,12 @@ function PendingTestimonialsCard() {
   const total = data?.total ?? 0
 
   return (
-    <section className="flex flex-col gap-4 p-6 bg-gray-50 border border-gray-200 rounded-xl" aria-labelledby="temoignages-attente-titre">
-      <div className="flex items-center justify-between gap-2">
+    <section className="flex flex-col gap-3 p-5 bg-gray-50 border border-gray-200 rounded-xl" aria-labelledby="temoignages-attente-titre">
+      <div className="flex items-start justify-between gap-2">
         <h2 id="temoignages-attente-titre" className="font-heading font-bold text-lg text-dash-title">Témoignages à modérer</h2>
-        {/* Pastille : nombre en attente, mise en avant seulement s'il y en a */}
+        {/* Pastille : nombre en attente, mise en avant seulement s'il y en a ; jamais coupée sur 2 lignes (petit écran) */}
         {data && (
-          <span className={`text-sm font-semibold px-3 py-1 rounded-full ${total > 0 ? 'bg-dash-warning/15 text-dash-text' : 'bg-gray-200 text-dash-legend'}`}>
+          <span className={`shrink-0 whitespace-nowrap mt-0.5 text-xs font-semibold px-2.5 py-1 rounded-full ${total > 0 ? 'bg-dash-warning/15 text-dash-text' : 'bg-gray-200 text-dash-legend'}`}>
             {total} en attente
           </span>
         )}
