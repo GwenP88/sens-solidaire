@@ -3,12 +3,14 @@
 
 import prisma from '../config/db.js'
 import { deriveTagsFromOdds } from '../utils/odds.js'
-import { toRattachement } from '../utils/rattachement.js'
+import { toRattachement, rattachementWhere } from '../utils/rattachement.js'
 
 // ── GET (PUBLIC) — liste ─────────────────────────────────────────────────
-export const getAllFieldActions = async (country = null) => {
+// country = pays où l'action a été réalisée ; rattachement = page pays /france ou /suisse (172E)
+export const getAllFieldActions = async (country = null, rattachement = null) => {
   const where = { is_active: true }
   if (country) where.countries = { some: { country: { contains: country } } }
+  if (rattachement) Object.assign(where, rattachementWhere(rattachement))
 
   return await prisma.fieldAction.findMany({
     where,

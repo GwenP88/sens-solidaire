@@ -6,7 +6,7 @@ import {
   findAllForAdmin, findById, create, update, toggleActive, hardDelete,
 } from '../services/mediaPostService.js'
 import { isFilled } from '../utils/validation.js'
-import { isValidRattachement } from '../utils/rattachement.js'
+import { isValidRattachement, isValidPagePays, PAGE_PAYS_ERROR } from '../utils/rattachement.js'
 import { syncGalleryImages } from '../services/mediaService.js'
 import { isYouTubeUrl } from '../utils/youtube.js'
 
@@ -37,9 +37,14 @@ const validateMediaPost = (body, { partial = false } = {}) => {
 }
 
 // ── GET (PUBLIC) ────────────────────────────────────────────────────────────
+// GET /api/media-posts?rattachement=FRANCE|SUISSE (facultatif)
 export const getMediaPosts = async (req, res) => {
   try {
-    const posts = await getAllMediaPosts()
+    const { rattachement } = req.query
+    if (rattachement !== undefined && !isValidPagePays(rattachement)) {
+      return res.status(400).json({ error: true, message: PAGE_PAYS_ERROR })
+    }
+    const posts = await getAllMediaPosts(rattachement || null)
     res.json(posts)
   } catch (err) {
     console.error('[ERROR]', err.message)

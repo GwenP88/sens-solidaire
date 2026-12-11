@@ -5,15 +5,19 @@ import {
   getAllFieldActions, getFieldActionBySlugService,
   findAllForAdmin, findById, create, update, updateGallery, toggleActive, hardDelete,
 } from '../services/fieldActionService.js'
-import { isValidRattachement } from '../utils/rattachement.js'
+import { isValidRattachement, isValidPagePays, PAGE_PAYS_ERROR } from '../utils/rattachement.js'
 
 const RATTACHEMENT_ERROR = "Le pays concerné est invalide. Cochez France, Suisse ou les deux."
 
 // ── PUBLIC ────────────────────────────────────────────────────────────────
+// GET /api/field-actions?country=…&rattachement=FRANCE|SUISSE (les deux facultatifs)
 export const getFieldActions = async (req, res) => {
   try {
-    const { country } = req.query
-    const actions = await getAllFieldActions(country || null)
+    const { country, rattachement } = req.query
+    if (rattachement !== undefined && !isValidPagePays(rattachement)) {
+      return res.status(400).json({ error: true, message: PAGE_PAYS_ERROR })
+    }
+    const actions = await getAllFieldActions(country || null, rattachement || null)
     res.json(actions)
   } catch (err) {
     console.error('[ERROR]', err.message)

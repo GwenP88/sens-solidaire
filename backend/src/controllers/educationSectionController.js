@@ -7,7 +7,7 @@ import {
   SECTION_AUDIENCES,
 } from '../services/educationSectionService.js'
 import { isFilled, isValidButtonUrl } from '../utils/validation.js'
-import { isValidRattachement } from '../utils/rattachement.js'
+import { isValidRattachement, isValidPagePays, PAGE_PAYS_ERROR } from '../utils/rattachement.js'
 
 // Nombre maximum de boutons dans le bloc « Informations pratiques »
 const MAX_BUTTONS = 3
@@ -43,9 +43,14 @@ const validateButtons = (buttons) => {
 
 // ── GET (PUBLIC) ────────────────────────────────────────────────────────────
 // GET /api/education-sections
+// GET /api/education-sections?rattachement=FRANCE|SUISSE (facultatif)
 export const getEducationSections = async (req, res, next) => {
   try {
-    const sections = await getAllEducationSections()
+    const { rattachement } = req.query
+    if (rattachement !== undefined && !isValidPagePays(rattachement)) {
+      return res.status(400).json({ error: true, message: PAGE_PAYS_ERROR })
+    }
+    const sections = await getAllEducationSections(rattachement || null)
     return res.status(200).json(sections)
   } catch (error) {
     next(error)

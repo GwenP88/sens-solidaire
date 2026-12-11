@@ -3,7 +3,7 @@
 
 import prisma from '../config/db.js'
 import { slugify } from '../utils/slugify.js'
-import { toRattachement } from '../utils/rattachement.js'
+import { toRattachement, rattachementWhere } from '../utils/rattachement.js'
 import { deriveShortDescription } from '../utils/shortDescription.js'
 
 // Résumé affiché sur les cartes (4 lignes ≈ 200 caractères)
@@ -81,9 +81,13 @@ const normalizeTheme = async (theme) => {
 }
 
 // ── GET (PUBLIC) ────────────────────────────────────────────────────────────
-export const getAllMediaPosts = async () => {
+// rattachement = page pays /france ou /suisse (172E), facultatif
+export const getAllMediaPosts = async (rattachement = null) => {
+  const where = { is_active: true }
+  if (rattachement) Object.assign(where, rattachementWhere(rattachement))
+
   const posts = await prisma.mediaPost.findMany({
-    where: { is_active: true },
+    where,
     orderBy: [{ date: 'desc' }, { created_at: 'desc' }],
   })
   return posts.map(withSummary)

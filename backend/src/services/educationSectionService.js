@@ -3,7 +3,7 @@
 
 import prisma from '../config/db.js'
 import { slugify } from '../utils/slugify.js'
-import { toRattachement } from '../utils/rattachement.js'
+import { toRattachement, rattachementWhere } from '../utils/rattachement.js'
 import { syncGalleryImages, upsertMedia } from './mediaService.js'
 
 // Type d'entité dans la table Media (polymorphe) : photos (file_type 'image') et boutons (file_type 'link')
@@ -65,9 +65,13 @@ const attachMedia = async (sections) => {
 }
 
 // ── GET (PUBLIC) — sections visibles, dans l'ordre, avec leurs cards ──────
-export const getAllEducationSections = async () => {
+// rattachement = page pays /france ou /suisse (172E), facultatif ; les cartes suivent leur section
+export const getAllEducationSections = async (rattachement = null) => {
+  const where = { is_active: true }
+  if (rattachement) Object.assign(where, rattachementWhere(rattachement))
+
   const sections = await prisma.educationSection.findMany({
-    where: { is_active: true },
+    where,
     include: { items: { where: { is_active: true }, orderBy: { created_at: 'asc' } } },
     orderBy: [{ display_order: 'asc' }, { id: 'asc' }],
   })
