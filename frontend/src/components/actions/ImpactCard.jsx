@@ -23,9 +23,11 @@ function ImpactCard({ title, description, tags, slug, country, image, odds }) {
     >
 
       {/* ── Zone centrale — titre + description + tags ── */}
-      <div className="flex flex-col gap-xs flex-1 justify-center">
-        <h3 className="h3-style text-surface line-clamp-2 mb-0">{title}</h3>
-        <p className="text-body text-surface line-clamp-3">{description}</p>
+      {/* Place réservée : 2 lignes de titre, 3 de description (min-h en lh = hauteur de ligne),
+          pour que titres, descriptions et tags soient alignés d'une carte à l'autre */}
+      <div className="flex flex-col gap-xs flex-1 pt-6">
+        <h3 className="h3-style text-surface line-clamp-2 min-h-[2lh] mb-0">{title}</h3>
+        <p className="text-body text-surface line-clamp-3 min-h-[3lh]">{description}</p>
         <div className="text-caption text-surface/70 flex gap-xs italic flex-wrap">
           {tags.map(tag => <span key={tag}>• {tag}</span>)}
         </div>

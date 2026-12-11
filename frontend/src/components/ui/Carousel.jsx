@@ -68,7 +68,9 @@ function Carousel({ items, renderSlide, showPagination = false, color = 'primary
         style={{ width: '100%' }}
       >
         {items.map((item, i) => (
-          <SwiperSlide key={item.slug ?? item.id ?? i}>
+          // h-auto! : Swiper impose height:100% aux slides ; en hauteur libre, elles s'alignent sur la plus haute
+          // (une carte en h-full remplit alors sa slide)
+          <SwiperSlide key={item.slug ?? item.id ?? i} className="h-auto!">
             {renderSlide(item, i)}
           </SwiperSlide>
         ))}

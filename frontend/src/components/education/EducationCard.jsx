@@ -18,7 +18,6 @@ function EducationCard({ item, onOpen }) {
       bg="bg-surface-mid"
       fallbackImage="/images/placeholders/placeholder-educ-1.webp"
       alt={item.title}
-      height="h-[520px] min-[400px]:h-[490px] md:h-[320px] lg:h-[510px] xl:h-[560px]"
       className="relative cursor-pointer"
     >
 
@@ -30,8 +29,9 @@ function EducationCard({ item, onOpen }) {
       </div>
 
       {/* ── Zone centrale — titre + début du texte ── */}
-      <div className="flex flex-col gap-xs flex-1 min-h-0 pt-6">
-        <h3 className="h3-style text-primary line-clamp-2 mb-0">
+      {/* Titre : 2 lignes réservées (min-h en lh), pour que les textes commencent au même niveau d'une carte à l'autre */}
+      <div className="flex flex-col gap-xs flex-1 pt-2">
+        <h3 className="h3-style text-primary line-clamp-2 min-h-[2lh] mb-0">
           {/* Le titre est le bouton : son ::after couvre toute la carte (carte entière cliquable,
               au clavier un seul arrêt, et le bouton PDF reste un lien valide au-dessus) */}
           <button
@@ -42,13 +42,13 @@ function EducationCard({ item, onOpen }) {
             {item.title}
           </button>
         </h3>
-        {/* Coupé proprement sur un mot à 300 caractères ; line-clamp = filet de sécurité sur petit écran */}
-        <p className="text-body text-primary/60 line-clamp-8">{cardPreview(item.content)}</p>
+        {/* Coupé proprement sur un mot à 300 caractères : affiché en entier, la carte s'adapte */}
+        <p className="text-body text-primary/60">{cardPreview(item.content)}</p>
       </div>
 
       {/* ── Zone basse — fiche PDF (au-dessus de la zone cliquable) ── */}
       {item.external_url && (
-        <div className="relative z-10 pt-4">
+        <div className="relative z-10">
           <Button href={item.external_url} label="Télécharger la fiche (PDF)" variant="primary" />
         </div>
       )}

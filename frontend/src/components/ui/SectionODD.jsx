@@ -22,14 +22,14 @@ function SectionODD({ subtitle, bg = 'bg-surface-mid' }) {
       subtitle={subtitle}
       cta={{ label: "En savoir plus sur les ODD →", href: ODD_INFO_URL, target: "_blank" }}
     >
-      <ul className="flex flex-wrap justify-center gap-3 max-w-5xl mx-auto mt-8 min-[1440px]:max-w-none min-[1440px]:flex-nowrap min-[1440px]:gap-2">
+      <ul className="flex flex-wrap justify-center gap-3 max-w-5xl mx-auto mt-8 2xl:max-w-none 2xl:flex-nowrap 2xl:gap-2">
 
         {/* ── Une case par ODD : icône officielle + libellé en français ── */}
         {/* Largeur calculée (colonnes moins les espaces : 0,75 rem, puis 0,5 rem sur une ligne) : la dernière ligne reste centrée */}
         {ODDS.map(odd => (
           <li
             key={odd.n}
-            className="flex flex-col items-center gap-xs text-center w-[calc((100%-1.5rem)/3)] sm:w-[calc((100%-3.75rem)/6)] lg:w-[calc((100%-6rem)/9)] min-[1440px]:w-[calc((100%-8rem)/17)]"
+            className="flex flex-col items-center gap-xs text-center w-[calc((100%-1.5rem)/3)] sm:w-[calc((100%-3.75rem)/6)] lg:w-[calc((100%-6rem)/9)] 2xl:w-[calc((100%-8rem)/17)]"
           >
             <img
               loading="lazy"
@@ -40,7 +40,7 @@ function SectionODD({ subtitle, bg = 'bg-surface-mid' }) {
               className="w-full aspect-square rounded-lg object-cover"
             />
             {/* Sur une ligne (1440 px et plus) : libellé plus petit, la case est étroite */}
-            <p className="text-caption text-primary/90 leading-tight min-[1440px]:text-[0.7rem] hyphens-auto" lang="fr">{odd.label}</p>
+            <p className="text-caption text-primary/90 leading-tight 2xl:text-[0.7rem] hyphens-auto" lang="fr">{odd.label}</p>
           </li>
         ))}
       </ul>

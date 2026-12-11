@@ -23,7 +23,7 @@ function GaleriePhotos({ images, title, subtitle, headingLevel = 'h2' }) {
         color="primary"
         renderSlide={(image) => (
           // Hauteur qui suit la largeur des photos : moins étirées sur grand écran (plus de 1440 px)
-          <div className="w-full h-56 lg:h-64 min-[1440px]:h-80 min-[1800px]:h-96 overflow-hidden rounded-xl">
+          <div className="w-full h-56 lg:h-64 2xl:h-80 3xl:h-96 overflow-hidden rounded-xl">
             <img loading="lazy" src={image.file_url} alt={image.label || ''} className="w-full h-full object-cover" />
           </div>
         )}

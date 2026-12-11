@@ -9,6 +9,11 @@
 ══════════════════════════════════════════════════════ */
 @theme {
 
+  /* Paliers d'écran grand format. Nommés (et non min-[1440px]:) car Tailwind range les paliers
+     arbitraires AVANT lg: et xl:, qui les écrasaient. 2xl et 3xl n'étaient pas utilisés. */
+  --breakpoint-2xl: 90rem;    /* 1440px */
+  --breakpoint-3xl: 112.5rem; /* 1800px */
+
   /* Palette active — Vert forêt / Terracotta / Beige (non active)
   --color-primary:      #143601;
   --color-accent:       #a44a2f;
