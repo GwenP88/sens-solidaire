@@ -193,6 +193,7 @@ Ce qui a été fait (✅), semaine par semaine, puis ce qui reste à faire, dans
 - ✅ Envoi de fichiers du dashboard par glisser-déposer (tous les formulaires, la Galerie et les fenêtres de modification)
 - ✅ Organisation Git simplifiée : `dev` et `main` seulement, `dev` protégée
 - ✅ Version anglaise décidée : traduction assistée par DeepL, après la V1 (135)
+- ✅ 214 · Tests d'intégration isolés : base `sensolidaire_test`, isolation stricte des connexions (A15), verrou commun de l'environnement de test (A16) ; CI distante verte, contre-expertise de ChatGPT : GO, validée par Gwen le 11 décembre
 
 ---
 
@@ -203,7 +204,6 @@ Ce qui a été fait (✅), semaine par semaine, puis ce qui reste à faire, dans
 Les tâches qui attendent Delphine ne bloquent pas les autres.
 
 **À terminer cette semaine**
-- 214 · Tests d'intégration isolés : base `sensolidaire_test` (9 décembre), isolation stricte des connexions dans les deux sens (arbitrage A15), verrou commun de l'environnement de test pour les sessions simultanées (G7, arbitrage A16), 256 tests d'intégration verts. Reste : commit, CI distante, contre-expertise, validation finale de Gwen
 - 191 · Revue de code, étapes E (découper les fichiers de plus de 400 lignes) et F (en-têtes raccourcis à 1-2 lignes)
 
 **Migrations et photos**

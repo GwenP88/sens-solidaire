@@ -533,12 +533,12 @@ Les documents liés à la formation (guides de conception, annexes, bilans de sp
 
 ## 16. Ce qui reste à faire
 
-Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts là-bas) et **`docs/suivi-mise-en-production.md`** (arbitrages, constats, checklist). Ordre réorganisé le 9 décembre après l'audit, chaque étape s'appuyant sur la précédente ; les étapes en attente de Delphine ne bloquent pas les autres. Déjà fait : 179, 180, 181, 189, 190.
+Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts là-bas) et **`docs/suivi-mise-en-production.md`** (arbitrages, constats, checklist). Ordre réorganisé le 9 décembre après l'audit, chaque étape s'appuyant sur la précédente ; les étapes en attente de Delphine ne bloquent pas les autres. Déjà fait : 179, 180, 181, 189, 190, 214 (validée le 11 décembre).
 
 | Étape | Contenu | Tâches |
 |---|---|---|
 | 1 | Consolidation documentaire des arbitrages (terminée le 9 décembre) | 222 |
-| 2 | **Isolation de l'environnement de test** (prérequis de toute correction) | 214 |
+| 2 | Isolation de l'environnement de test (terminée le 11 décembre : A15, A16, CI verte, contre-expertise GO) | 214 |
 | 3 | Fondations : version de Node.js, dérive des migrations (211 avancée, validé par Gwen) | 201, 211 |
 | 4 | Authentification, comptes Administrateur / Service civique, sessions multiples, seed | 203, 217, 207, 218 |
 | 5 | Routes publiques, témoignages, envois de photos | 202, 205 |
@@ -558,7 +558,7 @@ Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts l�
 
 Après la mise en ligne : version anglaise avec traduction assistée par DeepL (135, décision 75).
 
-En parallèle : revue de code 191 (**suspendue jusqu'à la validation de 214**, décision du 9 décembre) et Bloc F (vraies données : 119A, 121C, 122A, 124A, 172B, 164, 195-200), à terminer avant l'étape 16.
+En parallèle : revue de code 191 (suspension levée le 11 décembre, reprise seulement sur décision de Gwen) et Bloc F (vraies données : 119A, 121C, 122A, 124A, 172B, 164, 195-200), à terminer avant l'étape 16.
 
 ### Rattachement pays (France / Suisse) — conception
 
