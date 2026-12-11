@@ -9,7 +9,7 @@ import { useState, useEffect } from 'react'
 import useRefreshOnFocus from '../hooks/useRefreshOnFocus'
 
 // ── Router
-import { useParams, Link } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 
 // ── API
 import { fetchMissionBySlug, fetchFieldActions } from '../services/api'
@@ -31,24 +31,15 @@ import TestimonialForm from '../components/testimonials/TestimonialForm'
 import TestimonialCard from '../components/testimonials/TestimonialCard'
 import LocationCard from '../components/locations/LocationCard'
 import ImpactCard from '../components/actions/ImpactCard'
+import MissionCostSection from '../components/missions/MissionCostSection'
+import MissionHowToGoSection from '../components/missions/MissionHowToGoSection'
+import MissionPracticalInfoSection from '../components/missions/MissionPracticalInfoSection'
 
 // ── Utils
 import { getDuration } from '../utils/missions'
-import {
-  IconClock, IconMoney,
-  IconFlight, IconContact, IconBooking,
-  IconPayment, IconContract, IconGuide,
-  IconFileMission, IconCheck, IconTimes,
-} from '../utils/icons'
 
 // ── Référencement
 import useSEO from '../hooks/useSEO'
-
-// ── Icônes fixes pour les 7 étapes "Comment partir"
-const HOW_TO_GO_ICONS = [
-  IconFlight, IconContact, IconBooking,
-  IconPayment, IconContract, IconGuide, IconFileMission,
-]
 
 function MissionDetail() {
   const { slug } = useParams()
@@ -132,22 +123,6 @@ function MissionDetail() {
     sectionBg[s.id] = s.fixedBg || (toggle ? 'bg-surface' : 'bg-surface-mid')
     toggle = !toggle
   })
-
-  // Étape 2 "Comment partir" a besoin d'un vrai lien vers /contact — les
-  // 6 autres étapes restent du texte brut simple.
-  const renderStepText = (step, i) => {
-    if (i === 1) {
-      return (
-        <>
-          Une question ? Écrivez-nous à{' '}
-          <a href="mailto:contact@sensolidaires.org" className="underline">contact@sensolidaires.org</a>
-          {' '}ou utilisez notre{' '}
-          <Link to="/contact" className="underline">formulaire de contact</Link>.
-        </>
-      )
-    }
-    return step
-  }
 
   // Type au format court attendu par le filtre (mission.type = "volontariat_individuel" en base)
   const testimonialFilterType = mission.type === 'volontariat_individuel' ? 'individuel' : mission.type
@@ -290,216 +265,17 @@ function MissionDetail() {
 
       {/* ── Coût & durée ── */}
       {mission.pricing?.length > 0 && (
-        <section id="cout" className={`padding-y padding-x ${sectionBg['cout']}`}>
-          <h2 className="h2-style text-primary">Durée du séjour & participation</h2>
-          <p className="text-body text-primary/60 mb-8">
-            Choisissez la durée de séjour qui correspond le mieux à vos disponibilités et à votre projet d'engagement.
-          </p>
-
-          {/* Tableau tarifs + Inclus + Non inclus — 3 colonnes égales */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
-
-            {/* Tableau tarifs */}
-            <div className="flex flex-col bg-surface rounded-xl p-4">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-surface-dark">
-                    <th className="text-left py-2 text-primary font-semibold">
-                      <span className="flex items-center gap-xs">
-                        <IconClock className="text-accent" /> Durée
-                      </span>
-                    </th>
-                    <th className="text-right py-2 text-primary font-semibold">
-                      <span className="flex items-center justify-end gap-xs">
-                        <IconMoney className="text-accent" /> Prix
-                      </span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {mission.pricing
-                    .sort((a, b) => a.display_order - b.display_order)
-                    .map((p) => (
-                      <tr key={p.id} className="border-b border-surface-dark/50">
-                        <td className="py-3 text-body text-primary/80">{p.duration_label}</td>
-                        <td className="py-3 text-right text-body font-semibold text-primary">
-                          {p.price > 0 ? `${p.price} €` : 'Nous contacter'}
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Inclus */}
-            {mission.included && (
-              <div className="bg-accent-2/10 rounded-xl p-4">
-                <h3 className="h3-style text-primary flex items-center gap-xs mb-0">
-                  <IconCheck className="text-accent-2" /> Inclus
-                </h3>
-                <LignesToPuces texte={mission.included} />
-              </div>
-            )}
-
-            {/* Non inclus */}
-            {mission.not_include && (
-              <div className="bg-accent/10 rounded-xl p-4">
-                <h3 className="h3-style text-primary flex items-center gap-xs mb-0">
-                  <IconTimes className="text-accent" /> Non inclus
-                </h3>
-                <LignesToPuces texte={mission.not_include} />
-              </div>
-            )}
-
-          </div>
-
-          {/* CTAs — 2 colonnes égales */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-md mt-6">
-            <div className="p-4 flex flex-col gap-sm">
-              <h3 className="h3-style text-primary mb-0">Prêt à vous engager ?</h3>
-              <Button href={mission.helloasso_url} label="Je pars en mission →" variant="primary" fullWidth />
-            </div>
-            <div className="p-4 flex flex-col gap-sm">
-              <h3 className="h3-style text-primary mb-0">Besoin de plus d'informations ?</h3>
-              <Button to="/contact" label="Nous contacter →" variant="secondary" fullWidth />
-            </div>
-          </div>
-
-          {/* Répartition des frais */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-md pt-6 mt-6 border-t border-surface-dark">
-            <div className="flex flex-col gap-sm">
-              <h3 className="h3-style text-primary mb-0">À quoi servent les frais de mission ?</h3>
-              <p className="text-body text-primary/60">
-                Chez Sens Solidaires, nous avons à cœur de vous informer en toute transparence sur l'utilisation des fonds qui soutiennent nos actions sur le terrain.
-              </p>
-            </div>
-            <div className="bg-accent-2/10 rounded-xl p-4">
-              <p className="text-stat text-accent-2">30 – 40 %</p>
-              <p className="text-body text-primary/60 mt-2">
-                Préparation des missions, accompagnement des volontaires, suivi des projets et fonctionnement de l'association.
-              </p>
-            </div>
-            <div className="bg-accent-2/10 rounded-xl p-4">
-              <p className="text-stat text-accent-2">60 – 70 %</p>
-              <p className="text-body text-primary/60 mt-2">
-                Reversés aux partenaires locaux : hébergement, repas, transports, équipes locales et projets terrain.
-              </p>
-            </div>
-          </div>
-
-          {/* Mention fiscale — plus de col-span, c'est un bloc isolé maintenant, pas dans une grille à 4 colonnes */}
-          <p className="text-mention text-primary/40 mt-6">
-            Conformément aux articles 200 et 238 bis du CGI, 66 % du montant engagé est déductible de vos impôts. Un reçu fiscal vous sera délivré à l'issue de votre mission.
-          </p>
-
-        </section>
+        <MissionCostSection mission={mission} bg={sectionBg['cout']} />
       )}
 
       {/* ── Comment partir — 7 étapes fixes avec icônes ── */}
       {howToGoSteps.length > 0 && (
-        <section id="comment-partir" className={`padding-y padding-x ${sectionBg['comment-partir']}`}>
-          <h2 className="h2-style text-primary">Comment partir ?</h2>
-          <p className="text-body text-primary/60 mb-8">
-            Nous accueillons des volontaires toute l'année. Ensemble, nous définissons la période de départ la plus adaptée à votre projet, à vos disponibilités et aux besoins de nos partenaires.
-          </p>
-
-          {/* Mobile — scroll horizontal */}
-          <div className="relative lg:hidden">
-            <div className="absolute right-0 top-0 h-full w-16 bg-gradient-to-l from-surface to-transparent z-10 pointer-events-none" />
-            <div className="flex flex-row items-start gap-xs overflow-x-auto pb-3">
-              {howToGoSteps.map((step, i) => {
-                const Icon = HOW_TO_GO_ICONS[i]
-                return (
-                  <div key={i} className="flex items-start gap-xs shrink-0 min-w-[140px]">
-                    <div className="flex flex-col items-center gap-sm flex-1">
-                      <div className="w-14 h-14 rounded-full border-2 border-primary/50 flex items-center justify-center shrink-0">
-                        <Icon className="text-primary/80 text-xl" />
-                      </div>
-                      <p className="text-eyebrow text-primary/80 text-center">{String(i + 1).padStart(2, '0')}</p>
-                      <p className="text-caption text-primary/60 text-center leading-tight">{renderStepText(step, i)}</p>
-                    </div>
-                    {i < howToGoSteps.length - 1 && (
-                      <span className="text-primary/40 text-lg mt-4 shrink-0">→</span>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Desktop — flex centré */}
-          <div className="hidden lg:flex flex-row items-center gap-xs">
-            {howToGoSteps.map((step, i) => {
-              const Icon = HOW_TO_GO_ICONS[i]
-              return (
-                <div key={i} className="flex items-start gap-xs flex-1">
-                  <div className="flex flex-col items-center gap-sm flex-1">
-                    <div className="w-14 h-14 rounded-full border-2 border-primary/50 flex items-center justify-center shrink-0">
-                      <Icon className="text-primary/80 text-xl" />
-                    </div>
-                    <p className="text-eyebrow text-primary/80 text-center">{String(i + 1).padStart(2, '0')}</p>
-                    <p className="text-caption text-primary/60 text-center leading-tight">{renderStepText(step, i)}</p>
-                  </div>
-                  {i < howToGoSteps.length - 1 && (
-                    <span className="text-primary/40 text-lg mt-4 shrink-0">→</span>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </section>
+        <MissionHowToGoSection steps={howToGoSteps} bg={sectionBg['comment-partir']} />
       )}
 
       {/* ── Infos pratiques ── */}
       {(mission.health_info || mission.admin_info) && (
-        <section id="infos-pratiques" className={`padding-y padding-x ${sectionBg['infos-pratiques']}`}>
-          <h2 className="h2-style text-primary">Préparer votre départ</h2>
-          <p className="text-body text-primary/60 mb-8">
-            Pour vivre cette expérience dans les meilleures conditions, prenez le temps de préparer votre départ grâce à nos recommandations et informations pratiques.
-          </p>
-          <div className="flex flex-col lg:flex-row gap-md">
-
-            {/* Infos santé */}
-            {mission.health_info && (
-              <div className="flex-1 bg-surface rounded-xl p-6 flex flex-col gap-md">
-                <h3 className="h3-style text-primary mb-0">Avant le départ : santé & prévention</h3>
-                {/* Lignes saisies dans le dashboard → puces */}
-                <LignesToPuces texte={mission.health_info} />
-              </div>
-            )}
-
-            {/* Infos administratives */}
-            {mission.admin_info && (
-              <div className="flex-1 bg-surface rounded-xl p-6 flex flex-col gap-md">
-                <h3 className="h3-style text-primary mb-0">Avant de prendre votre envol</h3>
-                {/* Lignes saisies dans le dashboard → puces */}
-                <LignesToPuces texte={mission.admin_info} />
-              </div>
-            )}
-
-          </div>
-
-          {/* Guide + lien ministère */}
-          <div className="mt-8 flex flex-col lg:flex-row gap-md">
-            <div className="flex-1 bg-surface rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-sm">
-              <div>
-                <h3 className="h3-style text-primary mb-0">Guide du volontaire</h3>
-                <p className="text-body text-primary/60">Votre guide complet pour préparer votre mission.</p>
-              </div>
-              {guidePdf
-                ? <Button href={guidePdf.file_url} label="Télécharger ↓" variant="secondary" />
-                : <Button label="Télécharger ↓" variant="secondary" disabled />
-              }
-            </div>
-            <div className="flex-1 bg-surface rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-sm">
-              <div>
-                <h3 className="h3-style text-primary mb-0">Recommandations officielles</h3>
-                <p className="text-body text-primary/60">Consultez les informations officielles avant votre départ.</p>
-              </div>
-              <Button href={mission.ministry_url || 'https://www.diplomatie.gouv.fr'} label="Consulter →" variant="secondary" />
-            </div>
-          </div>
-        </section>
+        <MissionPracticalInfoSection mission={mission} guidePdf={guidePdf} bg={sectionBg['infos-pratiques']} />
       )}
 
       {/* ── Témoignages — version complète si témoignages existants, sinon CTA compact ── */}
