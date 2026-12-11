@@ -1,12 +1,14 @@
 // ════════════════════════════════════════════════════════════════
 // pages/admin/MediaPostsPage.jsx
-// Liste et gestion des publications « Médias & actualités »
+// Liste et gestion des publications « Médias & actualités » : du plus récent au plus ancien,
+// filtres par type (thème) et année ; tableau dès 768px, une carte par publication sur téléphone
 // ════════════════════════════════════════════════════════════════
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { fetchAdminMediaPosts, toggleMediaPostActive, hardDeleteMediaPost } from '../../services/api'
 import DashboardTable from '../../components/admin/DashboardTable'
+import MediaPostMobileCard from '../../components/admin/MediaPostMobileCard'
 import PauseConfirmModal from '../../components/admin/PauseConfirmModal'
 import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
@@ -53,6 +55,9 @@ const COLUMNS = [
   },
 ]
 
+const selectClass = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-dash-action/30'
+const yearOf = (post) => new Date(post.date).getFullYear()
+
 function MediaPostsPage() {
   const navigate = useNavigate()
 
@@ -62,6 +67,18 @@ function MediaPostsPage() {
   const [error, setError] = useState(null)
   const [postToHardDelete, setPostToHardDelete] = useState(null)
   const [postToTogglePause, setPostToTogglePause] = useState(null)
+  const [theme, setTheme] = useState('') // '' = tous les types
+  const [annee, setAnnee] = useState('') // '' = toutes les années
+
+  // Choix des filtres déduits des publications existantes (jamais de liste figée)
+  const themes = useMemo(() => [...new Set(posts.map(p => p.theme))].sort((a, b) => a.localeCompare(b, 'fr')), [posts])
+  const annees = useMemo(() => [...new Set(posts.map(yearOf))].sort((a, b) => b - a), [posts])
+
+  // Du plus récent au plus ancien, puis filtres
+  const visiblePosts = useMemo(() => posts
+    .filter(p => !theme || p.theme === theme)
+    .filter(p => !annee || yearOf(p) === Number(annee))
+    .sort((a, b) => new Date(b.date) - new Date(a.date)), [posts, theme, annee])
 
   const load = async () => {
     try {
@@ -119,13 +136,57 @@ function MediaPostsPage() {
         </button>
       </div>
 
-      <DashboardTable
-        columns={COLUMNS}
-        data={posts}
-        onEdit={handleEdit}
-        onDelete={(post) => setPostToTogglePause(post)}
-        onHardDelete={(post) => setPostToHardDelete(post)}
-      />
+      {/* ── Filtres : type de publication et année ── */}
+      <div className="grid grid-cols-2 md:flex gap-3 mb-4">
+        <label className="flex flex-col gap-1 text-sm font-medium text-dash-text md:w-60">
+          Type de publication
+          <select value={theme} onChange={e => setTheme(e.target.value)} className={selectClass}>
+            <option value="">Tous les types</option>
+            {themes.map(t => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-dash-text md:w-40">
+          Année
+          <select value={annee} onChange={e => setAnnee(e.target.value)} className={selectClass}>
+            <option value="">Toutes les années</option>
+            {annees.map(a => <option key={a} value={a}>{a}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <p className="text-xs text-dash-legend mb-3" role="status">
+        {visiblePosts.length} publication{visiblePosts.length > 1 ? 's' : ''}
+      </p>
+
+      {visiblePosts.length === 0 ? (
+        <p className="text-dash-legend text-sm italic">Aucune publication ne correspond à ces filtres.</p>
+      ) : (
+        <>
+          {/* Ordinateur et tablette : tableau */}
+          <div className="hidden md:block">
+            <DashboardTable
+              columns={COLUMNS}
+              data={visiblePosts}
+              onEdit={handleEdit}
+              onDelete={(post) => setPostToTogglePause(post)}
+              onHardDelete={(post) => setPostToHardDelete(post)}
+            />
+          </div>
+
+          {/* Téléphone : une carte par publication */}
+          <div className="md:hidden flex flex-col gap-3">
+            {visiblePosts.map(post => (
+              <MediaPostMobileCard
+                key={post.id}
+                post={post}
+                onEdit={handleEdit}
+                onTogglePause={setPostToTogglePause}
+                onHardDelete={setPostToHardDelete}
+              />
+            ))}
+          </div>
+        </>
+      )}
 
       {postToHardDelete && (
         <DeleteConfirmModal
