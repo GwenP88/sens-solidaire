@@ -21,11 +21,11 @@ import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
 import YouTubeLinksField from '../../components/admin/YouTubeLinksField'
 import { isYouTubeUrl } from '../../utils/youtube'
-import { FormErrorBanner, FormSection, Field, FormActionBar, ShortDescriptionPreview, MonthYearField } from '../../components/admin/FormElements'
+import { FormErrorBanner, FormSection, Field, FormActionBar, MonthYearField } from '../../components/admin/FormElements'
 import { currentFirstOfMonth } from '../../utils/dates'
 import RattachementField from '../../components/admin/RattachementField'
 
-const CARD_SUMMARY_LENGTH = 200 // même valeur que le backend (mediaPostService.js)
+const CARD_SUMMARY_LENGTH = 300 // même valeur que le backend (mediaPostService.js)
 const MAX_VIDEOS = 5            // même valeur que le backend (mediaPostController.js)
 
 // Un fichier envoyé via le dashboard a une adresse de notre serveur ;
@@ -40,7 +40,7 @@ const EMPTY_FORM = {
   theme: '',
   date: currentFirstOfMonth(),
   content: '',
-  photos: [],  // [{ file_url, label, is_hero }] — photo principale (carte + haut d'article) + carrousel
+  photos: [],  // [{ file_url, label, is_hero }] — photo principale (carte + 1re photo de la galerie de l'article) + autres photos
   videos: [],  // [{ file_url, label }] — vidéos YouTube du carrousel de l'article (tâche 123)
   url: '',     // lien vers un autre site
   file: [],    // [{ file_url, label }] — 1 fichier max (PDF, audio, vidéo)
@@ -259,7 +259,7 @@ function MediaPostFormPage() {
               Texte {!hasLink && <span className="text-red-500">*</span>}
             </label>
             <p className="text-xs text-dash-legend -mt-0.5">
-              Astuce : insérez <code className="bg-gray-100 px-1 rounded">---</code> à l'endroit où le résumé de la carte doit s'arrêter. Sans repère, il s'arrête à la fin de la dernière phrase complète.
+              Les {CARD_SUMMARY_LENGTH} premiers caractères environ s'affichent sur la carte. Le texte complet s'ouvre au clic sur la carte.
             </p>
             <textarea
               name="content"
@@ -271,14 +271,13 @@ function MediaPostFormPage() {
               }`}
             />
             {fieldErrors.content && <span className="text-xs text-red-500">{fieldErrors.content}</span>}
-            <ShortDescriptionPreview text={formData.content} maxLength={CARD_SUMMARY_LENGTH} />
           </div>
         </FormSection>
 
         {/* ── BLOC 4 : Lien ou fichier ── */}
         <FormSection
           title="Lien ou fichier à consulter (facultatif)"
-          description="Si vous ajoutez un lien ou un fichier, la carte l'ouvre directement. Sinon, elle ouvre la page de l'article."
+          description="Si vous ajoutez un lien ou un fichier, la carte l'ouvre directement. Sinon, elle ouvre l'article complet."
         >
           <Field
             label="Lien vers un autre site" name="url" value={formData.url} onChange={handleChange}
@@ -303,7 +302,7 @@ function MediaPostFormPage() {
           title="Photos (facultatif)"
           description={hasLink
             ? "Une photo : elle illustre la carte. Sans photo, une illustration par défaut s'affiche."
-            : "Jusqu'à 10 photos. La photo principale illustre la carte et le haut de l'article ; les autres s'affichent en carrousel."}
+            : "Jusqu'à 10 photos. La photo principale illustre la carte ; dans l'article, toutes les photos s'affichent en galerie, la principale en premier."}
         >
           <AdminFileUpload
             value={formData.photos}

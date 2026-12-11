@@ -23,6 +23,7 @@ import AnchorNav from '../components/navigation/AnchorNav'
 import EducationSection from '../components/education/EducationSection'
 import ImpactCard from '../components/actions/ImpactCard'
 import MediaCard from '../components/media/MediaCard'
+import MediaPostModal from '../components/media/MediaPostModal'
 
 // ── Référencement
 import useSEO from '../hooks/useSEO'
@@ -55,6 +56,7 @@ function PagePays({ pays }) {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [openSlug, setOpenSlug] = useState(null) // article ouvert en modale (null = fermée)
 
   // Les trois listes en parallèle, filtrées par l'API (pays + communs)
   const refreshKey = useRefreshOnFocus()
@@ -137,10 +139,13 @@ function PagePays({ pays }) {
       {posts.length > 0 && (
         <Section id="actualites" bg={postsBg} eyebrow="Nos dernières nouvelles" title="Actualités">
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-md">
-            {posts.map(post => <MediaCard key={post.slug} {...post} />)}
+            {posts.map(post => <MediaCard key={post.slug} {...post} onOpen={setOpenSlug} />)}
           </div>
         </Section>
       )}
+
+      {/* Article complet en modale */}
+      <MediaPostModal slug={openSlug} onClose={() => setOpenSlug(null)} />
 
       {/* ── CTA contact ── */}
       <CTASection

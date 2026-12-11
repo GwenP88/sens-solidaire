@@ -6,8 +6,8 @@ import { slugify } from '../utils/slugify.js'
 import { toRattachement, rattachementWhere } from '../utils/rattachement.js'
 import { deriveShortDescription } from '../utils/shortDescription.js'
 
-// Résumé affiché sur les cartes (4 lignes ≈ 200 caractères)
-const CARD_SUMMARY_LENGTH = 200
+// Résumé affiché sur les cartes : 300 caractères au plus (même longueur que les cartes Éducation)
+const CARD_SUMMARY_LENGTH = 300
 
 // Ajoute le résumé calculé, sans le stocker en base
 const withSummary = (post) => ({

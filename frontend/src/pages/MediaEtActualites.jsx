@@ -18,6 +18,7 @@ import Section from '../components/ui/Section'
 
 // ── Composants métier
 import MediaCard from '../components/media/MediaCard'
+import MediaPostModal from '../components/media/MediaPostModal'
 
 // ── Utils
 import { FILTER_CONFIG_MEDIAS } from '../utils/filters'
@@ -33,6 +34,7 @@ function MediaEtActualites() {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState({})
+  const [openSlug, setOpenSlug] = useState(null) // article ouvert en modale (null = fermée)
 
   // ── Chargement des articles depuis l'API au montage
   const refreshKey = useRefreshOnFocus()
@@ -83,11 +85,14 @@ function MediaEtActualites() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-md">
             {filteredPosts.map(post => (
-              <MediaCard key={post.slug} {...post} />
+              <MediaCard key={post.slug} {...post} onOpen={setOpenSlug} />
             ))}
           </div>
         )}
       </Section>
+
+      {/* Article complet en modale (plus de page détail) */}
+      <MediaPostModal slug={openSlug} onClose={() => setOpenSlug(null)} />
 
       <ScrollToTop />
     </div>

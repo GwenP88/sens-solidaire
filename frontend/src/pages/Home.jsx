@@ -23,6 +23,7 @@ import Modal from '../components/ui/Modal'
 import MissionCard from '../components/missions/MissionCard'
 import ImpactCard from '../components/actions/ImpactCard'
 import MediaCard from '../components/media/MediaCard'
+import MediaPostModal from '../components/media/MediaPostModal'
 import TestimonialCard from '../components/testimonials/TestimonialCard'
 import TestimonialForm from '../components/testimonials/TestimonialForm'
 
@@ -85,6 +86,7 @@ function Home() {
   const [partners, setPartners] = useState([])
   const [mediaPosts, setMediaPosts] = useState([])
   const [modalOpen, setModalOpen] = useState(false)
+  const [openSlug, setOpenSlug] = useState(null) // article ouvert en modale (null = fermée)
 
   const refreshKey = useRefreshOnFocus()
   useEffect(() => {
@@ -211,7 +213,7 @@ function Home() {
           >
             <Carousel
               items={homePosts}
-              renderSlide={(post) => <MediaCard key={post.slug} {...post} />}
+              renderSlide={(post) => <MediaCard key={post.slug} {...post} onOpen={setOpenSlug} />}
               showPagination={true}
               color="primary"
             />
@@ -251,6 +253,9 @@ function Home() {
         <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Partager votre témoignage">
           <TestimonialForm onClose={() => setModalOpen(false)} />
         </Modal>
+
+      {/* Article en modale, hors du carrousel (Swiper décalerait une modale placée dans une slide) */}
+      <MediaPostModal slug={openSlug} onClose={() => setOpenSlug(null)} />
 
       <ScrollToTop />
     </div>

@@ -260,7 +260,7 @@ sens-solidaire/
 
 ### Routes publiques
 
-`/`, `/missions`, `/missions/:slug`, `/lieux/:slug`, `/temoignages`, `/contact`, `/soutenir`, `/rapports-activite`, `/a-propos`, `/equipe`, `/notre-impact`, `/notre-impact/:slug`, `/medias-et-actualites`, `/medias/:slug`, `/education-sensibilisation` (texte complet d'un atelier en modale, plus de page détail depuis le 11 décembre), `/mentions-legales`, `/confidentialite`, `/cookies`.
+`/`, `/missions`, `/missions/:slug`, `/lieux/:slug`, `/temoignages`, `/contact`, `/soutenir`, `/rapports-activite`, `/a-propos`, `/equipe`, `/notre-impact`, `/notre-impact/:slug`, `/medias-et-actualites` (article complet en modale, plus de page `/medias/:slug` depuis le 11 décembre), `/education-sensibilisation` (texte complet d'un atelier en modale, plus de page détail depuis le 11 décembre), `/mentions-legales`, `/confidentialite`, `/cookies`.
 
 ### Routes dashboard
 
@@ -290,9 +290,9 @@ Schéma : `backend/prisma/schema.prisma`. Diagrammes Mermaid à jour dans `READM
 - **Thèmes de `MediaPost`** : pas de table, simples suggestions (`normalizeTheme` limite les doublons, majuscule imposée sur la 1re lettre côté serveur). Limite connue : impossible de corriger la casse d'un thème depuis le formulaire si ce post est le seul à l'utiliser → correction en SQL.
 - **Slug** : généré automatiquement, **jamais modifié** ensuite (un lien partagé reste valable). La cliente ne voit jamais le mot « slug » (« Adresse de la page »).
 - **Vidéos YouTube des articles** : `Media` avec `file_type = 'youtube'` et le lien dans `file_url` (pas de migration, `file_type` est un texte libre ; `video` reste réservé aux fichiers vidéo). Max 5 par article, lien validé des deux côtés.
-- **Page Éducation** : un seul type de section générique (`EducationSection`) que la cliente crée, ordonne (`display_order`) et masque. Photos et boutons d'une section dans `Media` (`entity_type 'education_section'`, `file_type 'image'` / `'link'`, `label` = texte du bouton). Tarif en texte libre, en euros **et** en francs suisses (`price_eur` / `price_chf`). Mise en page écrite dans le texte (ligne vide = paragraphe, « - » = puce) : `TexteMisEnForme`. Supprimer une section ne supprime pas ses cartes (`ON DELETE SET NULL`). Résumé d'une carte déduit du repère `---` (200 caractères max).
+- **Page Éducation** : un seul type de section générique (`EducationSection`) que la cliente crée, ordonne (`display_order`) et masque. Photos et boutons d'une section dans `Media` (`entity_type 'education_section'`, `file_type 'image'` / `'link'`, `label` = texte du bouton). Tarif en texte libre, en euros **et** en francs suisses (`price_eur` / `price_chf`). Mise en page écrite dans le texte (ligne vide = paragraphe, « - » = puce) : `TexteMisEnForme`. Supprimer une section ne supprime pas ses cartes (`ON DELETE SET NULL`). Aperçu d'une carte : 300 premiers caractères, coupés sur un mot (`cardPreview`, `utils/education.js`).
 - **Rattachement France / Suisse** (`enum Rattachement { FRANCE SUISSE COMMUN }`) sur `EducationSection`, `FieldAction`, `MediaPost` : colonne **facultative en base** (contenus anciens = « À renseigner » dans le dashboard), **obligatoire dans les formulaires** (2 cases « France » / « Suisse », les deux = `COMMUN` : `RattachementField`, `RattachementBadge`). Dans le dashboard on dit « Pays concerné » ; pour les actions terrain, à ne pas confondre avec les pays où le projet a été réalisé.
-- **Valeurs calculées à la lecture, non stockées** : résumé de carte (200 caractères pour les médias), temps de lecture (~200 mots/min).
+- **Valeurs calculées à la lecture, non stockées** : résumé de carte (300 caractères pour les médias), temps de lecture (~200 mots/min).
 - **Description courte** : marqueur `---` dans le texte long (`utils/shortDescription.js`, des deux côtés). Si le repère est trop loin, l'aperçu `ShortDescriptionPreview` avertit ; pour les actions terrain l'enregistrement est **bloqué** (sinon perte de texte).
 
 ### Deux comptes PostgreSQL (moindre privilège)

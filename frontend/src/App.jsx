@@ -49,7 +49,6 @@ const ImpactDetail = lazy(() => import('./pages/ImpactDetail'))
 // ── Pages Médias & Actualités ────────────────────────────────────────────
 // Articles publiés par l'association, listés puis détaillés.
 const MediaEtActualites = lazy(() => import('./pages/MediaEtActualites'))
-const MediaDetail = lazy(() => import('./pages/MediaDetail'))
 
 // ── Pages Éducation & Sensibilisation ────────────────────────────────────
 // Ateliers pédagogiques proposés aux écoles : texte complet d'un atelier en modale (plus de page détail).
@@ -126,7 +125,6 @@ function App() {
 
           {/* Médias & Actualités */}
           <Route path="/medias-et-actualites" element={<MediaEtActualites />} />
-          <Route path="/medias/:slug" element={<MediaDetail />} />
 
           {/* Éducation & Sensibilisation */}
           <Route path="/education-sensibilisation" element={<Education />} />
