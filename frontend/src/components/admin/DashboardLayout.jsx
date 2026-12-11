@@ -1,10 +1,12 @@
 // components/admin/DashboardLayout.jsx
-// Coquille du dashboard : Sidebar fixe (desktop) ou barre du haut (téléphone) + zone de contenu dynamique (<Outlet />).
+// Coquille du dashboard : barre latérale fixe (dès 1024px), menu à ouvrir (tablette) ou barre du haut (téléphone)
+// + zone de contenu dynamique (<Outlet />).
 
-import { Suspense } from 'react'
+import { Suspense, useState, useCallback } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import DashboardSidebar from './DashboardSidebar'
 import DashboardMobileNav from './DashboardMobileNav'
+import DashboardTabletBar from './DashboardTabletBar'
 import { mobileNavItems } from './dashboardNav'
 import PageLoader from '../ui/PageLoader'
 import useSEO from '../../hooks/useSEO'
@@ -19,6 +21,10 @@ function DashboardLayout() {
 
   const navigate = useNavigate()
   const { pathname } = useLocation()
+
+  // Menu de la tablette (768-1023px) : ouvert par le bouton de la barre du haut
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   // Pages prévues sur téléphone : celles de la barre mobile et leurs sous-pages (ex. /admin/medias/new).
   // Lien « end » (accueil /admin) : adresse exacte seulement, sinon toutes les pages /admin/… compteraient.
@@ -50,14 +56,15 @@ function DashboardLayout() {
   }
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-gray-50">
-      <DashboardSidebar onLogout={handleLogout} />
+    <div className="flex flex-col lg:flex-row min-h-screen bg-gray-50">
+      <DashboardSidebar onLogout={handleLogout} open={menuOpen} onClose={closeMenu} />
+      <DashboardTabletBar open={menuOpen} onOpen={() => setMenuOpen(true)} />
       <DashboardMobileNav onLogout={handleLogout} />
 
-      {/* md:ml-64 : compense la sidebar en position fixed (w-64) sur desktop.
-          Sur mobile, la sidebar est masquée donc pas de marge nécessaire.
+      {/* lg:ml-64 : compense la barre latérale fixe (w-64) dès 1024px.
+          Téléphone et tablette : barre du haut, pas de marge à gauche.
           p-4 sur mobile : plus de place pour le contenu sur un écran de 375 px. */}
-      <main className="flex-1 md:ml-64 p-4 md:p-8 min-w-0">
+      <main className="flex-1 lg:ml-64 p-4 md:p-8 min-w-0">
         {!isMobileReady && (
           <p className="md:hidden mb-4 p-3 text-sm text-dash-warning bg-dash-warning/10 border border-dash-warning/30 rounded-lg">
             Cette page est prévue pour un ordinateur. Sur téléphone, vous pouvez modérer les témoignages et publier des articles.

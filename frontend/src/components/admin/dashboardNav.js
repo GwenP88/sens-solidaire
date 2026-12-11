@@ -13,6 +13,9 @@ import {
   FiBookOpen,
 } from 'react-icons/fi'
 
+// id de la barre latérale : relie le bouton menu de la tablette (aria-controls) au menu qu'il ouvre
+export const SIDEBAR_ID = 'dashboard-sidebar'
+
 // Source unique de vérité pour la nav — modifier ici seulement.
 // Couleurs calées sur la maquette (chaque section a sa teinte propre).
 export const navItems = [

@@ -12,6 +12,7 @@
 //   imageType       : 'hero' | 'gallery' | 'card' | 'avatar' — tiers Sharp (voir storageService.js)
 //   showForceDisplay: true = affiche une case "Toujours afficher" par fichier (défaut : false)
 //   layout          : 'list' (défaut, une ligne par fichier) | 'grid' (grille 3 colonnes)
+//   gridCols        : colonnes de la grille en layout 'grid' (défaut : 3 dès 768px ; la Galerie passe 4 dès 1024px)
 //   allowReorder    : true = affiche les flèches ▲▼ (défaut : true — désactivé pour la galerie,
 //                     dont l'ordre d'affichage public est automatique, pas manuel)
 
@@ -31,6 +32,7 @@ function AdminFileUpload({
   showForceDisplay = false,
   showHeroSelector = false,
   layout = 'list',
+  gridCols = 'md:grid-cols-3',
   allowReorder = true,
   error,
 }) {
@@ -155,7 +157,7 @@ function AdminFileUpload({
     <div className="flex flex-col gap-3">
 
       {/* ── Liste des fichiers déjà uploadés ── */}
-      <div className={layout === 'grid' ? 'grid grid-cols-1 md:grid-cols-3 gap-4' : 'flex flex-col gap-3'}>
+      <div className={layout === 'grid' ? `grid grid-cols-1 ${gridCols} gap-4` : 'flex flex-col gap-3'}>
         {value.map((item, i) => (
           <div
             key={i}

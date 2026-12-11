@@ -158,3 +158,37 @@ describe('ProtectedRoute', () => {
     expect(screen.getByText('Dashboard')).toBeInTheDocument()
   })
 })
+
+// ── Menu de la tablette (768-1023px) ────────────────────────────────────────
+describe('menu tablette', () => {
+  const sidebar = () => document.getElementById('dashboard-sidebar')
+  const burger = () => screen.getByRole('button', { name: 'Ouvrir le menu' })
+
+  it('fermé au départ : barre latérale réservée à l’ordinateur (lg:flex), bouton relié au menu', () => {
+    renderLayoutAt('/admin/missions')
+    expect(sidebar().className).not.toContain('md:flex')
+    expect(sidebar().className).toContain('lg:flex')
+    expect(burger()).toHaveAttribute('aria-expanded', 'false')
+    expect(burger()).toHaveAttribute('aria-controls', 'dashboard-sidebar')
+  })
+
+  it('ouvert par le bouton menu, refermé par la croix', () => {
+    renderLayoutAt('/admin/missions')
+    fireEvent.click(burger())
+    expect(sidebar().className).toContain('md:flex')
+    expect(burger()).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer le menu' }))
+    expect(sidebar().className).not.toContain('md:flex')
+  })
+
+  it('refermé par la touche Échap et au choix d’une page', () => {
+    renderLayoutAt('/admin/missions')
+    fireEvent.click(burger())
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(sidebar().className).not.toContain('md:flex')
+
+    fireEvent.click(burger())
+    fireEvent.click(screen.getAllByRole('link', { name: 'Galerie' })[0])
+    expect(sidebar().className).not.toContain('md:flex')
+  })
+})
