@@ -260,7 +260,7 @@ sens-solidaire/
 
 ### Routes publiques
 
-`/`, `/missions`, `/missions/:slug`, `/lieux/:slug`, `/temoignages`, `/contact`, `/soutenir`, `/rapports-activite`, `/a-propos`, `/equipe`, `/notre-impact`, `/notre-impact/:slug`, `/medias-et-actualites`, `/medias/:slug`, `/education-sensibilisation`, `/education-sensibilisation/:slug`, `/mentions-legales`, `/confidentialite`, `/cookies`.
+`/`, `/missions`, `/missions/:slug`, `/lieux/:slug`, `/temoignages`, `/contact`, `/soutenir`, `/rapports-activite`, `/a-propos`, `/equipe`, `/notre-impact`, `/notre-impact/:slug`, `/medias-et-actualites`, `/medias/:slug`, `/education-sensibilisation` (texte complet d'un atelier en modale, plus de page détail depuis le 11 décembre), `/mentions-legales`, `/confidentialite`, `/cookies`.
 
 ### Routes dashboard
 

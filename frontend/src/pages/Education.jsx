@@ -14,6 +14,8 @@ import CTASection from '../components/ui/CTASection'
 
 // ── Composants UI
 import Button from '../components/ui/Button'
+import Section from '../components/ui/Section'
+import Modal from '../components/ui/Modal'
 import ScrollToTop from '../components/ui/ScrollToTop'
 import Carousel from '../components/ui/Carousel'
 import TexteMisEnForme from '../components/ui/TexteMisEnForme'
@@ -21,18 +23,13 @@ import AnchorNav from '../components/navigation/AnchorNav'
 
 // ── Composants métier
 import EducationCard from '../components/education/EducationCard'
+import { formatAudience, formatPublic } from '../utils/education'
 
 // ── Utils
 import SectionODD from '../components/ui/SectionODD'
-import { SECTION_AUDIENCE_OPTIONS } from '../utils/filters'
 
 // ── Référencement
 import useSEO from '../hooks/useSEO'
-
-// ── Public : codes enregistrés → libellés (« maternelle,college » → « École maternelle, Collège »)
-const AUDIENCE_LABELS = Object.fromEntries(SECTION_AUDIENCE_OPTIONS.map(o => [o.value, o.label]))
-const formatAudience = (codes) =>
-  (codes || '').split(',').map(c => AUDIENCE_LABELS[c.trim()]).filter(Boolean).join(', ')
 
 // ── Tarif sur la page générale : euros ET francs suisses (une seule fois s'ils sont identiques, ex. « Gratuit »)
 // Les pages /france et /suisse n'afficheront que leur devise.
@@ -45,10 +42,10 @@ const formatPrice = (eur, chf) => {
 const isExternal = (url) => /^https?:\/\//i.test(url) || url.startsWith('/uploads/')
 
 // ── Encadré « Informations pratiques » — n'affiche que ce qui est rempli
-function InfoSidebar({ section, bg }) {
+// buttons : boutons de la section SAUF le premier, placé à droite du titre
+function InfoSidebar({ section, buttons, bg }) {
   const audience = formatAudience(section.audience)
   const price = formatPrice(section.price_eur, section.price_chf)
-  const buttons = section.buttons || []
 
   if (!audience && !price && buttons.length === 0) return null
 
@@ -73,33 +70,62 @@ function InfoSidebar({ section, bg }) {
 
       {buttons.length > 0 && (
         <div className="flex flex-col gap-sm">
-          {buttons.map((button, i) => {
-            const variant = i === 0 ? 'primary' : 'secondary' // le premier bouton est mis en avant
-            return isExternal(button.file_url)
-              ? <Button key={button.id} href={button.file_url} label={button.label} variant={variant} fullWidth />
-              : <Button key={button.id} to={button.file_url} label={button.label} variant={variant} fullWidth />
-          })}
+          {/* Secondaires : le bouton mis en avant est celui du titre */}
+          {buttons.map((button) => isExternal(button.file_url)
+            ? <Button key={button.id} href={button.file_url} label={button.label} variant="secondary" fullWidth />
+            : <Button key={button.id} to={button.file_url} label={button.label} variant="secondary" fullWidth />
+          )}
         </div>
       )}
     </aside>
   )
 }
 
+// ── Modale « Lire la suite » d'une carte : texte complet + fiche PDF (remplace l'ancienne page détail)
+function EducationItemModal({ item, onClose }) {
+  // Codes de public des cartes (primaire, college_lycee…), différents de ceux des sections
+  const audience = item?.public ? formatPublic(item.public) : ''
+
+  return (
+    <Modal isOpen={Boolean(item)} onClose={onClose} title={item?.title}>
+      {item && (
+        <div className="flex flex-col gap-md">
+          <p className="text-eyebrow text-accent-2 text-center mb-0">
+            {item.type}{audience && ` — ${audience}`}
+          </p>
+          <TexteMisEnForme texte={item.content} />
+          {item.external_url && (
+            <div className="flex justify-center">
+              <Button href={item.external_url} label="Télécharger la fiche (PDF) ↓" variant="primary" />
+            </div>
+          )}
+        </div>
+      )}
+    </Modal>
+  )
+}
+
 // ── Une section de la page — même mise en page pour toutes, les fonds alternent
+// Le 1er bouton de la section se place à droite du titre (composant Section), les suivants dans l'encadré.
 function EducationSection({ section, index }) {
   const isEven = index % 2 === 0
   const bg = isEven ? 'bg-surface' : 'bg-surface-mid'
   const sidebarBg = isEven ? 'bg-surface-mid' : 'bg-surface'
   const images = section.images || []
   const items = section.items || []
+  const [firstButton, ...otherButtons] = section.buttons || []
+
+  // Carte dont le texte complet est affiché (null = modale fermée)
+  const [openItem, setOpenItem] = useState(null)
+
+  const cta = firstButton && {
+    label: firstButton.label,
+    href: firstButton.file_url,
+    target: isExternal(firstButton.file_url) ? '_blank' : undefined,
+  }
 
   return (
-    <section id={section.slug} className={`padding-y padding-x ${bg}`}>
-
-      <div className="flex flex-col gap-sm mb-8">
-        {section.eyebrow && <p className="text-eyebrow text-accent-2">{section.eyebrow}</p>}
-        <h2 className="h2-style text-primary">{section.title}</h2>
-      </div>
+    <Section id={section.slug} bg={bg} eyebrow={section.eyebrow} title={section.title} cta={cta}>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
         {/* Texte — 2/3 */}
@@ -107,7 +133,7 @@ function EducationSection({ section, index }) {
           <TexteMisEnForme texte={section.content} />
         </div>
         {/* Informations pratiques — 1/3 */}
-        <InfoSidebar section={section} bg={sidebarBg} />
+        <InfoSidebar section={section} buttons={otherButtons} bg={sidebarBg} />
       </div>
 
       {/* Cartes (ateliers…) */}
@@ -117,10 +143,13 @@ function EducationSection({ section, index }) {
             items={items}
             showPagination={true}
             color="primary"
-            renderSlide={(item) => <EducationCard item={item} />}
+            renderSlide={(item) => <EducationCard item={item} onReadMore={setOpenItem} />}
           />
         </div>
       )}
+
+      {/* Une seule modale par section, hors du carrousel */}
+      <EducationItemModal item={openItem} onClose={() => setOpenItem(null)} />
 
       {/* Photos */}
       {images.length > 0 && (
@@ -139,7 +168,7 @@ function EducationSection({ section, index }) {
         </div>
       )}
 
-    </section>
+    </Section>
   )
 }
 

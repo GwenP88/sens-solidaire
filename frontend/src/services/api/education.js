@@ -7,18 +7,11 @@ import { API_URL, authFetch } from './client.js'
 
 // ── SECTIONS DE LA PAGE ──────────────────────────────────────────────────
 // Sections visibles dans l'ordre choisi, avec leurs cards, photos (images) et boutons (buttons).
-export const fetchEducationSections = async () => {
-  const response = await fetch(`${API_URL}/education-sections`)
+// rattachement : 'FRANCE' | 'SUISSE' → sections d'une page pays (tâche 172E)
+export const fetchEducationSections = async (rattachement = null) => {
+  const query = rattachement ? `?rattachement=${encodeURIComponent(rattachement)}` : ''
+  const response = await fetch(`${API_URL}/education-sections${query}`)
   if (!response.ok) throw new Error("Impossible de charger la page Éducation. Vérifiez votre connexion ou réessayez.")
-  return await response.json()
-}
-
-// ── CARDS (ateliers…) ────────────────────────────────────────────────────
-
-// Récupère une card complète par son slug (page détail)
-export const fetchEducationItemBySlug = async (slug) => {
-  const response = await fetch(`${API_URL}/education-items/${slug}`)
-  if (!response.ok) throw new Error(`Atelier introuvable (slug : ${slug})`)
   return await response.json()
 }
 

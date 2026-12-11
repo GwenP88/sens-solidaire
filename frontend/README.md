@@ -67,8 +67,7 @@ frontend/
 | `/notre-impact/:slug` | Détail d'une action terrain |
 | `/medias-et-actualites` | Médias et actualités |
 | `/medias/:slug` | Détail d'un article |
-| `/education-sensibilisation` | Éducation et sensibilisation |
-| `/education-sensibilisation/:slug` | Détail d'une carte (atelier…) |
+| `/education-sensibilisation` | Éducation et sensibilisation (texte complet d'un atelier en modale) |
 | `/a-propos` | À propos |
 | `/equipe` | Équipe et délégations |
 | `/rapports-activite` | Rapports d'activité |

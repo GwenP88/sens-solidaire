@@ -52,9 +52,12 @@ const MediaEtActualites = lazy(() => import('./pages/MediaEtActualites'))
 const MediaDetail = lazy(() => import('./pages/MediaDetail'))
 
 // ── Pages Éducation & Sensibilisation ────────────────────────────────────
-// Ateliers pédagogiques proposés aux écoles, listés puis détaillés.
+// Ateliers pédagogiques proposés aux écoles : texte complet d'un atelier en modale (plus de page détail).
 const Education = lazy(() => import('./pages/Education'))
-const EducationDetail = lazy(() => import('./pages/EducationDetail'))
+
+// ── Pages pays (financeurs, tâche 172E) ──────────────────────────────────
+// Une seule page, réglée par le pays : contenus du pays + contenus communs. Pas dans le menu (lien envoyé aux financeurs).
+const PagePays = lazy(() => import('./pages/PagePays'))
 
 // ── Pages admin — sans Navbar ni Footer ──────────────────────────────────
 // Dashboard de gestion de contenu, protégé par ProtectedRoute (JWT requis).
@@ -126,7 +129,9 @@ function App() {
 
           {/* Éducation & Sensibilisation */}
           <Route path="/education-sensibilisation" element={<Education />} />
-          <Route path="/education-sensibilisation/:slug" element={<EducationDetail />} />
+          {/* key : React repart de zéro en passant d'un pays à l'autre (listes non mélangées) */}
+          <Route path="/france" element={<PagePays key="FRANCE" pays="FRANCE" />} />
+          <Route path="/suisse" element={<PagePays key="SUISSE" pays="SUISSE" />} />
 
           {/* Pages légales */}
           <Route path="/mentions-legales" element={<MentionsLegales />} />

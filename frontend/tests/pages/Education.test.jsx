@@ -1,7 +1,8 @@
 // tests/pages/Education.test.jsx
-// Page publique /education-sensibilisation : sections venues du dashboard, menu d'ancres généré, encadré « Informations pratiques » (tâche 172).
+// Page publique /education-sensibilisation : sections venues du dashboard, menu d'ancres généré, encadré « Informations pratiques » (tâche 172),
+// bouton principal à côté du titre, cartes atelier (fiche PDF, texte complet en modale).
 
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import Education from '../../src/pages/Education'
@@ -25,7 +26,18 @@ vi.mock('../../src/services/api', () => ({
         { id: 11, label: 'Nous contacter', file_url: '/contact' },
       ],
     }),
-    section(2, 'Ateliers scolaires', { price_eur: 'Gratuit', price_chf: 'gratuit' }),
+    section(2, 'Ateliers scolaires', {
+      price_eur: 'Gratuit', price_chf: 'gratuit',
+      items: [
+        // Carte avec fiche PDF et texte plus long que le résumé → « Lire la suite »
+        { id: 20, slug: 'atelier-foret', title: 'Atelier forêt', type: 'Atelier', public: 'primaire',
+          description: 'Résumé forêt.', content: 'Résumé forêt.\n\nSuite complète du texte forêt.',
+          external_url: 'https://exemple.org/fiche-foret.pdf' },
+        // Carte sans PDF et sans texte en plus → aucun lien
+        { id: 21, slug: 'atelier-mer', title: 'Atelier mer', type: 'Atelier', public: 'primaire',
+          description: 'Résumé mer.', content: 'Résumé mer.', external_url: null },
+      ],
+    }),
   ])),
 }))
 
@@ -72,5 +84,31 @@ describe('Page Éducation & sensibilisation', () => {
     const internal = screen.getByRole('link', { name: 'Nous contacter' })
     expect(internal).toHaveAttribute('href', '/contact')
     expect(internal).not.toHaveAttribute('target')
+  })
+
+  it('1er bouton à côté du titre, les suivants dans « Informations pratiques »', async () => {
+    renderPage()
+    const first = await screen.findByRole('link', { name: "S'inscrire" })
+    expect(first.closest('aside')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Nous contacter' }).closest('aside')).not.toBeNull()
+  })
+
+  it('carte atelier : fiche PDF en nouvel onglet, « Lire la suite » seulement s\'il y a plus que le résumé', async () => {
+    renderPage()
+    const pdf = await screen.findAllByRole('link', { name: /Télécharger la fiche/ })
+    expect(pdf[0]).toHaveAttribute('href', 'https://exemple.org/fiche-foret.pdf')
+    expect(pdf[0]).toHaveAttribute('target', '_blank')
+    // Swiper peut dupliquer les slides : on compte les cartes distinctes par leur texte
+    expect(screen.getAllByRole('button', { name: /Lire la suite/ }).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Suite complète du texte forêt.')).toBeNull()
+  })
+
+  it('« Lire la suite » ouvre la modale avec le texte complet, sans changer de page', async () => {
+    renderPage()
+    const [readMore] = await screen.findAllByRole('button', { name: /Lire la suite/ })
+    fireEvent.click(readMore)
+    const dialog = screen.getByRole('dialog', { name: 'Atelier forêt' })
+    expect(within(dialog).getByText('Suite complète du texte forêt.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('link', { name: /Télécharger la fiche/ })).toHaveAttribute('target', '_blank')
   })
 })
