@@ -24,7 +24,9 @@ function EducationGalleryEditor({ domaineSelect }) {
   const [sectionId, setSectionId] = useState('')
 
   const [photos, setPhotos] = useState([])
-  const [loadingPhotos, setLoadingPhotos] = useState(false)
+  // Section dont les photos sont chargées : tant qu'elle diffère de la section choisie, l'éditeur
+  // reste masqué (sinon « Enregistrer » enverrait une liste vide ou celle d'une autre section → photos effacées)
+  const [loadedFor, setLoadedFor] = useState(null)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState(null)
 
@@ -43,15 +45,14 @@ function EducationGalleryEditor({ domaineSelect }) {
   useEffect(() => {
     if (!sectionId) return
     let cancelled = false
-    setLoadingPhotos(true)
-    setMessage(null)
     fetchAdminEducationSectionById(sectionId)
       .then(section => {
         if (cancelled) return
         setPhotos((section.images || []).map(m => ({ file_url: m.file_url, label: m.label || '' })))
+        setLoadedFor(sectionId)
+        setMessage(null)
       })
       .catch(err => { if (!cancelled) setMessage({ type: 'error', text: err.message }) })
-      .finally(() => { if (!cancelled) setLoadingPhotos(false) })
     return () => { cancelled = true }
   }, [sectionId])
 
@@ -103,7 +104,7 @@ function EducationGalleryEditor({ domaineSelect }) {
         <p className="text-dash-legend text-sm italic">Aucune section pour le moment. Créez d'abord une section dans « Éducation ».</p>
       ) : sectionId && (
         <div className="flex flex-col gap-4">
-          {loadingPhotos ? (
+          {loadedFor !== sectionId ? (
             <p className="text-dash-legend text-sm italic">Chargement des photos...</p>
           ) : (
             <>

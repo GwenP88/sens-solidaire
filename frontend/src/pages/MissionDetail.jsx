@@ -19,6 +19,7 @@ import HeroPage from '../components/layout/HeroPage'
 
 // ── Composants UI
 import Carousel from '../components/ui/Carousel'
+import GaleriePhotos from '../components/ui/GaleriePhotos'
 import Button from '../components/ui/Button'
 import AnchorNav from '../components/navigation/AnchorNav'
 import ScrollToTop from '../components/ui/ScrollToTop'
@@ -557,22 +558,10 @@ function MissionDetail() {
       {/* ── Galerie photos — masquée s'il n'y a aucune photo ── */}
       {galleryImages.length > 0 && (
         <section id="galerie" className={`padding-y padding-x ${sectionBg['galerie']}`}>
-          <h2 className="h2-style text-primary">Plongez dans l'aventure</h2>
-          <p className="text-body text-primary/60 mb-8">
-            Explorez la mission à travers les images de nos volontaires et découvrez l'environnement, les projets et les expériences qui vous attendent sur le terrain.
-          </p>
-          <Carousel
-            items={galleryImages}
-            showPagination={true}
-            color="primary"
-            renderSlide={(item) => (
-              <img
-                loading="lazy"
-                src={item.file_url}
-                alt={item.label || ''}
-                className="w-full h-56 object-cover rounded-xl"
-              />
-            )}
+          <GaleriePhotos
+            images={galleryImages}
+            title="Plongez dans l'aventure"
+            subtitle="Explorez la mission à travers les images de nos volontaires et découvrez l'environnement, les projets et les expériences qui vous attendent sur le terrain."
           />
         </section>
       )}

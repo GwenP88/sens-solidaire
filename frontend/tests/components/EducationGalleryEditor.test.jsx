@@ -52,6 +52,19 @@ describe('EducationGalleryEditor', () => {
     ])
   })
 
+  it("pas de bouton « Enregistrer » tant que les photos de la section ne sont pas chargées (sinon elles seraient effacées)", async () => {
+    let deliver
+    fetchAdminEducationSectionById.mockReturnValue(new Promise(resolve => { deliver = resolve }))
+    render(<EducationGalleryEditor />)
+
+    await screen.findByRole('option', { name: 'Ateliers scolaires' })
+    expect(screen.queryByRole('button', { name: 'Enregistrer les photos' })).toBeNull()
+    expect(screen.getByText('Chargement des photos...')).toBeInTheDocument()
+
+    deliver(SECTION)
+    expect(await screen.findByRole('button', { name: 'Enregistrer les photos' })).toBeInTheDocument()
+  })
+
   it('erreur du serveur : message affiché à la cliente', async () => {
     updateEducationSectionPhotos.mockRejectedValue(new Error("Échec de l'enregistrement des photos."))
     render(<EducationGalleryEditor />)

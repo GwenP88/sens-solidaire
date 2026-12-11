@@ -18,6 +18,7 @@ import Section from '../components/ui/Section'
 import Modal from '../components/ui/Modal'
 import ScrollToTop from '../components/ui/ScrollToTop'
 import Carousel from '../components/ui/Carousel'
+import GaleriePhotos from '../components/ui/GaleriePhotos'
 import TexteMisEnForme from '../components/ui/TexteMisEnForme'
 import AnchorNav from '../components/navigation/AnchorNav'
 
@@ -149,20 +150,14 @@ function EducationSection({ section, index }) {
       {/* Une seule modale par section, hors du carrousel */}
       <EducationItemModal item={openItem} onClose={() => setOpenItem(null)} />
 
-      {/* Photos */}
+      {/* Photos (gérées dans la page Galerie du dashboard) — h3 : la section a déjà son titre h2 */}
       {images.length > 0 && (
-        <div className="flex flex-col gap-sm mt-10">
-          <h3 className="h3-style text-primary mb-0">En images</h3>
-          <Carousel
-            items={images}
-            showPagination={true}
-            color="primary"
-            renderSlide={(image) => (
-              // Hauteur qui suit la largeur des photos : moins étirées sur grand écran (plus de 1440 px)
-              <div className="w-full h-56 lg:h-64 min-[1440px]:h-80 min-[1800px]:h-96 overflow-hidden rounded-xl">
-                <img loading="lazy" src={image.file_url} alt={image.label || ''} className="w-full h-full object-cover" />
-              </div>
-            )}
+        <div className="mt-16">
+          <GaleriePhotos
+            images={images}
+            headingLevel="h3"
+            title="Apprendre et agir ensemble"
+            subtitle="Découvrez en images comment les élèves et les équipes éducatives s'engagent pour l'environnement et la solidarité."
           />
         </div>
       )}
