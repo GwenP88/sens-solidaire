@@ -276,16 +276,16 @@ function GaleriePage() {
   // ── Domaine Éducation : filtres (Domaine · Section) et photos par section dans un composant dédié ──
   if (!isMissions) {
     return (
-      <div className="max-w-4xl mx-auto py-10">
-        <h1 className="font-heading font-bold text-2xl text-dash-title mb-8">Galeries photos</h1>
+      <div>
+        <h1 className="font-heading font-bold text-2xl text-dash-title mb-4">Galeries photos</h1>
         <EducationGalleryEditor domaineSelect={domaineSelect} />
       </div>
     )
   }
 
   return (
-    <div className="max-w-4xl mx-auto py-10">
-      <h1 className="font-heading font-bold text-2xl text-dash-title mb-8">Galeries photos</h1>
+    <div>
+      <h1 className="font-heading font-bold text-2xl text-dash-title mb-4">Galeries photos</h1>
 
       {/* ── Filtres : Domaine · Type · Pays, sur une ligne ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">

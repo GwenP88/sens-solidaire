@@ -187,7 +187,7 @@ Ce qui a été fait (✅), semaine par semaine, puis ce qui reste à faire, dans
 - ✅ 189 · Tous les appels HTTP passent par `services/api`
 - ✅ 190 · Messages d'erreur de saisie conservés en production
 - ✅ 222 · Arbitrages de l'audit du 7 décembre intégrés à la documentation
-- ✅ 191 · Revue de code, étapes A, B, C1, C2, C4, C5 et D : en-têtes, icônes, blocs de la page Missions, modales de pause et de suppression harmonisées, hook `useAdminForm`, même réaction des formulaires en cas d'échec, code mort et dépendances inutiles retirés
+- ✅ 191 · Revue de code, étapes A, B, C1, C2, C4, C5, D et E : en-têtes, icônes, blocs de la page Missions, modales de pause et de suppression harmonisées, hook `useAdminForm`, même réaction des formulaires en cas d'échec, code mort et dépendances inutiles retirés, 4 plus gros fichiers découpés (page mission, page Missions, Témoignages et rapports, formulaire mission)
 - ✅ Galerie du dashboard ouverte sur tous les types et tous les pays
 - ✅ Publications (médias et actualités) : date limitée au mois et à l'année, affichée « mars 2026 »
 - ✅ Envoi de fichiers du dashboard par glisser-déposer (tous les formulaires, la Galerie et les fenêtres de modification)
@@ -202,9 +202,6 @@ Ce qui a été fait (✅), semaine par semaine, puis ce qui reste à faire, dans
 ### Avant la mise en ligne
 
 Les tâches qui attendent Delphine ne bloquent pas les autres.
-
-**À terminer cette semaine**
-- 191 · Revue de code, étapes E (découper les fichiers de plus de 400 lignes) et F (en-têtes raccourcis à 1-2 lignes)
 
 **Migrations et photos**
 - 211 · Dérive des migrations : migration et table `ServiceCiviqueDestination` absentes du dépôt, à régler sans destruction, méthode validée par Gwen avant exécution. Avant toute nouvelle migration
@@ -265,6 +262,7 @@ Les tâches qui attendent Delphine ne bloquent pas les autres.
 - 142 · Surveillance : disponibilité, sauvegardes, disque, certificat ; alertes reçues aussi par l'association
 - 216 · `/api/health` vérifie aussi la base
 - 219 · Documentation de transmission (installation, déploiement, migrations, sauvegardes, incidents)
+- 191 · Revue de code, étape F (décidée le 11 décembre : à faire à la fin) : relire tous les fichiers, en-têtes et documents pour qu'ils soient utiles, clairs et courts, afin que n'importe quel développeur puisse reprendre le site
 - 144 · Guide utilisateur du dashboard (PDF)
 - 145 · Remise des accès à la cliente
 
