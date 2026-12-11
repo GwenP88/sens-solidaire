@@ -116,7 +116,7 @@ function EducationGalleryEditor({ domaineSelect }) {
                 imageType="gallery"
                 showLabel={true}
                 layout="grid"
-                gridCols="md:grid-cols-3 lg:grid-cols-4" // 4 photos par ligne dès 1024px
+                gridCols="md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" // 2 colonnes dès 768px, 3 dès 1024px, 4 dès 1440px
                 helperText={`Formats : JPG, JPEG, PNG, WEBP, AVIF, SVG. ${MAX_PHOTOS} photos au maximum. Elles s'affichent dans le carrousel « En images » sous la section.`}
               />
               <button

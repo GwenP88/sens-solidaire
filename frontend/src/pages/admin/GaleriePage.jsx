@@ -349,7 +349,7 @@ function GaleriePage() {
                 showLabel={true}
                 showForceDisplay={true}
                 layout="grid"
-                gridCols="md:grid-cols-3 lg:grid-cols-4" // 4 photos par ligne dès 1024px
+                gridCols="md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" // 2 colonnes dès 768px, 3 dès 1024px, 4 dès 1440px
                 allowReorder={false}
                 helperText="Formats : JPG, JPEG, PNG, WEBP, AVIF, SVG. Cochez « Toujours afficher » pour qu’une photo reste visible sur le site. Sinon, les 10 photos les plus récentes sont affichées automatiquement."
               />
@@ -383,7 +383,7 @@ function GaleriePage() {
           ) : allPhotos.length === 0 ? (
             <p className="text-dash-legend text-sm italic">Aucune photo pour le moment.</p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
               {allPhotos.map((photo) => (
                 <div key={photo.file_url} className="flex flex-col gap-2 border border-gray-200 rounded-lg p-3">
                   <img src={photo.file_url} alt="" className="w-full h-32 object-cover rounded" />

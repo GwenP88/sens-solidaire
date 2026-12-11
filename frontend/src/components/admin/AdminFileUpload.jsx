@@ -12,7 +12,7 @@
 //   imageType       : 'hero' | 'gallery' | 'card' | 'avatar' — tiers Sharp (voir storageService.js)
 //   showForceDisplay: true = affiche une case "Toujours afficher" par fichier (défaut : false)
 //   layout          : 'list' (défaut, une ligne par fichier) | 'grid' (grille 3 colonnes)
-//   gridCols        : colonnes de la grille en layout 'grid' (défaut : 3 dès 768px ; la Galerie passe 4 dès 1024px)
+//   gridCols        : colonnes de la grille en layout 'grid' (défaut : 3 dès 768px ; la Galerie : 2 / 3 / 4 colonnes à 768 / 1024 / 1440px)
 //   allowReorder    : true = affiche les flèches ▲▼ (défaut : true — désactivé pour la galerie,
 //                     dont l'ordre d'affichage public est automatique, pas manuel)
 
