@@ -1,8 +1,9 @@
 // ButtonLinksField.jsx
-// Saisie des boutons d'une section Éducation (tâche 172A) : texte + lien OU document importé, 3 au maximum — même présentation que YouTubeLinksField.
+// Saisie des boutons d'une section Éducation : choix lien / document + texte, puis lien ou document importé ; 2 au maximum, avec aperçu.
 
 import { IconDelete } from '../../utils/icons'
 import AdminFileUpload from './AdminFileUpload'
+import Button from '../ui/Button'
 import { isValidButtonUrl } from '../../utils/validation'
 
 const inputClass = 'border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-dash-action/30 w-full'
@@ -13,12 +14,15 @@ const KINDS = [
   { value: 'document', label: 'Document à importer' },
 ]
 
+// Rôle de chaque bouton sur le site (même ordre que l'encadré « Informations pratiques »)
+const ROLES = ['Bouton principal (orange)', 'Bouton secondaire (bleu)']
+
 // Props :
 //   value    : [{ label, url, kind: 'link' | 'document' }]
 //   onChange : (nouvelleListe) => void
 //   max      : nombre maximum de boutons (même limite que le serveur)
 //   error    : message affiché sous la liste
-function ButtonLinksField({ value, onChange, max = 3, error }) {
+function ButtonLinksField({ value, onChange, max = 2, error }) {
   const updateRow = (index, changes) =>
     onChange(value.map((row, i) => (i === index ? { ...row, ...changes } : row)))
 
@@ -26,89 +30,96 @@ function ButtonLinksField({ value, onChange, max = 3, error }) {
 
   const addRow = () => onChange([...value, { label: '', url: '', kind: 'link' }])
 
+  // Aperçu : seulement les boutons qui ont un texte
+  const preview = value.filter(row => row.label.trim())
+
   return (
     <div className="flex flex-col gap-3">
       {value.map((row, i) => {
         const isInvalid = row.kind === 'link' && row.url.trim() !== '' && !isValidButtonUrl(row.url)
+        const labelId = `bouton-${i}-texte`
 
         return (
-          <div key={i} className="flex flex-col sm:flex-row gap-3 p-3 bg-white border border-gray-200 rounded-lg">
-            <div className="flex-1 flex flex-col gap-3 min-w-0">
+          <div key={i} className="flex flex-col gap-3 p-3 bg-white border border-gray-200 rounded-lg">
 
-              <label className="flex flex-col gap-1 text-sm font-medium text-dash-text">
-                <span>
-                  Texte du bouton
-                  {i === 0 && <span className="text-dash-legend font-normal text-xs ml-1">(premier bouton : mis en avant, en orange)</span>}
-                </span>
+            {/* En-tête : rôle du bouton + corbeille */}
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-dash-legend">{ROLES[i] || `Bouton ${i + 1}`}</p>
+              <button
+                type="button"
+                onClick={() => removeRow(i)}
+                className="p-1.5 text-dash-legend hover:text-dash-danger hover:bg-dash-danger/10 rounded"
+                aria-label="Retirer ce bouton"
+                title="Retirer ce bouton"
+              >
+                <IconDelete size={16} />
+              </button>
+            </div>
+
+            {/* Ligne 1 : le bouton mène à… (cases) + texte du bouton — côte à côte dès la tablette */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:items-end">
+              <fieldset className="flex flex-col gap-1">
+                <legend className="text-sm font-medium text-dash-text mb-1">Le bouton mène à</legend>
+                <div className="flex flex-wrap gap-x-4 gap-y-2 py-2">
+                  {KINDS.map(kind => (
+                    <label key={kind.value} className="flex items-center gap-2 text-sm text-dash-text cursor-pointer">
+                      <input
+                        type="radio"
+                        name={`bouton-${i}-type`}
+                        checked={row.kind === kind.value}
+                        // Changer de choix vide le lien précédent (un lien de page n'est pas un document)
+                        onChange={() => updateRow(i, { kind: kind.value, url: '' })}
+                        className="w-4 h-4 accent-dash-action"
+                      />
+                      {kind.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className="flex flex-col gap-1">
+                <label htmlFor={labelId} className="text-sm font-medium text-dash-text">Texte du bouton</label>
                 <input
+                  id={labelId}
                   type="text"
                   value={row.label}
                   onChange={e => updateRow(i, { label: e.target.value })}
-                  placeholder="ex. : Nous contacter"
+                  placeholder={row.kind === 'document' ? 'ex. : Télécharger le programme' : "ex. : S'inscrire au programme"}
                   className={inputClass}
                 />
-              </label>
-
-              {/* Choix : lien ou document — changer de choix vide le lien précédent */}
-              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Le bouton mène à">
-                {KINDS.map(kind => (
-                  <button
-                    key={kind.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={row.kind === kind.value}
-                    onClick={() => row.kind !== kind.value && updateRow(i, { kind: kind.value, url: '' })}
-                    className={`px-3 py-1.5 text-xs rounded-full border transition-colors ${
-                      row.kind === kind.value
-                        ? 'bg-dash-action text-white border-dash-action'
-                        : 'border-gray-300 text-dash-legend hover:border-dash-action hover:text-dash-action'
-                    }`}
-                  >
-                    {kind.label}
-                  </button>
-                ))}
               </div>
-
-              {row.kind === 'link' ? (
-                <label className="flex flex-col gap-1 text-sm font-medium text-dash-text">
-                  Lien du bouton
-                  <input
-                    type="text"
-                    value={row.url}
-                    onChange={e => updateRow(i, { url: e.target.value })}
-                    placeholder="ex. : https://www.eco-ecole.org"
-                    className={`${inputClass} ${isInvalid ? 'border-red-400' : ''}`}
-                  />
-                  <span className="text-xs text-dash-legend font-normal">
-                    Pour un autre site : copiez l'adresse complète depuis votre navigateur. Pour une page de ce site : commencez par « / » (ex. : /contact).
-                  </span>
-                  {isInvalid && (
-                    <span className="text-xs text-red-500 font-normal">
-                      Ce lien n'est pas reconnu. L'adresse d'un autre site commence par https://
-                    </span>
-                  )}
-                </label>
-              ) : (
-                <AdminFileUpload
-                  value={row.url ? [{ file_url: row.url, label: '' }] : []}
-                  onChange={(files) => updateRow(i, { url: files[0]?.file_url || '' })}
-                  accept="application/pdf"
-                  maxFiles={1}
-                  showLabel={false}
-                  helperText="Document au format PDF, 20 Mo maximum."
-                />
-              )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => removeRow(i)}
-              className="self-end sm:self-start p-2.5 text-dash-legend hover:text-dash-danger hover:bg-dash-danger/10 rounded"
-              aria-label="Retirer ce bouton"
-              title="Retirer ce bouton"
-            >
-              <IconDelete size={16} />
-            </button>
+            {/* Ligne 2 : le lien à copier-coller, ou le document à importer */}
+            {row.kind === 'link' ? (
+              <label className="flex flex-col gap-1 text-sm font-medium text-dash-text">
+                Lien du bouton
+                <input
+                  type="text"
+                  value={row.url}
+                  onChange={e => updateRow(i, { url: e.target.value })}
+                  placeholder="ex. : https://www.eco-ecole.org"
+                  className={`${inputClass} ${isInvalid ? 'border-red-400' : ''}`}
+                />
+                <span className="text-xs text-dash-legend font-normal">
+                  Pour un autre site : copiez l'adresse complète depuis votre navigateur. Pour une page de ce site : commencez par « / » (ex. : /soutenir).
+                </span>
+                {isInvalid && (
+                  <span className="text-xs text-red-500 font-normal">
+                    Ce lien n'est pas reconnu. L'adresse d'un autre site commence par https://
+                  </span>
+                )}
+              </label>
+            ) : (
+              <AdminFileUpload
+                value={row.url ? [{ file_url: row.url, label: '' }] : []}
+                onChange={(files) => updateRow(i, { url: files[0]?.file_url || '' })}
+                accept="application/pdf"
+                maxFiles={1}
+                showLabel={false}
+                helperText="Document au format PDF, 20 Mo maximum."
+              />
+            )}
           </div>
         )
       })}
@@ -124,6 +135,19 @@ function ButtonLinksField({ value, onChange, max = 3, error }) {
       )}
 
       {error && <span className="text-xs text-red-500">{error}</span>}
+
+      {/* Aperçu : rendu du site public (encadré « Informations pratiques »), boutons non cliquables */}
+      {preview.length > 0 && (
+        <div className="flex flex-col gap-2 mt-2" aria-label="Aperçu des boutons">
+          <p className="text-xs font-medium text-dash-legend">Aperçu sur le site</p>
+          <div className="bg-surface-mid rounded-2xl p-6 flex flex-col gap-sm max-w-xs" aria-hidden="true">
+            {preview.map((row, i) => (
+              // disabled : ni cliquable ni atteignable au clavier (simple image du rendu)
+              <Button key={i} label={row.label} variant={i === 0 ? 'primary' : 'secondary'} fullWidth disabled className="pointer-events-none" />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

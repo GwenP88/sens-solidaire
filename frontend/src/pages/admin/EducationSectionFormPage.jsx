@@ -17,9 +17,6 @@ import AnchorNav from '../../components/navigation/AnchorNav'
 import { isValidButtonUrl } from '../../utils/validation'
 import { SECTION_AUDIENCE_OPTIONS } from '../../utils/filters'
 
-// Bouton proposé d'office à la création : la plupart des sections invitent à prendre contact
-const DEFAULT_BUTTONS = [{ label: 'Nous contacter', url: '/contact', kind: 'link' }]
-
 const EMPTY_FORM = {
   eyebrow: '',
   title: '',
@@ -29,7 +26,7 @@ const EMPTY_FORM = {
   price_chf: '',
   price_detail: '',
   photos: [],       // [{ file_url, label }] — carrousel « En images »
-  buttons: DEFAULT_BUTTONS,
+  buttons: [],      // « Nous contacter » est affiché d'office à côté du titre : pas besoin de l'ajouter ici
   rattachement: null,
 }
 
@@ -240,9 +237,9 @@ function EducationSectionFormPage() {
           />
 
           <div className="flex flex-col gap-1">
-            <p className="text-sm font-medium text-dash-text">Boutons</p>
+            <p className="text-sm font-medium text-dash-text">Boutons (facultatif)</p>
             <p className="text-xs text-dash-legend -mt-0.5 mb-1">
-              Jusqu'à 3 boutons, affichés en bas de l'encadré. Un bouton peut mener à une page, à un autre site ou à un document (plaquette, programme…).
+              Jusqu'à 2 boutons, affichés en bas de l'encadré. Un bouton peut mener à une page, à un autre site ou à un document (plaquette, programme…). Le bouton « Nous contacter » s'affiche déjà à côté du titre de chaque section : inutile de l'ajouter.
             </p>
             <ButtonLinksField
               value={formData.buttons}

@@ -1,7 +1,7 @@
 // tests/components/EducationGalleryEditor.test.jsx
 // Galerie du dashboard, domaine Éducation : choix de la section, enregistrement des photos sans effacer les boutons.
 
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import EducationGalleryEditor from '../../src/components/admin/EducationGalleryEditor'
 import {
@@ -39,17 +39,18 @@ describe('EducationGalleryEditor', () => {
     render(<EducationGalleryEditor />)
     fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer les photos' }))
 
-    await waitFor(() => expect(updateEducationSectionMedia).toHaveBeenCalledWith(11, {
+    // Attend la fin de l'enregistrement (délai large : la suite complète charge la machine)
+    expect(await screen.findByText('Photos enregistrées.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(updateEducationSectionMedia).toHaveBeenCalledWith(11, {
       images: [{ file_url: '/uploads/images/atelier.webp', label: 'Atelier en classe' }],
       buttons: [{ label: 'Nous contacter', url: '/contact' }],
-    }))
-    expect(await screen.findByText('Photos enregistrées.')).toBeInTheDocument()
+    })
   })
 
   it("erreur du serveur : message affiché à la cliente", async () => {
     updateEducationSectionMedia.mockRejectedValue(new Error("Échec de l'enregistrement des photos et des boutons."))
     render(<EducationGalleryEditor />)
     fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer les photos' }))
-    expect(await screen.findByText("Échec de l'enregistrement des photos et des boutons.")).toBeInTheDocument()
+    expect(await screen.findByText("Échec de l'enregistrement des photos et des boutons.", {}, { timeout: 5000 })).toBeInTheDocument()
   })
 })

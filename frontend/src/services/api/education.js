@@ -18,7 +18,7 @@ export const fetchEducationSections = async (rattachement = null) => {
 // ═══ ADMIN — protégé par JWT via authFetch (dashboard) ═════════════════════
 
 // ── Utilitaire local : requête admin + message d'erreur du serveur ───────
-// Le serveur renvoie un message écrit pour la cliente (ex. « Ajoutez au maximum 3 boutons. ») :
+// Le serveur renvoie un message écrit pour la cliente (ex. « Ajoutez au maximum 2 boutons. ») :
 // on le transmet tel quel ; fallback seulement s'il n'y en a pas.
 // key : clé de l'objet dans la réponse ({ section }, { item }…) — absente = réponse renvoyée entière.
 const sendAdmin = async (path, { method = 'GET', body, fallback, key } = {}) => {
@@ -52,10 +52,14 @@ export const createEducationSection = (sectionData) =>
 export const updateEducationSection = (id, sectionData) =>
   sendAdmin(`education-sections/${id}`, { method: 'PATCH', body: sectionData, key: 'section', fallback: "Échec de l'enregistrement de la section." })
 
-// Remplace les photos et les boutons d'une section
-// images : [{ file_url, label }] — buttons : [{ label, url }] (3 au maximum)
-export const updateEducationSectionMedia = (id, { images = [], buttons = [] }) =>
-  sendAdmin(`education-sections/${id}/media`, { method: 'PUT', body: { images, buttons }, fallback: "Échec de l'enregistrement des photos et des boutons." })
+// Photos et boutons d'une section : enregistrés séparément, le serveur ne touche qu'à la liste envoyée.
+// Photos : gérées dans la page Galerie — images : [{ file_url, label }]
+export const updateEducationSectionPhotos = (id, images) =>
+  sendAdmin(`education-sections/${id}/media`, { method: 'PUT', body: { images }, fallback: "Échec de l'enregistrement des photos." })
+
+// Boutons : gérés dans le formulaire de la section — buttons : [{ label, url }] (2 au maximum)
+export const updateEducationSectionButtons = (id, buttons) =>
+  sendAdmin(`education-sections/${id}/media`, { method: 'PUT', body: { buttons }, fallback: "Échec de l'enregistrement des boutons." })
 
 // Enregistre l'ordre des sections — ids : liste complète dans le nouvel ordre
 export const reorderEducationSections = (ids) =>

@@ -41,11 +41,15 @@ const formatPrice = (eur, chf) => {
 // ── Bouton : page du site (Link), autre site ou document importé (nouvel onglet)
 const isExternal = (url) => /^https?:\/\//i.test(url) || url.startsWith('/uploads/')
 
+// ── Bouton à côté du titre de chaque section : toujours « Nous contacter » (fixe, pas géré dans le dashboard)
+const CONTACT_CTA = { label: 'Nous contacter →', href: '/contact' }
+
 // ── Encadré « Informations pratiques » — n'affiche que ce qui est rempli
-// buttons : boutons de la section SAUF le premier, placé à droite du titre
-function InfoSidebar({ section, buttons, bg }) {
+// Boutons de la section (2 au maximum) : le 1er mis en avant (primary), le 2e en secondary
+function InfoSidebar({ section, bg }) {
   const audience = formatAudience(section.audience)
   const price = formatPrice(section.price_eur, section.price_chf)
+  const buttons = section.buttons || []
 
   if (!audience && !price && buttons.length === 0) return null
 
@@ -70,11 +74,12 @@ function InfoSidebar({ section, buttons, bg }) {
 
       {buttons.length > 0 && (
         <div className="flex flex-col gap-sm">
-          {/* Secondaires : le bouton mis en avant est celui du titre */}
-          {buttons.map((button) => isExternal(button.file_url)
-            ? <Button key={button.id} href={button.file_url} label={button.label} variant="secondary" fullWidth />
-            : <Button key={button.id} to={button.file_url} label={button.label} variant="secondary" fullWidth />
-          )}
+          {buttons.map((button, i) => {
+            const variant = i === 0 ? 'primary' : 'secondary'
+            return isExternal(button.file_url)
+              ? <Button key={button.id} href={button.file_url} label={button.label} variant={variant} fullWidth />
+              : <Button key={button.id} to={button.file_url} label={button.label} variant={variant} fullWidth />
+          })}
         </div>
       )}
     </aside>
@@ -106,26 +111,19 @@ function EducationItemModal({ item, onClose }) {
 }
 
 // ── Une section de la page — même mise en page pour toutes, les fonds alternent
-// Le 1er bouton de la section se place à droite du titre (composant Section), les suivants dans l'encadré.
+// « Nous contacter → » à droite du titre (composant Section), boutons de la section dans l'encadré.
 function EducationSection({ section, index }) {
   const isEven = index % 2 === 0
   const bg = isEven ? 'bg-surface' : 'bg-surface-mid'
   const sidebarBg = isEven ? 'bg-surface-mid' : 'bg-surface'
   const images = section.images || []
   const items = section.items || []
-  const [firstButton, ...otherButtons] = section.buttons || []
 
   // Carte dont le texte complet est affiché (null = modale fermée)
   const [openItem, setOpenItem] = useState(null)
 
-  const cta = firstButton && {
-    label: firstButton.label,
-    href: firstButton.file_url,
-    target: isExternal(firstButton.file_url) ? '_blank' : undefined,
-  }
-
   return (
-    <Section id={section.slug} bg={bg} eyebrow={section.eyebrow} title={section.title} cta={cta}>
+    <Section id={section.slug} bg={bg} eyebrow={section.eyebrow} title={section.title} cta={CONTACT_CTA}>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
         {/* Texte — 2/3 */}
@@ -133,7 +131,7 @@ function EducationSection({ section, index }) {
           <TexteMisEnForme texte={section.content} />
         </div>
         {/* Informations pratiques — 1/3 */}
-        <InfoSidebar section={section} buttons={otherButtons} bg={sidebarBg} />
+        <InfoSidebar section={section} bg={sidebarBg} />
       </div>
 
       {/* Cartes (ateliers…) */}
@@ -160,7 +158,8 @@ function EducationSection({ section, index }) {
             showPagination={true}
             color="primary"
             renderSlide={(image) => (
-              <div className="w-full h-56 overflow-hidden rounded-xl">
+              // Hauteur qui suit la largeur des photos : moins étirées sur grand écran (plus de 1440 px)
+              <div className="w-full h-56 lg:h-64 min-[1440px]:h-80 min-[1800px]:h-96 overflow-hidden rounded-xl">
                 <img loading="lazy" src={image.file_url} alt={image.label || ''} className="w-full h-full object-cover" />
               </div>
             )}

@@ -10,7 +10,7 @@ import { isFilled, isValidButtonUrl } from '../utils/validation.js'
 import { isValidRattachement, isValidPagePays, PAGE_PAYS_ERROR } from '../utils/rattachement.js'
 
 // Nombre maximum de boutons dans le bloc « Informations pratiques »
-const MAX_BUTTONS = 3
+const MAX_BUTTONS = 2
 
 // ── VALIDATION ─────────────────────────────────────────────────────────────
 // partial = true pour une modification (PATCH) : seuls les champs envoyés sont vérifiés.
@@ -110,22 +110,29 @@ export const updateEducationSection = async (req, res, next) => {
 
 // ── PHOTOS + BOUTONS (ADMIN) ────────────────────────────────────────────────
 // PUT /api/admin/education-sections/:id/media
-// Body : { images: [{ file_url, label }], buttons: [{ label, url }] }
+// Body : { images?: [{ file_url, label }], buttons?: [{ label, url }] }
+// Chaque liste est facultative : seule celle envoyée est modifiée. La page Galerie envoie les photos,
+// le formulaire de section les boutons — l'un n'efface jamais ce que gère l'autre.
 export const updateEducationSectionMedia = async (req, res, next) => {
   try {
-    const { images = [], buttons = [] } = req.body
-    if (!Array.isArray(images) || images.some(img => !isFilled(img?.file_url))) {
+    const { images, buttons } = req.body
+    if (images === undefined && buttons === undefined) {
+      return res.status(400).json({ error: true, message: "Aucune photo ni aucun bouton à enregistrer." })
+    }
+    if (images !== undefined && (!Array.isArray(images) || images.some(img => !isFilled(img?.file_url)))) {
       return res.status(400).json({ error: true, message: "La liste des photos est invalide." })
     }
-    const buttonsError = validateButtons(buttons)
-    if (buttonsError) return res.status(400).json({ error: true, message: buttonsError })
+    if (buttons !== undefined) {
+      const buttonsError = validateButtons(buttons)
+      if (buttonsError) return res.status(400).json({ error: true, message: buttonsError })
+    }
 
     const id = Number(req.params.id)
     if (!(await findById(id))) return res.status(404).json({ error: true, message: "Section introuvable." })
 
     await updateMedia(id, {
       images,
-      buttons: buttons.map(b => ({ label: b.label.trim(), url: b.url.trim() })),
+      buttons: buttons?.map(b => ({ label: b.label.trim(), url: b.url.trim() })),
     })
     return res.status(200).json({ success: true })
   } catch (error) {

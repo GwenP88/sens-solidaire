@@ -102,8 +102,8 @@ describeAdminCrud({
       expect(res.status).toBe(400)
     })
 
-    it("plus de 3 boutons → 400", async () => {
-      const buttons = Array.from({ length: 4 }, (_, i) => ({ label: `Bouton ${i}`, url: "/contact" }))
+    it("plus de 2 boutons → 400", async () => {
+      const buttons = Array.from({ length: 3 }, (_, i) => ({ label: `Bouton ${i}`, url: "/contact" }))
       const res = await request(app).put(`${SECTIONS}/${created().id}/media`).set(auth(token())).send({ buttons })
       expect(res.status).toBe(400)
     })
@@ -114,11 +114,10 @@ describeAdminCrud({
       expect(res.status).toBe(400)
     })
 
-    it("photos et boutons (page, autre site, document importé) enregistrés dans l'ordre envoyé", async () => {
+    it("photos et boutons (autre site, document importé) enregistrés dans l'ordre envoyé", async () => {
       const res = await request(app).put(`${SECTIONS}/${created().id}/media`).set(auth(token())).send({
         images: [{ file_url: `/uploads/images/${TEST_MARKER}.webp`, label: "Photo de test" }],
         buttons: [
-          { label: "Nous contacter", url: "/contact" },
           { label: "Site officiel", url: "https://www.eco-ecole.org/" },
           { label: "Programme", url: `/uploads/documents/${TEST_MARKER}.pdf` },
         ],
@@ -127,8 +126,34 @@ describeAdminCrud({
 
       const check = await request(app).get(`${SECTIONS}/${created().id}`).set(auth(token()))
       expect(check.body.section.images).toHaveLength(1)
-      expect(check.body.section.buttons.map(b => b.label)).toEqual(["Nous contacter", "Site officiel", "Programme"])
-      expect(check.body.section.buttons[1].file_url).toBe("https://www.eco-ecole.org/")
+      expect(check.body.section.buttons.map(b => b.label)).toEqual(["Site officiel", "Programme"])
+      expect(check.body.section.buttons[0].file_url).toBe("https://www.eco-ecole.org/")
+    })
+
+    it("photos et boutons enregistrés séparément : l'un n'efface jamais l'autre", async () => {
+      const url = `${SECTIONS}/${created().id}/media`
+      const photo = { file_url: `/uploads/images/${TEST_MARKER}-separe.webp`, label: "Photo" }
+      const button = { label: "Site officiel", url: "https://www.eco-ecole.org/" }
+
+      // Page Galerie : photos seules
+      expect((await request(app).put(url).set(auth(token())).send({ images: [photo] })).status).toBe(200)
+      // Formulaire de section : boutons seuls
+      expect((await request(app).put(url).set(auth(token())).send({ buttons: [button] })).status).toBe(200)
+
+      const check = await request(app).get(`${SECTIONS}/${created().id}`).set(auth(token()))
+      expect(check.body.section.images.map(m => m.file_url)).toEqual([photo.file_url])
+      expect(check.body.section.buttons.map(b => b.label)).toEqual(["Site officiel"])
+    })
+
+    it("ni photos ni boutons envoyés → 400", async () => {
+      const res = await request(app).put(`${SECTIONS}/${created().id}/media`).set(auth(token())).send({})
+      expect(res.status).toBe(400)
+    })
+
+    it("bouton vers une page du site (/contact) accepté", async () => {
+      const res = await request(app).put(`${SECTIONS}/${created().id}/media`).set(auth(token()))
+        .send({ buttons: [{ label: "Nous contacter", url: "/contact" }] })
+      expect(res.status).toBe(200)
     })
 
     it("ordre des sections : liste invalide → 400", async () => {

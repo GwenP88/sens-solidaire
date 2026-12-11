@@ -86,11 +86,25 @@ describe('Page Éducation & sensibilisation', () => {
     expect(internal).not.toHaveAttribute('target')
   })
 
-  it('1er bouton à côté du titre, les suivants dans « Informations pratiques »', async () => {
+  it('« Nous contacter → » à côté du titre de chaque section, hors de l\'encadré', async () => {
+    renderPage()
+    await screen.findByRole('heading', { level: 2, name: 'Ateliers scolaires' })
+    // Une par section (le bloc contact du bas de page a aussi le sien)
+    for (const id of ['section-1', 'section-2']) {
+      const link = within(document.getElementById(id)).getByRole('link', { name: 'Nous contacter →' })
+      expect(link).toHaveAttribute('href', '/contact')
+      expect(link.closest('aside')).toBeNull()
+    }
+  })
+
+  it('boutons de la section dans l\'encadré : 1er en primary (orange), 2e en secondary', async () => {
     renderPage()
     const first = await screen.findByRole('link', { name: "S'inscrire" })
-    expect(first.closest('aside')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Nous contacter' }).closest('aside')).not.toBeNull()
+    const second = screen.getByRole('link', { name: 'Nous contacter' })
+    expect(first.closest('aside')).not.toBeNull()
+    expect(second.closest('aside')).not.toBeNull()
+    expect(first.className).toContain('bg-accent')
+    expect(second.className).toContain('bg-primary')
   })
 
   it('carte atelier : fiche PDF en nouvel onglet, texte long coupé, plus de « Lire la suite »', async () => {
