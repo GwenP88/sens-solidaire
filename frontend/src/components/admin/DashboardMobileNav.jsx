@@ -1,5 +1,5 @@
 // components/admin/DashboardMobileNav.jsx
-// Barre de navigation du dashboard sur téléphone (< md) — modération des témoignages et articles uniquement (tâche 125).
+// Barre de navigation du dashboard sur téléphone (< md) — accueil (liens financeurs), articles, modération des témoignages (tâche 125).
 
 import { NavLink } from 'react-router-dom'
 import { IconLogout } from '../../utils/icons'
@@ -11,10 +11,11 @@ function DashboardMobileNav({ onLogout }) {
   return (
     <header className="md:hidden sticky top-0 z-20 bg-white border-b border-gray-200">
       <nav className="flex items-stretch" aria-label="Navigation du dashboard">
-        {mobileNavItems.map(({ mobileLabel, label, path, icon: Icon, activeClass }) => (
+        {mobileNavItems.map(({ mobileLabel, label, path, end, icon: Icon, activeClass }) => (
           <NavLink
             key={path}
             to={path}
+            end={end} // accueil : actif sur /admin seulement
             className={({ isActive }) =>
               // min-h-12 (48 px) : zone tactile confortable au doigt
               `flex-1 min-h-12 flex items-center justify-center gap-2 px-3 text-sm font-medium transition-colors ${

@@ -18,8 +18,10 @@ import {
 export const navItems = [
   {
     label: 'Tableau de bord',
+    mobileLabel: 'Accueil',
     path: '/admin',
     end: true, // évite que ce lien reste actif sur /admin/missions etc.
+    mobile: true, // liens financeurs à copier depuis le téléphone (tâche 172E)
     icon: FiHome,
     activeClass: 'bg-dash-action/10 text-dash-action',
     iconActive: 'text-dash-action',

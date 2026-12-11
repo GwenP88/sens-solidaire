@@ -27,8 +27,8 @@ beforeEach(() => {
 })
 
 describe('dashboardNav', () => {
-  it('sur téléphone : uniquement Témoignages et Articles', () => {
-    expect(mobileNavItems.map(i => i.path)).toEqual(['/admin/medias', '/admin/temoignages-rapports'])
+  it('sur téléphone : uniquement Accueil, Articles et Témoignages', () => {
+    expect(mobileNavItems.map(i => i.path)).toEqual(['/admin', '/admin/medias', '/admin/temoignages-rapports'])
   })
 
   it('chaque lien a un libellé, une adresse et une icône', () => {
@@ -41,9 +41,10 @@ describe('dashboardNav', () => {
 })
 
 describe('DashboardMobileNav', () => {
-  it('affiche les 2 liens mobiles et le bouton Déconnexion', () => {
+  it('affiche les 3 liens mobiles et le bouton Déconnexion', () => {
     const onLogout = vi.fn()
     render(<MemoryRouter><DashboardMobileNav onLogout={onLogout} /></MemoryRouter>)
+    expect(screen.getByRole('link', { name: /Accueil/ })).toHaveAttribute('href', '/admin')
     expect(screen.getByRole('link', { name: /Articles/ })).toHaveAttribute('href', '/admin/medias')
     expect(screen.getByRole('link', { name: /Témoignages/ })).toHaveAttribute('href', '/admin/temoignages-rapports')
     fireEvent.click(screen.getByRole('button', { name: 'Déconnexion' }))
@@ -52,7 +53,7 @@ describe('DashboardMobileNav', () => {
 })
 
 describe('DashboardLayout', () => {
-  it.each(['/admin/medias', '/admin/medias/new', '/admin/temoignages-rapports'])(
+  it.each(['/admin', '/admin/medias', '/admin/medias/new', '/admin/temoignages-rapports'])(
     '%s : page prévue sur téléphone, pas d\'avertissement',
     (path) => {
       renderLayoutAt(path)

@@ -20,8 +20,11 @@ function DashboardLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
-  // Pages prévues sur téléphone : celles de la barre mobile et leurs sous-pages (ex. /admin/medias/new)
-  const isMobileReady = mobileNavItems.some(item => pathname.startsWith(item.path))
+  // Pages prévues sur téléphone : celles de la barre mobile et leurs sous-pages (ex. /admin/medias/new).
+  // Lien « end » (accueil /admin) : adresse exacte seulement, sinon toutes les pages /admin/… compteraient.
+  const isMobileReady = mobileNavItems.some(item =>
+    item.end ? pathname === item.path || pathname === `${item.path}/` : pathname.startsWith(item.path)
+  )
 
   // Déconnexion :
   // 1. révoque la session côté serveur (refresh token effacé en base + cookie supprimé) ;
