@@ -1,5 +1,5 @@
 // FunderLinksCard.jsx
-// Encart « Liens financeurs » (tâche 172E) : adresses des pages /france et /suisse à copier, contenus visibles sur chacune,
+// Encart « Liens par pays » (tâche 172E) : adresses des pages /france et /suisse à copier, contenus visibles sur chacune,
 // alerte pour les contenus sans pays coché (absents des deux pages).
 
 import { useState, useEffect } from 'react'
@@ -21,11 +21,15 @@ const loadLists = (rattachement) => Promise.all([
 // « 1 article », « 3 articles »
 const plural = (n, singulier, pluriel) => `${n} ${n > 1 ? pluriel : singulier}`
 
-const describe = ([sections, actions, posts]) => [
-  plural(sections.length, 'section Éducation', 'sections Éducation'),
-  plural(actions.length, 'action terrain', 'actions terrain'),
-  plural(posts.length, 'article', 'articles'),
-].join(', ')
+// « 3 sections Éducation et 8 articles » : types absents omis, « et » avant le dernier
+const describe = ([sections, actions, posts]) => {
+  const parts = [
+    sections.length && plural(sections.length, 'section Éducation', 'sections Éducation'),
+    actions.length && plural(actions.length, 'action terrain', 'actions terrain'),
+    posts.length && plural(posts.length, 'article', 'articles'),
+  ].filter(Boolean)
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} et ${parts.at(-1)}` : parts[0]
+}
 
 const total = (lists) => lists.reduce((sum, list) => sum + list.length, 0)
 
@@ -89,7 +93,7 @@ function FunderLinkRow({ nom, url, lists }) {
         <p className={`text-xs ${count === 0 ? 'text-dash-warning font-medium' : 'text-dash-legend'}`}>
           {count === 0
             ? "Cette page est vide : cochez ce pays sur au moins un contenu avant d'envoyer le lien."
-            : `Le financeur verra ${plural(count, 'contenu', 'contenus')} : ${describe(lists)}.`}
+            : `${plural(count, 'contenu', 'contenus')} sur cette page — ${describe(lists)}.`}
         </p>
       )}
     </div>
@@ -117,9 +121,9 @@ function FunderLinksCard() {
   return (
     <section className="flex flex-col gap-4 p-6 bg-gray-50 border border-gray-200 rounded-xl" aria-labelledby="liens-financeurs-titre">
       <div className="flex flex-col gap-1">
-        <h2 id="liens-financeurs-titre" className="font-heading font-bold text-lg text-dash-title">Liens financeurs</h2>
+        <h2 id="liens-financeurs-titre" className="font-heading font-bold text-lg text-dash-title">Liens par pays</h2>
         <p className="text-sm text-dash-legend">
-          Envoyez à chaque financeur le lien de son pays. La page regroupe les contenus de ce pays et ceux cochés pour les deux pays.
+          Chaque page regroupe les contenus publiés associés à son pays. Les contenus associés à la France et à la Suisse apparaissent sur les deux pages.
         </p>
       </div>
 
@@ -131,9 +135,9 @@ function FunderLinksCard() {
 
       {unassignedCount > 0 && (
         <p className="text-sm text-dash-warning bg-dash-warning/10 rounded-lg px-4 py-3">
-          {plural(unassignedCount, 'contenu publié n\'a', 'contenus publiés n\'ont')} pas de pays coché ({describe(unassigned)}) :{' '}
-          {unassignedCount > 1 ? 'ils n\'apparaissent' : 'il n\'apparaît'} sur aucune des deux pages. Ouvrez-{unassignedCount > 1 ? 'les' : 'le'} et
-          cochez « France », « Suisse » ou les deux dans « Pays concerné ».
+          {unassignedCount > 1
+            ? `${unassignedCount} contenus publiés sont sans pays associé. Ils n'apparaissent ni sur la page France ni sur la page Suisse. Pour les afficher, cochez le ou les pays concernés dans chaque fiche.`
+            : "1 contenu publié est sans pays associé. Il n'apparaît ni sur la page France ni sur la page Suisse. Pour l'afficher, cochez le ou les pays concernés dans sa fiche."}
         </p>
       )}
     </section>

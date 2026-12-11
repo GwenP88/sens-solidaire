@@ -160,6 +160,27 @@ Ce qui est décidé :
 | M8 | **Maintenance après livraison** | Qui sera l'interlocuteur de l'association pour le site ? Souhaites-tu identifier dès maintenant un développeur ou un prestataire qui pourrait intervenir si Gwen n'est pas disponible ? | |
 | M9 | **Alertes** | Qui doit recevoir les alertes importantes (site inaccessible, sauvegarde échouée, serveur presque plein, certificat de sécurité à renouveler) ? Il faut au moins une personne de l'association en plus de Gwen : avec quelle adresse e-mail ? | |
 
+
+## 11. Pages France et Suisse (liens pour les financeurs)
+
+*Ajouté le 11 décembre 2026.*
+
+Les pages `/france` et `/suisse` regroupent automatiquement les sections Éducation, les actions terrain et les actualités associées à chaque pays. Un contenu associé aux deux pays apparaît sur les deux pages ; un contenu sans pays n'apparaît sur aucune des deux (il reste visible sur le reste du site).
+
+Le pays associé n'est **pas le lieu** de l'action, mais le pays dont elle dépend (qui la porte ou la finance). Exemple : un puits construit au Sénégal avec des élèves suisses → Suisse.
+
+| # | Sujet | Question | Réponse |
+|---|---|---|---|
+| P1 | **Actions terrain** | Aucune des 6 actions terrain n'a de pays associé : elles n'apparaissent sur aucune page pays. Pour chacune : a-t-elle été portée ou financée depuis la France, la Suisse, ou les deux ? | |
+| P2 | **Actions à montrer** | Chaque action doit-elle être montrée aux financeurs de son pays ? | |
+| P3 | **Actions sans pays** | Si une action ne doit être montrée à aucun financeur, on peut ne cocher aucun pays. Faut-il alors rendre le choix du pays facultatif dans le formulaire des actions terrain (il est obligatoire aujourd'hui) ? | |
+| P4 | **Un ou deux pays** | Une action peut-elle être associée aux deux pays, ou un financeur refuse-t-il de financer ce que l'autre pays a déjà financé ? | |
+| P5 | **Articles** | 5 articles n'ont pas de pays associé : à quel pays les rattacher ? | |
+| P6 | **Texte du haut des pages** | Les pages ont aujourd'hui un texte provisoire (« Nos actions en France / en Suisse » + une phrase). Souhaites-tu le rédiger ? Veux-tu ajouter des chiffres clés par pays (ex. nombre d'élèves sensibilisés), et lesquels ? | |
+| P7 | **Tarifs en francs suisses** | La page Suisse affiche les tarifs en francs suisses, mais aucun n'est encore saisi. Quels sont les tarifs en CHF de chaque section Éducation ? | |
+| P8 | **Séparation des pays** | Les pays doivent-ils être séparés partout sur le site, ou seulement ne pas être mis en avant côte à côte (choix actuel : pages générales mixtes) ? | |
+| P9 | **Correspondance scolaire** | Le lancement de la correspondance scolaire en Suisse est-il confirmé ? | |
+
 ---
 
-*Créé le 4 juin 2026 — Mis à jour le 9 décembre 2026*
+*Créé le 4 juin 2026 — Mis à jour le 11 décembre 2026*

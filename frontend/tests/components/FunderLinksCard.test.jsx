@@ -1,5 +1,5 @@
 // tests/components/FunderLinksCard.test.jsx
-// Encart « Liens financeurs » (tâche 172E) : adresses des pages pays, copie du lien, contenus visibles, contenus sans pays.
+// Encart « Liens par pays » (tâche 172E) : adresses des pages pays, copie du lien, contenus visibles, contenus sans pays.
 
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
@@ -52,13 +52,13 @@ describe('FunderLinksCard', () => {
 
   it('nombre de contenus visibles par page, et alerte si une page est vide', async () => {
     render(<FunderLinksCard />)
-    expect(await screen.findByText('Le financeur verra 3 contenus : 1 section Éducation, 0 action terrain, 2 articles.')).toBeInTheDocument()
+    expect(await screen.findByText('3 contenus sur cette page — 1 section Éducation et 2 articles.')).toBeInTheDocument()
     expect(screen.queryByText(/Cette page est vide/)).toBeNull() // Suisse : 1 section commune
   })
 
-  it('contenus sans pays coché : signalés avec leur type', async () => {
+  it('contenus sans pays associé : signalés, avec la marche à suivre', async () => {
     render(<FunderLinksCard />)
-    expect(await screen.findByText(/2 contenus publiés n'ont pas de pays coché \(0 section Éducation, 1 action terrain, 1 article\)/)).toBeInTheDocument()
+    expect(await screen.findByText(/^2 contenus publiés sont sans pays associé\. Ils n'apparaissent ni sur la page France ni sur la page Suisse\./)).toBeInTheDocument()
   })
 
   it('« Voir la page » ouvre la page pays dans un nouvel onglet', () => {
