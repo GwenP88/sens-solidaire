@@ -25,76 +25,15 @@ import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
 import { FormErrorBanner, FormSection, Field, TextareaField, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
 import AnchorNav from '../../components/navigation/AnchorNav'
+import MissionProgrammeFields from '../../components/admin/MissionProgrammeFields'
+import MissionPricingFields from '../../components/admin/MissionPricingFields'
+import MissionHowToGoFields from '../../components/admin/MissionHowToGoFields'
 
 // ── Composants utils
 import { isValidSlug } from '../../utils/validation'
+import { EMPTY_FORM, HOW_TO_GO_FIXED, HOW_TO_GO_STEP1_LABEL, FORM_SECTIONS, missionToFormData } from '../../utils/missionForm'
 
 
-// ════════════════════════════════════════════════════════════════
-// CONSTANTES
-// ════════════════════════════════════════════════════════════════
-
-// État initial du formulaire
-const EMPTY_FORM = {
-  title:             '',
-  country:           '',
-  slug:              '',
-  type:              'volontariat_individuel',  // ← seul type créable pour l'instant
-  description:       '',
-  volunteer_role:    '',
-  programme:         [],
-  included: `Hébergement
-  Restauration
-  Déplacements sur place
-  Encadrement par nos équipes et partenaires locaux`,
-  not_include: `Adhésion à l'association (25 €)
-  Billets d'avion (prix à ajuster selon la destination)
-  Assurance voyage
-  Frais de visa
-  Vaccins et frais de pharmacie`,
-  // Comment partir — un seul champ modifiable : les villes
-  how_to_go_villes:  '',
-  helloasso_url:     '',
-  ministry_url:      '',
-  health_info:       '',
-  admin_info:        '',
-  is_active:         true,
-  pricing: [
-    { duration_label: '10 jours',   price: '1175' },
-    { duration_label: '2 semaines', price: '1500' },
-    { duration_label: '3 semaines', price: '2000' },
-    { duration_label: '4 semaines', price: '2500' },
-  ], // [{ duration_label, price }]
-  // 2 photos obligatoires : position 1 = hero, position 2 = section "La mission".
-  // Les flèches ▲▼ du composant suffisent pour réordonner seulement 2 photos.
-  mission_photos:    [],
-  // Guide du volontaire — 1 fichier max. [{ file_url, label }]
-  guide_pdf:         [],
-}
-
-// Étapes fixes "Comment partir" — seule la première est modifiable (les villes)
-const HOW_TO_GO_FIXED = [
-  null,                                      // étape 1 — modifiable (villes)
-  "Nous contacter par mail à contact@sensolidaires.org",
-  "Réserver vos billets d'avion et nous les envoyer",
-  "Payer les frais de mission, adhérer à l'association (25 €)",
-  "Signer les termes d'engagement",
-  "Recevoir les conseils pratiques de préparation",
-  "Recevoir votre fiche mission à remplir à votre retour",
-]
-
-const HOW_TO_GO_STEP1_LABEL = "Comparer et vérifier les vols"
-
-const FORM_SECTIONS = [
-  { label: "Infos",            id: "informations" },
-  { label: "Photos",           id: "photos" },
-  { label: "Présentation",     id: "presentation" },
-  { label: "Programme",        id: "programme" },
-  { label: "Tarifs",           id: "tarifs" },
-  { label: "Logistique",       id: "logistique" },
-  { label: "Comment partir",   id: "comment-partir" },
-  { label: "Infos pratiques",  id: "infos-pratiques" },
-]
 // ════════════════════════════════════════════════════════════════
 // COMPOSANT PRINCIPAL
 // ════════════════════════════════════════════════════════════════
@@ -116,65 +55,7 @@ function MissionFormPage() {
     const load = async () => {
       try {
         const mission = await fetchAdminMissionById(id)
-
-        // Parsing programme JSON
-        let programme = []
-        try { programme = mission.programme ? JSON.parse(mission.programme) : [] } catch { /* texte non JSON : programme laissé vide */ }
-
-        // Parsing how_to_go — on récupère l'étape 1, en retirant le label
-        // qu'on lui a préfixé à la sauvegarde (sinon il se réempile à chaque édition)
-        let how_to_go_villes = ''
-        try {
-          const parsed = mission.how_to_go ? JSON.parse(mission.how_to_go) : []
-          const step1 = parsed[0] || ''
-          const prefix = `${HOW_TO_GO_STEP1_LABEL} : `
-          how_to_go_villes = step1.startsWith(prefix) ? step1.slice(prefix.length) : step1
-        } catch { /* texte non JSON : champ laissé vide */ }
-
-        // Pricing trié par display_order
-        const pricing = mission.pricing
-          ? mission.pricing
-              .sort((a, b) => a.display_order - b.display_order)
-              .map(p => ({ duration_label: p.duration_label, price: String(p.price) }))
-          : []
-
-        // 2 photos reconstituées depuis les champs dédiés (plus de galerie ici)
-        const mission_photos = []
-        if (mission.photo_hero_url) {
-          mission_photos.push({ file_url: mission.photo_hero_url, label: mission.photo_hero_alt || '' })
-        }
-        if (mission.photo_section_url) {
-          mission_photos.push({ file_url: mission.photo_section_url, label: mission.photo_section_alt || '' })
-        }
-
-        // PDF guide du volontaire
-        const pdfMedia = mission.media
-          ? mission.media.find(m => m.file_type === 'pdf')
-          : null
-        const guide_pdf = pdfMedia
-          ? [{ file_url: pdfMedia.file_url, label: pdfMedia.label || '' }]
-          : []
-
-        setFormData({
-          title:             mission.title             || '',
-          country:           mission.country           || '',
-          slug:              mission.slug              || '',
-          type:              mission.type              || '',
-          description:       mission.description       || '',
-          volunteer_role:    mission.volunteer_role    || '',
-          programme,
-          included:          mission.included          || '',
-          not_include:       mission.not_include       || '',
-          how_to_go_villes,
-          helloasso_url:     mission.helloasso_url     || '',
-          ministry_url:      mission.ministry_url      || '',
-          health_info:       mission.health_info       || '',
-          admin_info:        mission.admin_info        || '',
-          is_active:         mission.is_active         ?? true,
-          pricing,
-          mission_photos,
-          guide_pdf,
-        })
+        setFormData(missionToFormData(mission))
       } catch (err) {
         console.error('Erreur chargement :', err)
         setError("Impossible de charger la mission. Rechargez la page ou réessayez plus tard.")
@@ -202,28 +83,6 @@ function MissionFormPage() {
     if (formData.mission_photos.length < 2) newErrors.mission_photos = "2 photos sont obligatoires."
     return newErrors
   }
-
-  // ── Handlers programme ──
-  const handleProgrammeChange = (index, field, value) => {
-    setFormData(prev => {
-      const updated = [...prev.programme]
-      updated[index] = { ...updated[index], [field]: value }
-      return { ...prev, programme: updated }
-    })
-  }
-  const addProgrammeLine = () => setFormData(prev => ({ ...prev, programme: [...prev.programme, { label: '', content: '' }] }))
-  const removeProgrammeLine = (index) => setFormData(prev => ({ ...prev, programme: prev.programme.filter((_, i) => i !== index) }))
-
-  // ── Handlers pricing ──
-  const handlePricingChange = (index, field, value) => {
-    setFormData(prev => {
-      const updated = [...prev.pricing]
-      updated[index] = { ...updated[index], [field]: value }
-      return { ...prev, pricing: updated }
-    })
-  }
-  const addPricingLine = () => setFormData(prev => ({ ...prev, pricing: [...prev.pricing, { duration_label: '', price: '' }] }))
-  const removePricingLine = (index) => setFormData(prev => ({ ...prev, pricing: prev.pricing.filter((_, i) => i !== index) }))
 
   // ── Soumission ──
   const handleSubmit = async (e) => {
@@ -435,32 +294,7 @@ function MissionFormPage() {
           title="Programme de volontariat"
           description="Colonne gauche : horaire ou jour. Colonne droite : activité."
         >
-          <div className="flex flex-col gap-2">
-            {formData.programme.map((step, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={step.label}
-                  onChange={e => handleProgrammeChange(i, 'label', e.target.value)}
-                  placeholder="8h00"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-28 shrink-0 focus:outline-none focus:ring-2 focus:ring-dash-action/30"
-                />
-                <input
-                  type="text"
-                  value={step.content}
-                  onChange={e => handleProgrammeChange(i, 'content', e.target.value)}
-                  placeholder="Description de l'activité"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm flex-1 focus:outline-none focus:ring-2 focus:ring-dash-action/30"
-                />
-                <button type="button" onClick={() => removeProgrammeLine(i)}
-                  className="text-gray-300 hover:text-red-500 text-xl shrink-0 transition-colors">×</button>
-              </div>
-            ))}
-          </div>
-          <button type="button" onClick={addProgrammeLine}
-            className="text-sm text-dash-action hover:text-dash-action/70 border border-dashed border-dash-action/30 rounded-lg px-4 py-2 transition-colors">
-            + Ajouter une ligne
-          </button>
+          <MissionProgrammeFields value={formData.programme} onChange={programme => setField('programme', programme)} />
         </FormSection>
 
         {/* ── BLOC 5 : Tarifs & durées ── */}
@@ -469,34 +303,7 @@ function MissionFormPage() {
           title="Durées et tarifs"
           description="Colonne gauche : durée. Colonne droite : prix en €."
         >
-          <div className="flex flex-col gap-2">
-            {formData.pricing.map((line, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={line.duration_label}
-                  onChange={e => handlePricingChange(i, 'duration_label', e.target.value)}
-                  placeholder="10 jours"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm flex-1 focus:outline-none focus:ring-2 focus:ring-dash-action/30"
-                />
-                <input
-                  type="number"
-                  value={line.price}
-                  onChange={e => handlePricingChange(i, 'price', e.target.value)}
-                  placeholder="1175"
-                  min="0"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-28 shrink-0 focus:outline-none focus:ring-2 focus:ring-dash-action/30"
-                />
-                <span className="text-sm text-dash-legend shrink-0">€</span>
-                <button type="button" onClick={() => removePricingLine(i)}
-                  className="text-gray-300 hover:text-red-500 text-xl shrink-0 transition-colors">×</button>
-              </div>
-            ))}
-          </div>
-          <button type="button" onClick={addPricingLine}
-            className="text-sm text-dash-action hover:text-dash-action/70 border border-dashed border-dash-action/30 rounded-lg px-4 py-2 transition-colors">
-            + Ajouter une durée
-          </button>
+          <MissionPricingFields value={formData.pricing} onChange={pricing => setField('pricing', pricing)} />
         </FormSection>
 
         {/* ── BLOC 6 : Logistique ── */}
@@ -528,36 +335,7 @@ function MissionFormPage() {
           title="Comment partir ?"
           description="Seule la première étape est à renseigner. Les suivantes sont identiques pour toutes les missions."
         >
-          <div className="flex flex-col gap-3">
-
-            {/* Étape 1 — modifiable */}
-            <div className="flex items-start gap-3">
-              <span className="text-xs font-bold text-dash-legend w-6 shrink-0 text-center mt-2.5">01</span>
-              <div className="flex flex-col gap-1 flex-1">
-                <p className="text-sm text-dash-legend font-medium">Comparer / Vérifier les vols</p>
-                <input
-                  type="text"
-                  name="how_to_go_villes"
-                  value={formData.how_to_go_villes}
-                  onChange={handleChange}
-                  placeholder="ex: Paris › Nairobi ou Paris › Mombasa"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-dash-action/30"
-                />
-              </div>
-            </div>
-
-            {/* Étapes 2-7 — fixes, affichées en lecture seule */}
-            {HOW_TO_GO_FIXED.slice(1).map((texte, i) => (
-              <div key={i} className="flex items-center gap-3 opacity-40">
-                <span className="text-xs font-bold text-dash-legend w-6 shrink-0 text-center">
-                  {String(i + 2).padStart(2, '0')}
-                </span>
-                <p className="text-sm text-dash-legend flex-1">{texte}</p>
-                <span className="text-xs text-gray-300 shrink-0 italic">fixe</span>
-              </div>
-            ))}
-
-          </div>
+          <MissionHowToGoFields value={formData.how_to_go_villes} onChange={handleChange} />
         </FormSection>
 
         {/* ── BLOC 8 : Infos pratiques ── */}
