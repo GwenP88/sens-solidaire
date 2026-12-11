@@ -17,14 +17,16 @@ function DashboardMobileNav({ onLogout }) {
             to={path}
             end={end} // accueil : actif sur /admin seulement
             className={({ isActive }) =>
-              // min-h-12 (48 px) : zone tactile confortable au doigt
-              `flex-1 min-h-12 flex items-center justify-center gap-2 px-3 text-sm font-medium transition-colors ${
+              // min-h-12 (48 px) : zone tactile confortable au doigt ;
+              // min-w-0 : les onglets rétrécissent au lieu de sortir de l'écran
+              `flex-1 min-w-0 min-h-12 flex items-center justify-center gap-2 px-2 text-sm font-medium transition-colors ${
                 isActive ? activeClass : 'text-dash-legend'
               }`
             }
           >
-            <Icon size={18} aria-hidden="true" />
-            <span>{mobileLabel || label}</span>
+            <Icon size={18} aria-hidden="true" className="shrink-0" />
+            {/* Moins de 400 px : icône seule, le texte reste lu par les lecteurs d'écran */}
+            <span className="sr-only min-[400px]:not-sr-only">{mobileLabel || label}</span>
           </NavLink>
         ))}
 
