@@ -1,13 +1,11 @@
 // PagePays.jsx
 // Pages /france et /suisse (tâche 172E) : contenus rattachés au pays + contenus communs, à envoyer aux financeurs.
-// Trois blocs (Éducation, actions terrain, actualités), masqués s'ils sont vides ; aucun lien vers l'autre pays.
+// Sections Éducation complètes (même rendu que la page Éducation, tarif dans la devise du pays), puis actions terrain
+// et actualités ; blocs vides masqués ; aucun lien vers l'autre pays.
 
 // ── React
 import { useState, useEffect } from 'react'
 import useRefreshOnFocus from '../hooks/useRefreshOnFocus'
-
-// ── Router
-import { Link } from 'react-router-dom'
 
 // ── API
 import { fetchEducationSections, fetchFieldActions, fetchMediaPosts } from '../services/api'
@@ -22,11 +20,9 @@ import ScrollToTop from '../components/ui/ScrollToTop'
 import AnchorNav from '../components/navigation/AnchorNav'
 
 // ── Composants métier
+import EducationSection from '../components/education/EducationSection'
 import ImpactCard from '../components/actions/ImpactCard'
 import MediaCard from '../components/media/MediaCard'
-
-// ── Utils
-import { formatAudience } from '../utils/education'
 
 // ── Référencement
 import useSEO from '../hooks/useSEO'
@@ -37,32 +33,14 @@ const PAYS = {
     nom: 'France',
     titre: 'Nos actions en France',
     sousTitre: "Les actions d'éducation, les projets de terrain et les actualités de Sens Solidaires portés en France.",
-    prix: 'price_eur', // tarifs des sections Éducation en euros
+    devise: 'EUR', // tarifs des sections Éducation en euros
   },
   SUISSE: {
     nom: 'Suisse',
     titre: 'Nos actions en Suisse',
     sousTitre: "Les actions d'éducation, les projets de terrain et les actualités de Sens Solidaires portés en Suisse.",
-    prix: 'price_chf', // tarifs en francs suisses
+    devise: 'CHF', // tarifs en francs suisses
   },
-}
-
-// ── Carte d'une offre Éducation : surtitre, titre, public, tarif dans la devise du pays, lien vers la page Éducation
-function OffreEducation({ section, prix }) {
-  const audience = formatAudience(section.audience)
-  const tarif = section[prix]
-
-  return (
-    <article className="bg-surface-mid rounded-2xl p-6 flex flex-col gap-sm">
-      {section.eyebrow && <p className="text-eyebrow text-accent-2 mb-0">{section.eyebrow}</p>}
-      <h3 className="h3-style text-primary mb-0">{section.title}</h3>
-      {audience && <p className="text-body text-primary/90 mb-0"><span className="font-bold">Public :</span> {audience}</p>}
-      {tarif && <p className="text-body text-primary/90 mb-0"><span className="font-bold">Tarif :</span> {tarif}</p>}
-      <Link to="/education-sensibilisation" className="link-cta text-accent hover:text-accent/80 mt-auto">
-        Découvrir sur la page Éducation →
-      </Link>
-    </article>
-  )
 }
 
 // pays : 'FRANCE' | 'SUISSE' (fixé par la route dans App.jsx)
@@ -99,12 +77,18 @@ function PagePays({ pays }) {
       .finally(() => setLoading(false))
   }, [pays, refreshKey])
 
-  // Menu d'ancres : seulement les blocs qui ont du contenu
+  // Menu d'ancres : une entrée par section Éducation (comme la page Éducation), puis les blocs non vides
   const anchorSections = [
-    sections.length > 0 && { label: 'Éducation', id: 'education' },
+    ...sections.map(s => ({ label: s.title, id: s.slug })),
     actions.length > 0 && { label: 'Actions terrain', id: 'actions-terrain' },
     posts.length > 0 && { label: 'Actualités', id: 'actualites' },
   ].filter(Boolean)
+
+  // Fonds alternés sur toute la page : les sections Éducation prennent les premiers rangs,
+  // actions terrain et actualités continuent l'alternance (jamais deux fonds identiques côte à côte)
+  const bgAt = (rank) => (rank % 2 === 0 ? 'bg-surface' : 'bg-surface-mid')
+  const actionsBg = bgAt(sections.length)
+  const postsBg = bgAt(sections.length + (actions.length > 0 ? 1 : 0))
 
   const isEmpty = !loading && !error && anchorSections.length === 0
 
@@ -124,20 +108,14 @@ function PagePays({ pays }) {
         </p>
       )}
 
-      {/* ── Éducation et sensibilisation ── */}
-      {sections.length > 0 && (
-        <Section id="education" eyebrow="Ce que nous proposons" title="Éducation et sensibilisation">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-md">
-            {sections.map(section => (
-              <OffreEducation key={section.id} section={section} prix={config.prix} />
-            ))}
-          </div>
-        </Section>
-      )}
+      {/* ── Éducation et sensibilisation : sections complètes, tarif dans la devise du pays ── */}
+      {sections.map((section, index) => (
+        <EducationSection key={section.id} section={section} index={index} devise={config.devise} />
+      ))}
 
       {/* ── Actions terrain ── */}
       {actions.length > 0 && (
-        <Section id="actions-terrain" bg="bg-surface-mid" eyebrow="Ce que nous avons réalisé" title="Actions terrain">
+        <Section id="actions-terrain" bg={actionsBg} eyebrow="Ce que nous avons réalisé" title="Actions terrain">
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-md">
             {actions.map(action => (
               <ImpactCard
@@ -157,7 +135,7 @@ function PagePays({ pays }) {
 
       {/* ── Actualités ── */}
       {posts.length > 0 && (
-        <Section id="actualites" eyebrow="Nos dernières nouvelles" title="Actualités">
+        <Section id="actualites" bg={postsBg} eyebrow="Nos dernières nouvelles" title="Actualités">
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-md">
             {posts.map(post => <MediaCard key={post.slug} {...post} />)}
           </div>

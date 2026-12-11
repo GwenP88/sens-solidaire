@@ -10,6 +10,18 @@ const AUDIENCE_LABELS = Object.fromEntries(SECTION_AUDIENCE_OPTIONS.map(o => [o.
 export const formatAudience = (codes) =>
   (codes || '').split(',').map(c => AUDIENCE_LABELS[c.trim()]).filter(Boolean).join(', ')
 
+// Tarif d'une section selon la page :
+//   devise 'EUR' → page /france (euros seulement) ; 'CHF' → page /suisse (francs suisses seulement) ;
+//   sans devise → page Éducation (les deux, une seule fois s'ils sont identiques, ex. « Gratuit »)
+export const formatPrice = (section, devise = null) => {
+  const eur = section.price_eur || ''
+  const chf = section.price_chf || ''
+  if (devise === 'EUR') return eur
+  if (devise === 'CHF') return chf
+  if (eur && chf && eur.trim().toLowerCase() === chf.trim().toLowerCase()) return eur
+  return [eur, chf].filter(Boolean).join(' · ')
+}
+
 // ── CARTES (ateliers) ─────────────────────────────────────────────────────
 
 // Codes public des cartes → libellés lisibles (différents des codes des sections)

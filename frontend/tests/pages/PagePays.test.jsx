@@ -1,5 +1,6 @@
 // tests/pages/PagePays.test.jsx
-// Pages /france et /suisse (tâche 172E) : listes demandées pour le bon pays, tarif dans la devise du pays, blocs vides masqués.
+// Pages /france et /suisse (tâche 172E) : listes demandées pour le bon pays, sections Éducation complètes
+// avec le tarif dans la devise du pays, blocs vides masqués.
 
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
@@ -15,7 +16,8 @@ vi.mock('../../src/services/api', () => ({
 
 const SECTION = {
   id: 1, slug: 'eco-ecole', title: 'Label Éco-École', eyebrow: 'Programme international',
-  audience: 'college', price_eur: '500 €', price_chf: '480 CHF',
+  audience: 'college', price_eur: '500 €', price_chf: '480 CHF', price_detail: null,
+  content: 'Texte complet de la section.', items: [], images: [], buttons: [],
 }
 
 beforeEach(() => {
@@ -30,7 +32,7 @@ const renderPage = (pays) => render(<MemoryRouter><PagePays pays={pays} /></Memo
 describe('Pages pays', () => {
   it('France : les trois listes sont demandées pour la France', async () => {
     renderPage('FRANCE')
-    await screen.findByRole('heading', { level: 3, name: 'Label Éco-École' })
+    await screen.findByRole('heading', { level: 2, name: 'Label Éco-École' })
     expect(fetchEducationSections).toHaveBeenCalledWith('FRANCE')
     expect(fetchFieldActions).toHaveBeenCalledWith(null, 'FRANCE')
     expect(fetchMediaPosts).toHaveBeenCalledWith('FRANCE')
@@ -49,9 +51,17 @@ describe('Pages pays', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Nos actions en Suisse' })).toBeInTheDocument()
   })
 
+  it('section Éducation complète, comme sur la page Éducation : texte, encadré, « Nous contacter »', async () => {
+    renderPage('FRANCE')
+    expect(await screen.findByText('Texte complet de la section.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Informations pratiques' })).toBeInTheDocument()
+    const section = document.getElementById('eco-ecole')
+    expect(section.querySelector('a[href="/contact"]')).not.toBeNull()
+  })
+
   it('blocs sans contenu masqués', async () => {
     renderPage('FRANCE')
-    await screen.findByRole('heading', { level: 2, name: 'Éducation et sensibilisation' })
+    await screen.findByRole('heading', { level: 2, name: 'Label Éco-École' })
     expect(screen.queryByRole('heading', { level: 2, name: 'Actions terrain' })).toBeNull()
     expect(screen.queryByRole('heading', { level: 2, name: 'Actualités' })).toBeNull()
   })

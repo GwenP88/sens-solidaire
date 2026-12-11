@@ -2,7 +2,7 @@
 // Tests des règles d'affichage Éducation : libellés du public (sections et cartes), texte coupé de la carte.
 
 import { describe, it, expect } from 'vitest'
-import { formatAudience, formatPublic, cardPreview, CARD_PREVIEW_LENGTH } from '../../src/utils/education'
+import { formatAudience, formatPublic, formatPrice, cardPreview, CARD_PREVIEW_LENGTH } from '../../src/utils/education'
 
 describe('formatAudience (sections)', () => {
   it('traduit les codes connus et ignore les inconnus', () => {
@@ -11,6 +11,27 @@ describe('formatAudience (sections)', () => {
 
   it('renvoie une chaîne vide sans public', () => {
     expect(formatAudience(null)).toBe('')
+  })
+})
+
+describe('formatPrice (tarif selon la page)', () => {
+  const section = { price_eur: '500 €', price_chf: '480 CHF' }
+
+  it('page Éducation : les deux devises', () => {
+    expect(formatPrice(section)).toBe('500 € · 480 CHF')
+  })
+
+  it('même tarif dans les deux devises (« Gratuit ») : une seule fois', () => {
+    expect(formatPrice({ price_eur: 'Gratuit', price_chf: 'gratuit' })).toBe('Gratuit')
+  })
+
+  it('page France : euros seulement ; page Suisse : francs suisses seulement', () => {
+    expect(formatPrice(section, 'EUR')).toBe('500 €')
+    expect(formatPrice(section, 'CHF')).toBe('480 CHF')
+  })
+
+  it('page Suisse sans tarif en francs suisses : rien (jamais les euros)', () => {
+    expect(formatPrice({ price_eur: '500 €', price_chf: null }, 'CHF')).toBe('')
   })
 })
 
