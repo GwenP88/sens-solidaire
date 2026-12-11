@@ -276,7 +276,7 @@ function TemoignagesRapportsPage() {
 
       {showTemoignages && (
         <section id="temoignages" className="mt-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <h2 className="font-heading font-semibold text-lg text-dash-title">Témoignages</h2>
             <button
               onClick={() => setCreatingTestimonial(true)}

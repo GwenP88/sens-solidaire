@@ -7,7 +7,7 @@ import { REPORT_TYPE_LABELS } from '../../utils/testimonialLabels'
 function MissionReportsSection({ reports, loading, onAdd, onEdit, onTogglePause, onDelete }) {
   return (
     <section id="rapports" className="mt-12">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <h2 className="font-heading font-semibold text-lg text-dash-title">Rapports de mission</h2>
         <button
           onClick={onAdd}
