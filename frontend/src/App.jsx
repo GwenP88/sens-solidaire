@@ -63,6 +63,7 @@ const PagePays = lazy(() => import('./pages/PagePays'))
 // Dashboard de gestion de contenu, protégé par ProtectedRoute (JWT requis).
 const LoginAdmin = lazy(() => import('./pages/admin/LoginAdmin'))
 const DashboardLayout = lazy(() => import('./components/admin/DashboardLayout'))
+const DashboardHome = lazy(() => import('./pages/admin/DashboardHome'))
 // pages/admin/Dashboard.jsx (accueil du dashboard) n'est pas encore branché : la vue d'ensemble
 // sera construite prochainement. Remettre ici `import Dashboard from './pages/admin/Dashboard'` à ce moment-là.
 const MissionsPage = lazy(() => import('./pages/admin/MissionsPage'))
@@ -152,8 +153,8 @@ function App() {
             </ProtectedRoute>
           }
         >
-          {/* Vue d'ensemble */}
-          <Route index element={<div>Vue d'ensemble — à construire</div>} />
+          {/* Accueil : liens financeurs (172E) — vue d'ensemble complète à construire */}
+          <Route index element={<DashboardHome />} />
 
           {/* Témoignages */}
           <Route path="temoignages-rapports" element={<TemoignagesRapportsPage />} />
