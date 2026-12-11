@@ -81,7 +81,7 @@ function InfoSidebar({ section, buttons, bg }) {
   )
 }
 
-// ── Modale « Lire la suite » d'une carte : texte complet + fiche PDF (remplace l'ancienne page détail)
+// ── Modale ouverte au clic sur une carte : texte complet + fiche PDF (remplace l'ancienne page détail)
 function EducationItemModal({ item, onClose }) {
   // Codes de public des cartes (primaire, college_lycee…), différents de ceux des sections
   const audience = item?.public ? formatPublic(item.public) : ''
@@ -96,7 +96,7 @@ function EducationItemModal({ item, onClose }) {
           <TexteMisEnForme texte={item.content} />
           {item.external_url && (
             <div className="flex justify-center">
-              <Button href={item.external_url} label="Télécharger la fiche (PDF) ↓" variant="primary" />
+              <Button href={item.external_url} label="Télécharger la fiche (PDF)" variant="primary" />
             </div>
           )}
         </div>
@@ -143,7 +143,7 @@ function EducationSection({ section, index }) {
             items={items}
             showPagination={true}
             color="primary"
-            renderSlide={(item) => <EducationCard item={item} onReadMore={setOpenItem} />}
+            renderSlide={(item) => <EducationCard item={item} onOpen={setOpenItem} />}
           />
         </div>
       )}

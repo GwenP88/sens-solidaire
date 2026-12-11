@@ -1,8 +1,8 @@
 // tests/unit/educationDisplay.test.js
-// Tests des règles d'affichage Éducation : libellés du public (sections et cartes), lien « Lire la suite » (modale).
+// Tests des règles d'affichage Éducation : libellés du public (sections et cartes), texte coupé de la carte.
 
 import { describe, it, expect } from 'vitest'
-import { formatAudience, formatPublic, hasMoreText } from '../../src/utils/education'
+import { formatAudience, formatPublic, cardPreview, CARD_PREVIEW_LENGTH } from '../../src/utils/education'
 
 describe('formatAudience (sections)', () => {
   it('traduit les codes connus et ignore les inconnus', () => {
@@ -24,16 +24,32 @@ describe('formatPublic', () => {
   })
 })
 
-describe('hasMoreText', () => {
-  it('vrai si le texte complet est plus long que le résumé', () => {
-    expect(hasMoreText({ description: 'Début.', content: 'Début. Suite du texte.' })).toBe(true)
+describe('cardPreview (texte de la carte)', () => {
+  it('texte court : rendu tel quel, sans « … »', () => {
+    expect(cardPreview('Texte court.')).toBe('Texte court.')
   })
 
-  it('faux si le texte complet est identique au résumé (aux espaces près)', () => {
-    expect(hasMoreText({ description: 'Texte court.', content: 'Texte court.  ' })).toBe(false)
+  it('paragraphes et puces mis à plat sur la carte', () => {
+    expect(cardPreview('Intro.\n\nApports :\n- Écrit\n- Oral')).toBe('Intro. Apports : Écrit Oral')
   })
 
-  it('faux sans texte complet', () => {
-    expect(hasMoreText({ description: 'Résumé.', content: null })).toBe(false)
+  it('texte long : 300 caractères au plus, coupé sur un mot entier, « … » à la fin', () => {
+    const mots = 'atelier '.repeat(60) // 480 caractères
+    const preview = cardPreview(mots)
+    expect(preview.length).toBeLessThanOrEqual(CARD_PREVIEW_LENGTH + 1)
+    expect(preview.endsWith('atelier…')).toBe(true)
+  })
+
+  it('jamais de mot coupé en deux', () => {
+    const preview = cardPreview('abc '.repeat(10) + 'anticonstitutionnellement fin', 45)
+    expect(preview).toBe(`${'abc '.repeat(10).trim()}…`)
+  })
+
+  it('pas de ponctuation orpheline avant « … »', () => {
+    expect(cardPreview('Un, deux, trois, quatre', 10)).toBe('Un, deux…')
+  })
+
+  it('sans texte : chaîne vide', () => {
+    expect(cardPreview(null)).toBe('')
   })
 })

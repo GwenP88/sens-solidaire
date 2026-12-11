@@ -29,13 +29,13 @@ vi.mock('../../src/services/api', () => ({
     section(2, 'Ateliers scolaires', {
       price_eur: 'Gratuit', price_chf: 'gratuit',
       items: [
-        // Carte avec fiche PDF et texte plus long que le résumé → « Lire la suite »
+        // Carte avec fiche PDF et texte de plus de 300 caractères (coupé sur la carte)
         { id: 20, slug: 'atelier-foret', title: 'Atelier forêt', type: 'Atelier', public: 'primaire',
-          description: 'Résumé forêt.', content: 'Résumé forêt.\n\nSuite complète du texte forêt.',
+          content: `Début forêt. ${'arbre '.repeat(60)}\n\nFin cachée forêt.`,
           external_url: 'https://exemple.org/fiche-foret.pdf' },
-        // Carte sans PDF et sans texte en plus → aucun lien
+        // Carte sans PDF, texte court
         { id: 21, slug: 'atelier-mer', title: 'Atelier mer', type: 'Atelier', public: 'primaire',
-          description: 'Résumé mer.', content: 'Résumé mer.', external_url: null },
+          content: 'Texte mer.', external_url: null },
       ],
     }),
   ])),
@@ -93,22 +93,22 @@ describe('Page Éducation & sensibilisation', () => {
     expect(screen.getByRole('link', { name: 'Nous contacter' }).closest('aside')).not.toBeNull()
   })
 
-  it('carte atelier : fiche PDF en nouvel onglet, « Lire la suite » seulement s\'il y a plus que le résumé', async () => {
+  it('carte atelier : fiche PDF en nouvel onglet, texte long coupé, plus de « Lire la suite »', async () => {
     renderPage()
-    const pdf = await screen.findAllByRole('link', { name: /Télécharger la fiche/ })
+    const pdf = await screen.findAllByRole('link', { name: 'Télécharger la fiche (PDF)' })
     expect(pdf[0]).toHaveAttribute('href', 'https://exemple.org/fiche-foret.pdf')
     expect(pdf[0]).toHaveAttribute('target', '_blank')
-    // Swiper peut dupliquer les slides : on compte les cartes distinctes par leur texte
-    expect(screen.getAllByRole('button', { name: /Lire la suite/ }).length).toBeGreaterThan(0)
-    expect(screen.queryByText('Suite complète du texte forêt.')).toBeNull()
+    expect(screen.getAllByText(/^Début forêt\..*…$/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/Fin cachée forêt/)).toBeNull()
+    expect(screen.queryByText(/Lire la suite/)).toBeNull()
   })
 
-  it('« Lire la suite » ouvre la modale avec le texte complet, sans changer de page', async () => {
+  it('clic sur la carte : modale avec le texte entier et la fiche PDF, sans changer de page', async () => {
     renderPage()
-    const [readMore] = await screen.findAllByRole('button', { name: /Lire la suite/ })
-    fireEvent.click(readMore)
+    const [card] = await screen.findAllByRole('button', { name: 'Atelier forêt' })
+    fireEvent.click(card)
     const dialog = screen.getByRole('dialog', { name: 'Atelier forêt' })
-    expect(within(dialog).getByText('Suite complète du texte forêt.')).toBeInTheDocument()
-    expect(within(dialog).getByRole('link', { name: /Télécharger la fiche/ })).toHaveAttribute('target', '_blank')
+    expect(within(dialog).getByText(/Fin cachée forêt/)).toBeInTheDocument()
+    expect(within(dialog).getByRole('link', { name: 'Télécharger la fiche (PDF)' })).toHaveAttribute('target', '_blank')
   })
 })

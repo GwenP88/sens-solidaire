@@ -11,21 +11,19 @@ import {
 } from '../../services/api'
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
-import { FormErrorBanner, FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
+import { FormErrorBanner, FormSection, Field, FormActionBar } from '../../components/admin/FormElements'
 import { FILTERS_EDUCATION_PUBLIC } from '../../utils/filters'
+import { CARD_PREVIEW_LENGTH } from '../../utils/education'
 
 // Publics proposés (sans l'option « Tous » des filtres du site)
 const PUBLIC_OPTIONS = FILTERS_EDUCATION_PUBLIC.filter(f => f.value)
-
-// Longueur maximale du résumé de la carte — même valeur que CARD_SUMMARY_LENGTH (backend, educationItemService.js)
-const CARD_SUMMARY_LENGTH = 200
 
 const EMPTY_FORM = {
   title: '',
   type: 'Atelier',
   section_id: '',
   public: [],       // ['primaire', 'adultes'…]
-  content: '',      // texte unique : avant « --- » = résumé de la carte, l'ensemble = page de l'atelier
+  content: '',      // texte unique : début coupé sur la carte, texte entier dans la fenêtre ouverte au clic
   photo: [],        // [{ file_url, label }] — 0 ou 1 photo
   pdf: [],          // [{ file_url, label }] — 0 ou 1 fichier
 }
@@ -197,13 +195,13 @@ function EducationItemFormPage() {
             {fieldErrors.public && <span className="text-xs text-red-500">{fieldErrors.public}</span>}
           </fieldset>
 
-          {/* Texte unique avec repère --- : même principe que les missions et les articles */}
+          {/* Texte unique : la carte en montre le début, coupé automatiquement (plus de repère --- ni d'aperçu) */}
           <div className="flex flex-col gap-1">
             <label htmlFor="content" className="text-sm font-medium text-dash-text">
               Description <span className="text-red-500">*</span>
             </label>
             <p className="text-xs text-dash-legend -mt-0.5">
-              Astuce : insérez <code className="bg-gray-100 px-1 rounded">---</code> à l'endroit où le résumé de la carte doit s'arrêter. Le texte entier s'affiche sur la page de l'atelier. Sans repère, le résumé s'arrête à la fin de la dernière phrase complète.
+              Les {CARD_PREVIEW_LENGTH} premiers caractères s'affichent sur la carte. Le texte entier s'ouvre quand le visiteur clique sur la carte.
             </p>
             <textarea
               id="content"
@@ -216,7 +214,6 @@ function EducationItemFormPage() {
               }`}
             />
             {fieldErrors.content && <span className="text-xs text-red-500">{fieldErrors.content}</span>}
-            <ShortDescriptionPreview text={formData.content} maxLength={CARD_SUMMARY_LENGTH} label="Aperçu de la carte" />
           </div>
         </FormSection>
 
@@ -235,7 +232,7 @@ function EducationItemFormPage() {
         {/* ── Fiche PDF ── */}
         <FormSection
           title="Fiche PDF (facultatif)"
-          description="Si la carte a une fiche PDF et pas de texte complet, un clic sur la carte ouvre directement la fiche."
+          description="Un bouton « Télécharger la fiche (PDF) » s'affiche sur la carte et dans la fenêtre du texte complet."
         >
           <AdminFileUpload
             value={formData.pdf}

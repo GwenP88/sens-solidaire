@@ -1,24 +1,25 @@
 // EducationCard.jsx
-// Card atelier éducatif — wrapper de BaseContentCard
-// Zone haute : type + public | Zone centrale : titre + résumé | Zone basse : fiche PDF + « Lire la suite » (modale)
-// Hauteur fixe agrandie pour afficher le résumé entier (200 caractères max, tâche 172A)
+// Card atelier éducatif — wrapper de BaseContentCard ; un clic sur la carte ouvre le texte entier en modale
+// Zone haute : type + public | Zone centrale : titre + début du texte (300 caractères) | Zone basse : fiche PDF
 
 // ── Composants UI
 import BaseContentCard from '../ui/BaseContentCard'
+import Button from '../ui/Button'
 
 // ── Utils
-import { formatPublic, hasMoreText } from '../../utils/education'
+import { formatPublic, cardPreview } from '../../utils/education'
 
-// onReadMore : ouvre la modale du texte complet — gérée par la section, hors du carrousel
+// onOpen : ouvre la modale du texte entier — gérée par la section, hors du carrousel
 // (Swiper déplace ses slides avec un transform, qui décalerait une modale ouverte depuis la carte)
-function EducationCard({ item, onReadMore }) {
+function EducationCard({ item, onOpen }) {
   return (
     <BaseContentCard
       image={item.image_url}
       bg="bg-surface-mid"
       fallbackImage="/images/placeholders/placeholder-educ-1.webp"
       alt={item.title}
-      height="h-[470px] min-[400px]:h-[440px] md:h-[280px] lg:h-[460px] xl:h-[520px]"
+      height="h-[520px] min-[400px]:h-[490px] md:h-[320px] lg:h-[510px] xl:h-[560px]"
+      className="relative cursor-pointer"
     >
 
       {/* ── Zone haute — type + public cible ── */}
@@ -28,26 +29,29 @@ function EducationCard({ item, onReadMore }) {
         <span className="text-caption text-primary/50">{formatPublic(item.public)}</span>
       </div>
 
-      {/* ── Zone centrale — titre + résumé ── */}
-      <div className="flex flex-col gap-xs flex-1 pt-6">
-        <h3 className="h3-style text-primary line-clamp-2 mb-0">{item.title}</h3>
-        {/* 6 lignes : le résumé de 200 caractères (repère ---) tient sans être coupé */}
-        <p className="text-body text-primary/60 line-clamp-6">{item.description}</p>
+      {/* ── Zone centrale — titre + début du texte ── */}
+      <div className="flex flex-col gap-xs flex-1 min-h-0 pt-6">
+        <h3 className="h3-style text-primary line-clamp-2 mb-0">
+          {/* Le titre est le bouton : son ::after couvre toute la carte (carte entière cliquable,
+              au clavier un seul arrêt, et le bouton PDF reste un lien valide au-dessus) */}
+          <button
+            type="button"
+            onClick={() => onOpen(item)}
+            className="text-left cursor-pointer after:absolute after:inset-0 after:content-['']"
+          >
+            {item.title}
+          </button>
+        </h3>
+        {/* Coupé proprement sur un mot à 300 caractères ; line-clamp = filet de sécurité sur petit écran */}
+        <p className="text-body text-primary/60 line-clamp-8">{cardPreview(item.content)}</p>
       </div>
 
-      {/* ── Zone basse — fiche PDF (nouvel onglet) + texte complet ── */}
-      <div className="flex flex-wrap items-center gap-sm">
-        {item.external_url && (
-          <a href={item.external_url} target="_blank" rel="noopener noreferrer" className="link-cta text-accent hover:text-accent/80">
-            Télécharger la fiche (PDF) ↓
-          </a>
-        )}
-        {hasMoreText(item) && (
-          <button type="button" onClick={() => onReadMore(item)} className="link-cta text-accent hover:text-accent/80 cursor-pointer">
-            Lire la suite →
-          </button>
-        )}
-      </div>
+      {/* ── Zone basse — fiche PDF (au-dessus de la zone cliquable) ── */}
+      {item.external_url && (
+        <div className="relative z-10 pt-4">
+          <Button href={item.external_url} label="Télécharger la fiche (PDF)" variant="primary" />
+        </div>
+      )}
 
     </BaseContentCard>
   )
