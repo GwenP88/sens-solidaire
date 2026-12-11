@@ -224,7 +224,7 @@ function AdminFileUpload({
                     onChange={() => handleSetHero(i)}
                     className="w-4 h-4 accent-dash-action"
                   />
-                  Photo hero
+                  Photo principale
                 </label>
               )}
 

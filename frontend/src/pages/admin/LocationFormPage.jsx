@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════
 // LocationFormPage.jsx
 // Création / édition d'un lieu partenaire
-// Photo hero (radio parmi la galerie) + galerie + missions associées
+// Photo principale (radio parmi la galerie) + galerie + missions associées
 // La partie "ajouter/modifier une délégation" sera ajoutée à l'étape suivante.
 // ════════════════════════════════════════════════════════════════
 
