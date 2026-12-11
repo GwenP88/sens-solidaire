@@ -1,9 +1,8 @@
 // ButtonLinksField.jsx
-// Saisie des boutons d'une section Éducation : choix lien / document + texte, puis lien ou document importé ; 2 au maximum, avec aperçu.
+// Saisie des boutons d'une section Éducation : choix lien / document + texte, puis lien ou document importé ; 2 au maximum.
 
 import { IconDelete } from '../../utils/icons'
 import AdminFileUpload from './AdminFileUpload'
-import Button from '../ui/Button'
 import { isValidButtonUrl } from '../../utils/validation'
 
 const inputClass = 'border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-dash-action/30 w-full'
@@ -29,9 +28,6 @@ function ButtonLinksField({ value, onChange, max = 2, error }) {
   const removeRow = (index) => onChange(value.filter((_, i) => i !== index))
 
   const addRow = () => onChange([...value, { label: '', url: '', kind: 'link' }])
-
-  // Aperçu : seulement les boutons qui ont un texte
-  const preview = value.filter(row => row.label.trim())
 
   return (
     <div className="flex flex-col gap-3">
@@ -135,19 +131,6 @@ function ButtonLinksField({ value, onChange, max = 2, error }) {
       )}
 
       {error && <span className="text-xs text-red-500">{error}</span>}
-
-      {/* Aperçu : rendu du site public (encadré « Informations pratiques »), boutons non cliquables */}
-      {preview.length > 0 && (
-        <div className="flex flex-col gap-2 mt-2" aria-label="Aperçu des boutons">
-          <p className="text-xs font-medium text-dash-legend">Aperçu sur le site</p>
-          <div className="bg-surface-mid rounded-2xl p-6 flex flex-col gap-sm max-w-xs" aria-hidden="true">
-            {preview.map((row, i) => (
-              // disabled : ni cliquable ni atteignable au clavier (simple image du rendu)
-              <Button key={i} label={row.label} variant={i === 0 ? 'primary' : 'secondary'} fullWidth disabled className="pointer-events-none" />
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   )
 }

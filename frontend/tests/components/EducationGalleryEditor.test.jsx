@@ -1,56 +1,61 @@
 // tests/components/EducationGalleryEditor.test.jsx
-// Galerie du dashboard, domaine Éducation : choix de la section, enregistrement des photos sans effacer les boutons.
+// Galerie du dashboard, domaine Éducation : filtres sur une ligne, choix de la section, enregistrement des photos seules.
 
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import EducationGalleryEditor from '../../src/components/admin/EducationGalleryEditor'
 import {
-  fetchAdminEducationSections, fetchAdminEducationSectionById, updateEducationSectionMedia,
+  fetchAdminEducationSections, fetchAdminEducationSectionById, updateEducationSectionPhotos,
 } from '../../src/services/api'
 
 vi.mock('../../src/services/api', () => ({
   fetchAdminEducationSections: vi.fn(),
   fetchAdminEducationSectionById: vi.fn(),
-  updateEducationSectionMedia: vi.fn(),
+  updateEducationSectionPhotos: vi.fn(),
   uploadAdminFile: vi.fn(),
 }))
 
 const SECTION = {
   id: 11, title: 'Ateliers scolaires', is_active: true,
   images: [{ file_url: '/uploads/images/atelier.webp', label: 'Atelier en classe' }],
-  buttons: [{ label: 'Nous contacter', file_url: '/contact' }],
+  buttons: [{ label: 'Programme', file_url: '/uploads/documents/programme.pdf' }],
 }
 
 beforeEach(() => {
   vi.clearAllMocks()
   fetchAdminEducationSections.mockResolvedValue([SECTION, { id: 9, title: 'Label Éco-École', is_active: false }])
   fetchAdminEducationSectionById.mockResolvedValue(SECTION)
-  updateEducationSectionMedia.mockResolvedValue({})
+  updateEducationSectionPhotos.mockResolvedValue({})
 })
 
 describe('EducationGalleryEditor', () => {
+  it('« Domaine » et « Section » sur la même ligne de filtres', async () => {
+    render(<EducationGalleryEditor domaineSelect={<label>Domaine<select /></label>} />)
+    const section = await screen.findByLabelText('Section')
+    expect(screen.getByText('Domaine').closest('.grid')).toBe(section.closest('.grid'))
+  })
+
   it('liste les sections et signale celles qui sont masquées', async () => {
     render(<EducationGalleryEditor />)
     expect(await screen.findByRole('option', { name: 'Ateliers scolaires' })).toBeInTheDocument()
     expect(screen.getByRole('option', { name: 'Label Éco-École (masquée)' })).toBeInTheDocument()
   })
 
-  it('enregistre les photos en renvoyant les boutons actuels de la section (jamais effacés)', async () => {
+  it('enregistre les photos seules : les boutons de la section ne sont pas envoyés', async () => {
     render(<EducationGalleryEditor />)
     fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer les photos' }))
 
-    // Attend la fin de l'enregistrement (délai large : la suite complète charge la machine)
+    // Délai large : la suite complète charge la machine
     expect(await screen.findByText('Photos enregistrées.', {}, { timeout: 5000 })).toBeInTheDocument()
-    expect(updateEducationSectionMedia).toHaveBeenCalledWith(11, {
-      images: [{ file_url: '/uploads/images/atelier.webp', label: 'Atelier en classe' }],
-      buttons: [{ label: 'Nous contacter', url: '/contact' }],
-    })
+    expect(updateEducationSectionPhotos).toHaveBeenCalledWith(11, [
+      { file_url: '/uploads/images/atelier.webp', label: 'Atelier en classe' },
+    ])
   })
 
-  it("erreur du serveur : message affiché à la cliente", async () => {
-    updateEducationSectionMedia.mockRejectedValue(new Error("Échec de l'enregistrement des photos et des boutons."))
+  it('erreur du serveur : message affiché à la cliente', async () => {
+    updateEducationSectionPhotos.mockRejectedValue(new Error("Échec de l'enregistrement des photos."))
     render(<EducationGalleryEditor />)
     fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer les photos' }))
-    expect(await screen.findByText("Échec de l'enregistrement des photos et des boutons.", {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText("Échec de l'enregistrement des photos.", {}, { timeout: 5000 })).toBeInTheDocument()
   })
 })

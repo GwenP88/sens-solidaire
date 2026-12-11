@@ -1,5 +1,5 @@
 // tests/components/ButtonLinksField.test.jsx
-// Boutons d'une section Éducation (dashboard) : choix lien / document, 2 boutons au maximum, aperçu du rendu sur le site.
+// Boutons d'une section Éducation (dashboard) : choix lien / document, 2 boutons au maximum.
 
 import { useState } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
@@ -30,18 +30,5 @@ describe('ButtonLinksField', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Document à importer' }))
     expect(screen.queryByText('Lien du bouton')).toBeNull()
     expect(screen.getByText(/Document au format PDF/)).toBeInTheDocument()
-  })
-
-  it('aperçu : 1er bouton orange, 2e bleu, non cliquables', () => {
-    render(<Harness initial={[
-      { label: "S'inscrire", url: 'https://www.eco-ecole.org', kind: 'link' },
-      { label: 'Programme', url: '/uploads/documents/programme.pdf', kind: 'document' },
-    ]} />)
-    expect(screen.getByText('Aperçu sur le site')).toBeInTheDocument()
-    const first = screen.getByText("S'inscrire", { selector: 'button' })
-    const second = screen.getByText('Programme', { selector: 'button' })
-    expect(first.className).toContain('bg-accent')
-    expect(second.className).toContain('bg-primary')
-    expect(first).toBeDisabled()
   })
 })

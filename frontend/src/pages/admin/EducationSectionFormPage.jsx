@@ -1,14 +1,14 @@
 // ════════════════════════════════════════════════════════════════
 // pages/admin/EducationSectionFormPage.jsx
 // Création / modification d'une section de la page Éducation (tâche 172A) — un seul formulaire pour toutes les sections
+// Les photos de la section se gèrent dans la page Galerie (un seul endroit), pas ici.
 // ════════════════════════════════════════════════════════════════
 
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
-  fetchAdminEducationSectionById, createEducationSection, updateEducationSection, updateEducationSectionMedia,
+  fetchAdminEducationSectionById, createEducationSection, updateEducationSection, updateEducationSectionButtons,
 } from '../../services/api'
-import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
 import ButtonLinksField from '../../components/admin/ButtonLinksField'
 import RattachementField from '../../components/admin/RattachementField'
@@ -25,7 +25,6 @@ const EMPTY_FORM = {
   price_eur: '',
   price_chf: '',
   price_detail: '',
-  photos: [],       // [{ file_url, label }] — carrousel « En images »
   buttons: [],      // « Nous contacter » est affiché d'office à côté du titre : pas besoin de l'ajouter ici
   rattachement: null,
 }
@@ -58,7 +57,6 @@ function EducationSectionFormPage() {
           price_eur: section.price_eur || '',
           price_chf: section.price_chf || '',
           price_detail: section.price_detail || '',
-          photos: (section.images || []).map(m => ({ file_url: m.file_url, label: m.label || '' })),
           buttons: (section.buttons || []).map(b => ({ label: b.label || '', url: b.file_url, kind: buttonKind(b.file_url) })),
           rattachement: section.rattachement,
         })
@@ -131,10 +129,11 @@ function EducationSectionFormPage() {
         sectionId = created.id
       }
 
-      await updateEducationSectionMedia(sectionId, {
-        images: formData.photos.map(p => ({ file_url: p.file_url, label: p.label || null })),
-        buttons: formData.buttons.map(b => ({ label: b.label.trim(), url: b.url.trim() })),
-      })
+      // Boutons seuls : les photos (page Galerie) ne sont pas touchées
+      await updateEducationSectionButtons(
+        sectionId,
+        formData.buttons.map(b => ({ label: b.label.trim(), url: b.url.trim() })),
+      )
 
       navigate(BACK)
     } catch (err) {
@@ -150,7 +149,6 @@ function EducationSectionFormPage() {
   const formSections = [
     { label: 'Présentation',    id: 'presentation' },
     { label: 'Infos pratiques', id: 'infos-pratiques' },
-    { label: 'Photos',          id: 'photos' },
     { label: 'Pays concerné',   id: 'pays-concerne' },
   ]
 
@@ -168,6 +166,13 @@ function EducationSectionFormPage() {
       </h1>
 
       <FormErrorBanner message={error} />
+
+      {/* Photos gérées à un seul endroit : la page Galerie */}
+      <p className="text-sm text-dash-legend -mt-4 mb-6">
+        Les photos de la section se gèrent dans{' '}
+        <Link to="/admin/galerie" className="text-dash-action underline hover:no-underline">Galerie</Link>
+        {' '}(domaine « Éducation & sensibilisation »).
+      </p>
 
       <AnchorNav sections={formSections} variant="dashboard" />
 
@@ -247,23 +252,6 @@ function EducationSectionFormPage() {
               error={fieldErrors.buttons}
             />
           </div>
-        </FormSection>
-
-        {/* ── Photos ── */}
-        <FormSection
-          id="photos"
-          title="Photos (facultatif)"
-          description="Affichées en carrousel « En images » sous la section."
-        >
-          <AdminFileUpload
-            value={formData.photos}
-            onChange={(photos) => setField('photos', photos)}
-            accept="image/*"
-            maxFiles={15}
-            imageType="gallery"
-            showLabel={true}
-            layout="grid"
-          />
         </FormSection>
 
         {/* ── Pays concerné (rattachement financeurs) ── */}

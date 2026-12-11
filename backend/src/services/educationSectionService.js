@@ -122,9 +122,12 @@ export const update = async (id, data) => {
 // ── PHOTOS + BOUTONS ──────────────────────────────────────────────────────
 // Photos : syncGalleryImages conserve celles déjà en base (même logique que les articles).
 // Boutons : remplacés en bloc, l'ordre de la liste devient l'ordre d'affichage (display_order).
-export const updateMedia = async (id, { images = [], buttons = [] }) => {
-  await syncGalleryImages(ENTITY_TYPE, id, images, 'image')
-  await upsertMedia(ENTITY_TYPE, id, 'link', buttons.map(b => ({ file_url: b.url, label: b.label })))
+// Liste absente (undefined) = non modifiée : photos (page Galerie) et boutons (formulaire) s'enregistrent séparément.
+export const updateMedia = async (id, { images, buttons }) => {
+  if (images !== undefined) await syncGalleryImages(ENTITY_TYPE, id, images, 'image')
+  if (buttons !== undefined) {
+    await upsertMedia(ENTITY_TYPE, id, 'link', buttons.map(b => ({ file_url: b.url, label: b.label })))
+  }
 }
 
 // ── ORDRE DES SECTIONS ────────────────────────────────────────────────────
