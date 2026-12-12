@@ -192,7 +192,7 @@ Ce qui a été fait (✅), semaine par semaine, puis ce qui reste à faire, dans
 - ✅ Publications (médias et actualités) : date limitée au mois et à l'année, affichée « mars 2026 »
 - ✅ Envoi de fichiers du dashboard par glisser-déposer (tous les formulaires, la Galerie et les fenêtres de modification)
 - ✅ Organisation Git simplifiée : `dev` et `main` seulement, `dev` protégée
-- ✅ Version anglaise décidée : traduction assistée par DeepL, après la V1 (135)
+- ✅ Version anglaise décidée : traduction assistée par DeepL (135) ; calendrier rectifié le 12/12 : avant la mise en ligne de la V1 (décision 78)
 - ✅ 214 · Tests d'intégration isolés : base `sensolidaire_test`, isolation stricte des connexions (A15), verrou commun de l'environnement de test (A16) ; CI distante verte, contre-expertise de ChatGPT : GO, validée par Gwen le 11 décembre
 
 ---
@@ -204,7 +204,7 @@ Ce qui a été fait (✅), semaine par semaine, puis ce qui reste à faire, dans
 Les tâches qui attendent Delphine ne bloquent pas les autres.
 
 **Migrations et photos**
-- 211 · Dérive des migrations : migration et table `ServiceCiviqueDestination` absentes du dépôt, à régler sans destruction, méthode validée par Gwen avant exécution. Avant toute nouvelle migration
+- ✅ 211 · Dérive des migrations : migration et table `ServiceCiviqueDestination` absentes du dépôt, à régler sans destruction, méthode validée par Gwen avant exécution. Avant toute nouvelle migration. **Terminée le 12/12** : répétition sur copie isolée, puis table vide et ligne d'historique retirées en une transaction sur feu vert de Gwen ; 38 migrations, structure identique à une base reconstruite par `migrate deploy`, aucune donnée perdue, tests d'intégration 285 / 285 (`docs/procedure-211-derive-migrations.md`)
 - 223 · Texte alternatif de chaque photo (référencement, très important pour Delphine) : saisi dans le dashboard, enregistré en base **et** utilisé sur le site. Constat du 10 décembre : la légende de la photo principale des publications et des actions terrain est perdue à l'enregistrement (aucune colonne), celle des lieux n'est pas affichée, cartes Éducation et délégations sans champ. À faire : colonne et champ pour les photos de contenu (publication, action terrain, carte Éducation, délégation) ; nom de la personne ou du partenaire rempli automatiquement pour les portraits et les logos ; chaque image du site lit le texte enregistré. Migration commune avec 163
 - 163 · Recadrage des photos (avancé de la V2 le 10 décembre, certaines photos sont mal coupées sur le site) : point de cadrage par photo, choisi dans le dashboard en faisant glisser la photo dans un cadre ; position enregistrée (ex. `30% 20%`), image d'origine jamais coupée ; une colonne facultative par photo (mission, lieu, délégation, membre, témoignage, projet, publication, carte Éducation, photos des galeries ; pas les logos) ; appliquée à tous les affichages recadrés du site. Migration commune avec 223, après 211
 
@@ -246,6 +246,7 @@ Les tâches qui attendent Delphine ne bloquent pas les autres.
 - 185 · Vue d'ensemble du dashboard (`/admin`)
 - 187 · Case « Se souvenir de moi » : la retirer ou la faire fonctionner (avec 203)
 - 132 · `maxLength` sur le formulaire de contact
+- 135 · Version anglaise **avant la mise en ligne** (rectifié le 12/12, décision 78 ; décision 75 de `decisions.md`, `questions-cliente.md` § 8) : textes fixes dans les fichiers de traduction (socle, routes `/en/…` et sélecteur FR / EN faits le 12/12, non commités) ; champs anglais dans les formulaires, boutons « Traduire en anglais » (proposition DeepL relue) et « Enregistrer » ; aucun appel à DeepL pendant la visite ; contenu non traduit affiché en français ; témoignages dans leur langue d'origine ; PDF anglais facultatif ; saisie manuelle toujours possible si le quota gratuit est épuisé. Recette FR / EN (`docs/recette-fr-en.md`) **Contenus : développés et testés le 12/12, non commités** (migration `20261212181627_contenus_anglais` appliquée seulement sur la base de test, accord de Gwen attendu pour la base de développement ; détail : `docs/conception-traduction-contenus.md`, § 9). Restent : clé DeepL, traduction initiale avec Delphine, noms de pays en anglais. La 223 n'est pas un prérequis technique (vérifié le 12/12).
 
 **Configuration de production**
 - 138 · Docker Compose de production : Nginx, frontend compilé, backend, PostgreSQL sur réseau privé, volumes, rotation des logs
@@ -301,7 +302,7 @@ Tout se saisit dans le dashboard. À terminer avant le transfert des données (1
 
 ### Après la mise en ligne de la V1
 
-- 135 · Version anglaise avec traduction assistée par DeepL (décision 75 de `decisions.md`, `questions-cliente.md` § 8) : textes fixes dans les fichiers de traduction ; champs anglais dans les formulaires, boutons « Traduire en anglais » (proposition DeepL relue) et « Enregistrer » ; aucun appel à DeepL pendant la visite ; contenu non traduit affiché en français ; PDF anglais facultatif ; saisie manuelle toujours possible si le quota gratuit est épuisé. Recette dédiée
+- 135 · Version anglaise : **déplacée avant la mise en ligne le 12/12** (décision 78), voir « Besoins fonctionnels »
 
 ### V2
 

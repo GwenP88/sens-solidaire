@@ -101,7 +101,7 @@ Ce qui est acquis :
 - tous les visiteurs choisissent le français ou l'anglais avec le bouton FR / EN ; ceux qui choisissent « EN » voient les textes anglais enregistrés, et leur visite ne consomme aucune traduction ; le dashboard reste en français ;
 - une fiche pas encore traduite s'affiche en français sur la version anglaise ;
 - pour chaque PDF (guide du volontaire, rapports, documents des actualités), tu pourras envoyer une version anglaise si tu le souhaites ; sans elle, la version anglaise du site propose le PDF français ;
-- le nouveau site ouvre d'abord **en français seulement** ; la version anglaise sera ajoutée ensuite ;
+- ~~le nouveau site ouvre d'abord en français seulement ; la version anglaise sera ajoutée ensuite~~ **rectifié le 12 décembre : le nouveau site ouvre en français et en anglais** (textes fixes et fiches traduits avant la mise en ligne) ;
 - la traduction automatique démarre avec l'offre gratuite de DeepL (1 million de caractères au total). Une fois ce quota épuisé, un message te prévient : tu peux toujours écrire l'anglais à la main et enregistrer, et tout ce qui est déjà publié reste en ligne. **Passer à l'offre payante ne se fera que si tu le décides.**
 
 | # | Sujet | Question | Réponse |
@@ -111,7 +111,7 @@ Ce qui est acquis :
 | L3 | **Contenus à traduire** | Que faut-il traduire : **(a)** les textes fixes du site (menus, boutons, pages légales) ; **(b)** les fiches que tu saisis dans le dashboard (missions, lieux, actions terrain, éducation, équipe) ; **(c)** les articles d'actualité ; **(d)** les documents PDF ? Tout, ou seulement une partie (par exemple les missions) ? | (a) oui ; (b) et (c) : contenus éditoriaux du dashboard, oui — décision du 10/12. (d) PDF : version anglaise facultative fournie par l'association, sinon PDF français — décision du 10/12 |
 | L4 | **Qui écrit l'anglais** | Qu'est-ce qui est réaliste pour l'association au quotidien : écrire vous-mêmes les textes en anglais, relire une traduction automatique, ou publier une traduction automatique sans relecture ? Y a-t-il un budget possible pour un service de traduction ? | Relecture d'une proposition DeepL dans le dashboard, ou saisie directe en anglais ; offre gratuite de DeepL, offre payante seulement sur décision de Delphine — décision du 10/12 |
 | L5 | **Mise à jour** | Qui traduit chaque nouvelle publication et la tient à jour ? Si une fiche n'est pas encore traduite, préfères-tu l'afficher en français sur la version anglaise, ou la masquer en attendant ? | Traduction : par l'association, depuis le dashboard (décision du 10/12). Fiche non traduite : affichée en français — décision du 10/12 |
-| L6 | **Calendrier** | Faut-il la version anglaise dès l'ouverture du nouveau site, ou peut-elle arriver après ? (Dès l'ouverture : la mise en ligne sera plus tardive.) | Après : V1 en français, version anglaise ajoutée ensuite — décision du 10/12 |
+| L6 | **Calendrier** | Faut-il la version anglaise dès l'ouverture du nouveau site, ou peut-elle arriver après ? (Dès l'ouverture : la mise en ligne sera plus tardive.) | ~~Après : V1 en français, version anglaise ajoutée ensuite (10/12)~~ Dès l'ouverture — rectifié le 12/12 (décision 78) |
 
 ---
 

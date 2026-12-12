@@ -47,7 +47,7 @@ Principe commun : solutions minimales suffisantes, standards et éprouvées. La 
 | A8 | Validation des URL | SEC-08 passe en P1 : recensement des champs, protocoles autorisés par usage, validation backend + frontend, contrôle sans modification des URL déjà en base | SEC-08 | 213 |
 | A9 | Conservation et fichiers | DB-02 entièrement en P1 ; règles de conservation définies avant la mise en ligne ; cycle de vie des fichiers sûr ; inventaire avant tout nettoyage | DB-02, RGPD-03 | 206, 215 |
 | A10 | Supervision | OPS-01 entièrement en P1 : disponibilité du site et de l'API, base dans `/api/health`, rotation des logs, échecs de sauvegarde, disque, certificat ; alertes reçues par Delphine aussi | OPS-01 | 142, 216 |
-| A11 | Traduction | Besoin exprimé ; **mode de traduction décidé le 10/12** : version anglaise avec traduction assistée par DeepL (tâche 135) ; modèle de données défini à l'implémentation ; **V1 en français, version anglaise après la mise en ligne** (L6) : ne bloque pas le GO, recette dédiée le moment venu | — | 135 |
+| A11 | Traduction | Besoin exprimé ; **mode de traduction décidé le 10/12** : version anglaise avec traduction assistée par DeepL (tâche 135) ; modèle de données défini à l'implémentation ; ~~V1 en français, version anglaise après la mise en ligne~~ **rectifié le 12/12 (décision 78) : version anglaise (textes fixes et contenus éditoriaux) avant la mise en ligne de la V1**, recette FR / EN avant le GO | — | 135 |
 | A12 | Uploads publics | SEC-02 et SEC-06 en P1 : limites de débit, IP réelle derrière Nginx, 5 Mo, contrôle du contenu et des dimensions des images, légitimité du fichier associé, photos non exposées avant modération, nettoyage des envois abandonnés | SEC-02, SEC-06 | 202, 205 |
 | A13 | Base et migrations | Modèle conservé (dont `Media` polymorphe) ; 183 n'est pas une refonte ; dérive locale résolue proprement et sans destruction ; transfert répété en environnement isolé ; procédure et retour arrière documentés | DB-01, DB-04 | 211, 183, 141 |
 | A14 | Sauvegardes | P0. Base + fichiers + configuration de production ; secrets conservés à part ; sessions exclues ; chiffrées, externes, rotation, alertes ; restauration testée avant production puis tous les 6 mois | BAK-01 | 210 |
@@ -74,7 +74,7 @@ Principe commun : solutions minimales suffisantes, standards et éprouvées. La 
 
 **A10 — Supervision.** Outils standards et fonctions natives de l'hébergement, sans frais si possible. Réponse publique de `/api/health` sans détail technique. Gwen ne doit pas être la seule destinataire des alertes (M9). Modalités précises fixées pendant le déploiement. **À ne pas faire** : Grafana, Prometheus, Sentry, centralisation des logs.
 
-**A11 — Traduction.** Questions L1 à L6. Les autres chantiers continuent sans attendre. **Mise à jour du 10 décembre** : traduction assistée par DeepL décidée (décision 75 de `decisions.md`, tâche 135) : clé API côté serveur uniquement, proposition relue avant enregistrement, aucun appel pendant la navigation publique, saisie manuelle toujours possible quand le quota gratuit est épuisé. DeepL devient un service tiers : il reçoit les textes à traduire (contenus destinés à être publiés), à mentionner dans la politique de confidentialité (188) ; conditions d'utilisation des textes par l'offre gratuite à vérifier avant la mise en service ; clé ajoutée aux secrets de production (140). Réponses du même jour : bouton FR / EN pour tous les visiteurs, dashboard en français, fiche non traduite affichée en français, PDF anglais facultatif (sinon PDF français), **V1 en français et version anglaise ajoutée après la mise en ligne**. D'ici là, ne rien figer dans la base qui gênerait l'ajout des champs anglais (183).
+**A11 — Traduction.** Questions L1 à L6. Les autres chantiers continuent sans attendre. **Mise à jour du 10 décembre** : traduction assistée par DeepL décidée (décision 75 de `decisions.md`, tâche 135) : clé API côté serveur uniquement, proposition relue avant enregistrement, aucun appel pendant la navigation publique, saisie manuelle toujours possible quand le quota gratuit est épuisé. DeepL devient un service tiers : il reçoit les textes à traduire (contenus destinés à être publiés), à mentionner dans la politique de confidentialité (188) ; conditions d'utilisation des textes par l'offre gratuite à vérifier avant la mise en service ; clé ajoutée aux secrets de production (140). Réponses du même jour : bouton FR / EN pour tous les visiteurs, dashboard en français, fiche non traduite affichée en français, PDF anglais facultatif (sinon PDF français), **V1 en français et version anglaise ajoutée après la mise en ligne**. D'ici là, ne rien figer dans la base qui gênerait l'ajout des champs anglais (183). **Rectification du 12 décembre (décision 78)** : textes fixes et contenus éditoriaux en anglais réalisés avant la mise en ligne de la V1 ; DeepL reste une aide dans le dashboard, relue avant enregistrement.
 
 **A12 — Uploads publics.** Limite de 5 Mo conservée. Réencodage WebP et protections existantes conservés. Un fichier ne peut pas être rattaché abusivement à un autre contenu. Tests des usages normaux et des tentatives d'abus. **À ne pas faire** : CAPTCHA systématique, analyse d'images externe, quotas complexes, nouvelle infrastructure de stockage temporaire sans besoin démontré.
 
@@ -99,7 +99,7 @@ Tous les identifiants du rapport initial sont présents (22 constats).
 | SEC-07 | Dépendances vulnérables, Node 20 | Partiel : `npm audit fix` validé sur preuve ; Node LTS à faire | Modérée | P1 | — | 201 | 214 |
 | SEC-08 | Liens saisis dans le dashboard non vérifiés | Décision validée, réalisation à faire | Faible | **P2 → P1** | A8 | 213 | 214 |
 | API-01 | Contact : expéditeur de test, destinataire personnel codé en dur | Décision validée, réalisation à faire + en attente de Delphine (M3, M4) | Élevée | P0 | — | 209 | 139, accès DNS |
-| DB-01 | Dérive de migrations dans la base locale | En attente d'arbitrage technique (méthode à valider) | Modérée | P1 | A13 | 211, 141 | 214 |
+| DB-01 | Dérive de migrations dans la base locale | **Résolu le 12/12** (211) | Modérée | P1 | A13 | 211, 141 | 214 |
 | DB-02 | Fichiers jamais supprimés du disque | Décision validée, réalisation à faire | Modérée | **P1 en partie → P1 entier** | A9 | 206 | 214, 212 |
 | DB-03 | Enregistrements en plusieurs étapes non atomiques | Décision validée, réalisation à faire | Faible à modérée | **P2 → P1** | A7 | 212 | 214, 203 / 217 (concurrence) |
 | DB-04 | `Media` sans clé étrangère, statuts en texte libre | Non applicable (choix conservé) ; contraintes utiles seulement via 183 réduite | Faible | P3 | A13 | 183 | 211 |
@@ -166,6 +166,7 @@ Pour chaque constat : preuves, critères de validation, tests nécessaires, cond
 - **Non encore vérifié** (base arrêtée le 9 décembre) : colonnes, contraintes et propriétaire de la table, état de la ligne dans `_prisma_migrations`.
 - **Méthode à présenter à Gwen avant toute exécution** (en attente d'arbitrage technique) : sauvegarde `pg_dump` d'abord ; inspection en lecture ; puis choix entre plusieurs options (par exemple documenter et neutraliser à l'import, ou retirer la table vide et la ligne d'historique avec autorisation explicite).
 - **Critères** : base locale et dépôt cohérents (`prisma migrate status` sans écart) ; une base vierge se reconstruit avec `migrate deploy` (déjà prouvé par la CI) ; aucune donnée perdue.
+- **Résolution (12 décembre, G3 tranchée par Gwen)** : procédure `docs/procedure-211-derive-migrations.md`, répétée sur une copie isolée (retour arrière et restauration complète prouvés), puis exécutée sur feu vert : table vide `ServiceCiviqueDestination` et sa ligne d'historique retirées en une transaction. Preuves : `prisma migrate status` « up to date » (38 migrations), structure identique à une base reconstruite par `migrate deploy`, 19 tables de contenu identiques (comptes et empreintes), tests d'intégration 285 / 285. Sauvegardes gardées dans `backups/` jusqu'à la mise en production.
 
 ### DB-02 — Cycle de vie des fichiers
 - **Critères** : voir A9 (fichier référencé protégé, fichier inutilisé supprimé, envois jamais associés repérés, inventaire avant nettoyage, cohérence avec les sauvegardes).
@@ -230,7 +231,7 @@ Pour chaque constat : preuves, critères de validation, tests nécessaires, cond
 | Documentation de transmission (installation, déploiement, mises à jour, migrations, sauvegardes, restauration, incidents) | A4 | 219 | Décision validée, réalisation à faire |
 | Transmission sécurisée des accès et secrets, hors Git | A4 | 145 | À vérifier lors du déploiement |
 | Compte Service civique (nouveau périmètre) | A6 | 217 | Décision validée, réalisation à faire |
-| Traduction français / anglais | A11 | 135 | Décidée (DeepL, 10/12) ; réalisation après la mise en ligne de la V1 |
+| Traduction français / anglais | A11 | 135 | Décidée (DeepL, 10/12) ; réalisation avant la mise en ligne de la V1 (rectifié le 12/12, décision 78) |
 | Procédure de transfert des données et fichiers, répétée, avec retour arrière | A13 | 141 | Décision validée, réalisation à faire |
 
 ---
@@ -251,7 +252,7 @@ Ordre de référence du 9 décembre, repris dans le planning (Phase 4). **Une mo
 | 8 | Cycle de vie des fichiers, conservation | 206, 215 | Durée des refusés : oui (M5), sans bloquer le mécanisme |
 | 9 | Revue des contraintes de la base (réduite) | 183 | Non |
 | 10 | RGPD et services tiers | 208, 186, 188 | Contenus légaux : oui (M6, M7) |
-| 11 | Besoins fonctionnels à confirmer | 172E, 184, 185, 187, 132 (+ 133, 129B facultatifs) ; 135 (version anglaise) déplacée après la mise en ligne de la V1 le 10/12 | Oui pour 172E, 184 |
+| 11 | Besoins fonctionnels à confirmer | 172E, 184, 185, 187, 132 (+ 133, 129B facultatifs) ; 135 (version anglaise) déplacée après la mise en ligne de la V1 le 10/12, puis remise avant la mise en ligne le 12/12 (décision 78) | Oui pour 172E, 184 |
 | 12 | Configuration de production, VPS, secrets | 138, 139, 140 | Accès OVH (M3) |
 | 13 | Formulaire de contact et services externes | 209 | Oui (M3, M4) |
 | 14 | Sauvegardes et restauration | 210 | Oui (M1, M2, M3) |
@@ -275,6 +276,7 @@ Ordre de référence du 9 décembre, repris dans le planning (Phase 4). **Une mo
 - `Media` polymorphe conservé (CLAUDE.md § 6).
 - Jeton d'accès en `localStorage` limité à 15 minutes : risque accepté, réévalué à l'audit de sécurité (192).
 - Hébergement : VPS OVH + Docker Compose (A3).
+- Référencement (12 décembre) : page « Page introuvable » FR / EN, adresse propre des articles, `sitemap.xml` et domaine de référence www réalisés, prêts pour la recette commune sur le commit candidat. **Limite connue acceptée** : une adresse de mission (ou de lieu, d'action, d'article) de forme valide mais inexistante ou en pause (`/missions/mission-inexistante`) affiche « Page introuvable » avec un **statut HTTP 200** (le serveur web ne peut pas savoir qu'elle n'existe pas) ; la page porte `noindex`, Google la traite comme une « soft 404 » et ne l'indexe pas. Les adresses de forme inconnue reçoivent un vrai 404. Chantier non rouvert, sauf écart constaté sur une redirection de lancement ou soft 404 nombreuses signalées par la Search Console.
 - G1 (9 décembre) : 211 réalisée à l'étape 3, avant les nouvelles migrations des comptes, rôles et sessions.
 - G2 (9 décembre) : revue de code 191 suspendue jusqu'à la validation complète de l'isolation des tests (214). **Suspension levée le 11 décembre** (214 validée) ; 191 n'est pas reprise automatiquement.
 - G7 (10 décembre) : verrou commun de l'environnement de test validé et réalisé (arbitrage A16) ; règles de travail à deux sessions dans CLAUDE.md § 1. **Clôturée le 11 décembre** (CI verte, contre-expertise : GO).
@@ -283,7 +285,7 @@ Ordre de référence du 9 décembre, repris dans le planning (Phase 4). **Une mo
 
 | N° | Question | Quand |
 |---|---|---|
-| G3 | Méthode de remise en cohérence de la dérive DB-01 | À arbitrer pendant le chantier 211, avant exécution |
+| G3 | Méthode de remise en cohérence de la dérive DB-01 | **Tranchée et réalisée le 12/12** (retrait de la table vide et de la ligne d'historique, voir DB-01) |
 | G4 | Photos des témoignages en attente de modération : où les garder pour qu'elles ne soient pas publiques, sans nouvelle infrastructure (A12) | À arbitrer pendant le chantier 205 |
 | G5 | Case « Se souvenir de moi » (187) : avec les sessions multiples, la garder (durée de session plus longue) ou la retirer | À arbitrer pendant le chantier 203 |
 | G6 | Fournisseur du stockage externe des sauvegardes, dimensionnement du VPS | À arbitrer pendant les chantiers 139 et 210 |
@@ -347,7 +349,7 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 | Uploads | Contenu et dimensions des images contrôlés ; fichier associé légitime ; pas d'exposition avant modération | À corriger | A12, 205 |
 | Intégrité | Transactions et modifications concurrentes | À corriger | DB-03, 212 |
 | Intégrité | Contraintes utiles de la base | À corriger | DB-04, 183 |
-| Migrations | Dérive locale résolue ; base vierge reconstruite par `migrate deploy` | À corriger (reconstruction : validée par la CI) | DB-01, 211 |
+| Migrations | Dérive locale résolue ; base vierge reconstruite par `migrate deploy` | Fait le 12/12 (dérive résolue ; reconstruction validée par la CI) | DB-01, 211 |
 | Fichiers | Cycle de vie des fichiers ; inventaire des orphelins | À corriger | DB-02, 206 |
 | Tests | Environnement de test isolé | Fait : validé le 11 décembre (isolation stricte A15, verrou A16, CI distante verte, contre-expertise de ChatGPT : GO) | TEST-01, 214 |
 | Tests | Tests unitaires, front et d'intégration verts | Vert en local au 9 décembre (base de test) ; CI distante à revérifier après push | CI |
@@ -362,7 +364,7 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 | Données personnelles | Polices et carte sans appel tiers ; bouton cookies ; inventaire des traceurs | À corriger | RGPD-01, 208, 186 |
 | Mentions légales | Mentions et politique de confidentialité complètes | Décision nécessaire (M6, M7) | RGPD-02, 188 |
 | Messages d'erreur | Lisibles en production, sans détail technique | À vérifier (en production) | SEC-04, 190 |
-| Traduction | Version anglaise | Hors V1 (décision du 10/12) : ajoutée après la mise en ligne, ne bloque pas le GO | A11, 135 |
+| Traduction | Version anglaise | Dans la V1 (rectifié le 12/12, décision 78) : textes fixes et contenus éditoriaux en anglais, recette FR / EN avant le GO | A11, 135 |
 | Sauvegardes | Base + fichiers, automatiques, chiffrées, externes, rotation, alerte | À corriger + Décision nécessaire (M1 à M3) | BAK-01, 210 |
 | Restauration | Restauration complète testée, réalisable sans Gwen | À vérifier | BAK-01, 210 |
 | Supervision | Disponibilité, API, base, disque, certificat, sauvegardes ; destinataires | À corriger + Décision nécessaire (M9) | OPS-01, 142, 216 |
@@ -387,3 +389,4 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 | 10 décembre 2026 | Arbitrage A15 (isolation stricte des connexions) intégré et appliqué ; finalisation de 214 après contre-expertise ; décision G7 (verrou) ajoutée |
 | 10 décembre 2026 | G7 validée : verrou de l'environnement de test réalisé (arbitrage A16), règles de travail à deux sessions ajoutées à CLAUDE.md |
 | 11 décembre 2026 | Tâche 214 terminée et TEST-01 clôturé : A15 et A16 réalisés et validés, G7 clôturée, CI distante verte, contre-expertise de ChatGPT : GO ; suspension de la revue de code 191 levée (G2), sans reprise automatique |
+| 12 décembre 2026 | Référencement réalisé (page introuvable, adresse des articles, `sitemap.xml`) ; limite connue des adresses de mission inexistantes (statut 200 + `noindex`) consignée au § 7 ; tâche 135 remise avant la mise en ligne (décision 78) |
