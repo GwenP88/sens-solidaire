@@ -225,8 +225,7 @@ Les tâches qui attendent Delphine ne bloquent pas les autres. Si le délai se r
 
 **Authentification, comptes et sessions**
 - 203 · Plusieurs sessions indépendantes par compte, un seul renouvellement du jeton à la fois, aucune saisie perdue
-- 217 · Comptes Administrateur et Service civique (mêmes droits sur les contenus, gestion des comptes réservée à l'administrateur)
-- 207 · Seed : mot de passe non affiché, deux comptes, relance sans effacer de données, procédures d'accès écrites
+- 207 · Seed : mot de passe non affiché, compte administrateur initial, relance sans effacer de données, procédures d'accès écrites
 - 218 · Changement de mot de passe depuis le dashboard, seulement si Delphine le demande
 
 **Routes publiques et envois de photos**
@@ -261,6 +260,10 @@ Les tâches qui attendent Delphine ne bloquent pas les autres. Si le délai se r
 - 224 · Google Maps sur les fiches mission : réutiliser les données de lieu disponibles, confirmer le rendu des missions à plusieurs lieux et obtenir les destinations manquantes. Carte chargée au clic selon 208, avec lien de secours. Toute migration attend 211.
 - 225 · Durées et tarifs : permettre de déplacer chaque couple sur le formulaire d'une mission, notamment après ajout d'une durée plus courte. Vérifier la persistance et le même ordre sur la fiche publique ; conserver l'ordre par défaut des fiches existantes.
 - 226 · Équipe : confirmer que « Direction » doit devenir « Direction opérationnelle ». Si confirmé, repérer les libellés concernés et conserver les membres et leurs rattachements.
+
+**Version bilingue FR / EN (bloquante pour la V1)**
+- 135 · Version anglaise avec traduction assistée par DeepL (décision 75 de `decisions.md`, `questions-cliente.md` § 8) : textes fixes dans les fichiers de traduction ; champs anglais dans les formulaires, boutons « Traduire en anglais » (proposition DeepL relue) et « Enregistrer » ; aucun appel à DeepL pendant la visite ; contenu non traduit affiché en français ; PDF anglais facultatif fourni par l'association et envoyé via le dashboard ; conserver les deux fichiers sur le même document, servir le PDF anglais en mode EN quand il existe et indiquer « PDF en français » en cas de repli ; aucun PDF envoyé à DeepL ; saisie manuelle toujours possible si le quota gratuit est épuisé. Recette dédiée
+- Faire valider les pages clés en anglais par Delphine, tester les parcours dans les deux langues et les téléchargements PDF avant le GO.
 
 **Configuration de production**
 - 138 · Docker Compose de production : Nginx, frontend compilé, backend, PostgreSQL sur réseau privé, volumes, rotation des logs
@@ -314,16 +317,14 @@ Tout se saisit dans le dashboard. À terminer avant le transfert des données (1
 - 199 · Les 4 cartes Éducation : ouvrir et enregistrer chacune une fois, pour recalculer leur résumé
 - 200 · Contenus à fournir par Delphine : chiffres clés de l'accueil, page Soutenir, page À propos, pages `/france` et `/suisse`
 
-### Après la mise en ligne de la V1
-
-- 135 · Version anglaise avec traduction assistée par DeepL (décision 75 de `decisions.md`, `questions-cliente.md` § 8) : textes fixes dans les fichiers de traduction ; champs anglais dans les formulaires, boutons « Traduire en anglais » (proposition DeepL relue) et « Enregistrer » ; aucun appel à DeepL pendant la visite ; contenu non traduit affiché en français ; PDF anglais facultatif fourni par l'association et envoyé via le dashboard ; conserver les deux fichiers sur le même document, servir le PDF anglais en mode EN quand il existe et indiquer « PDF en français » en cas de repli ; aucun PDF envoyé à DeepL ; saisie manuelle toujours possible si le quota gratuit est épuisé. Recette dédiée
-
 ### V2
+
+- 217 · Permettre à Delphine de créer et de désactiver des comptes dashboard, notamment pour le Service civique, et de régler leurs droits. Définir les permissions métier et les vérifier côté serveur avant réalisation.
 
 - 133 · Composant commun aux pages publiques (PageLayout)
 - 129B · Avertissements du lint sur le chargement des données (17)
 - 148 · Galerie publique : passer de 10 à 15-20 photos (à voir avec Delphine)
-- 149 · Contenus génériques modifiables
+- 149 · Permettre à Delphine de modifier les éléments actuellement fixes (hero, titres de pages et de sections, photos, footer) en FR et EN. Étudier un aperçu des vraies pages avec repères cliquables ouvrant le formulaire du bloc, puis enregistrer les contenus de façon structurée. Les éléments communs, comme le footer, s’éditent une seule fois.
 - 150 · Brouillon pour les réseaux sociaux à la publication d'un article (Buffer)
 - 151 · Publications Instagram intégrées
 - 152 · Latitude et longitude des lieux
