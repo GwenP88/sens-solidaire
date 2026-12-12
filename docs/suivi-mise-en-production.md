@@ -2,7 +2,7 @@
 
 Document évolutif de référence pour le traitement des constats de l'[audit du 7 décembre 2026](./audit-production-2026-12-07.md) (rapport figé) : arbitrages, statut de chaque constat, preuves, décisions, ordre des travaux et checklist finale. Les tâches sont suivies dans [`planning.md`](./planning.md), Phase 4, par leur numéro.
 
-*Dernière mise à jour : 9 décembre 2026 (intégration des 14 arbitrages)*
+*Dernière mise à jour : 12 décembre 2026 (état des pages pays et objectif de mise en ligne)*
 
 ---
 
@@ -251,7 +251,7 @@ Ordre de référence du 9 décembre, repris dans le planning (Phase 4). **Une mo
 | 8 | Cycle de vie des fichiers, conservation | 206, 215 | Durée des refusés : oui (M5), sans bloquer le mécanisme |
 | 9 | Revue des contraintes de la base (réduite) | 183 | Non |
 | 10 | RGPD et services tiers | 208, 186, 188 | Contenus légaux : oui (M6, M7) |
-| 11 | Besoins fonctionnels à confirmer | 172E, 184, 185, 187, 132 (+ 133, 129B facultatifs) ; 135 (version anglaise) déplacée après la mise en ligne de la V1 le 10/12 | Oui pour 172E, 184 |
+| 11 | Besoins fonctionnels ; 172E et 185 livrés sur dev, recette à faire | 184, 187, 132, 224–226 (+ 133, 129B facultatifs) ; 135 après la mise en ligne | Oui pour les textes pays et les demandes à préciser |
 | 12 | Configuration de production, VPS, secrets | 138, 139, 140 | Accès OVH (M3) |
 | 13 | Formulaire de contact et services externes | 209 | Oui (M3, M4) |
 | 14 | Sauvegardes et restauration | 210 | Oui (M1, M2, M3) |
@@ -372,7 +372,7 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 | Recette | Recette technique, fonctionnelle et de sécurité ; recette avec Delphine | À vérifier | 192, 220 |
 | Décision | GO / NO GO prononcé par Gwen | À vérifier | 221 |
 | Après déploiement | Vérifications du § 9 | À vérifier | 143 |
-| Hors audit | Pages `/france` et `/suisse` | Décision nécessaire (prévue avant la livraison, contenus attendus) | 172E |
+| Hors audit | Pages `/france` et `/suisse` | Code livré dans `dev` (`5606e82`), textes définitifs et recette cliente à faire | 200, 220 |
 
 ---
 
