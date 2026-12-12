@@ -1,5 +1,9 @@
 // activityReportService.js
 import prisma from '../config/db.js'
+import { englishFields } from '../utils/translation.js'
+
+// PDF anglais facultatif (tâche 135) : absent = inchangé, vide = pas de version anglaise
+const REPORT_EN_FIELDS = ['url_en']
 
 // ── GET (PUBLIC) ────────────────────────────────────────────────────────
 export const getActivityReports = async () => {
@@ -28,6 +32,7 @@ export const create = async (data) => {
       data: {
         annee: data.annee,
         url: data.url,
+        ...englishFields(data, REPORT_EN_FIELDS),
       },
     })
   } catch (error) {
@@ -50,6 +55,7 @@ export const update = async (id, data) => {
       data: {
         annee: data.annee,
         url: data.url,
+        ...englishFields(data, REPORT_EN_FIELDS),
       },
     })
   } catch (error) {

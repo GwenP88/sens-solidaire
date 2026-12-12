@@ -15,13 +15,19 @@ import Footer from './Footer'
 import CookieBanner from '../ui/CookieBanner'
 import PageLoader from '../ui/PageLoader'
 
+// ── Langue (tâche 135)
+import useTranslation from '../../i18n/useTranslation'
+import { stripLangPrefix } from '../../i18n/paths'
+
 // ── Pages sans CTA footer — le CTA "Partir en mission" est inapproprié sur ces pages
 const NO_CTA_PAGES = ['/mentions-legales', '/confidentialite', '/cookies', '/rapports-activite']
 
 function Layout() {
   // ── Détection de la page courante pour masquer le CTA footer si nécessaire
+  // stripLangPrefix : /en/cookies est la même page que /cookies
   const location = useLocation()
-  const hideCta = NO_CTA_PAGES.includes(location.pathname)
+  const hideCta = NO_CTA_PAGES.includes(stripLangPrefix(location.pathname))
+  const { t } = useTranslation()
 
   return (
     <div>
@@ -31,7 +37,7 @@ function Layout() {
         href="#contenu"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-surface focus:text-primary focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg"
       >
-        Aller au contenu
+        {t('common.skipToContent')}
       </a>
 
       {/* ── Barre de navigation — transparente sur les heroes ── */}

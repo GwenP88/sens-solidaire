@@ -18,6 +18,7 @@ import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 import ActivityReportEditModal from '../../components/admin/ActivityReportEditModal'
 import PartnerEditModal from '../../components/admin/PartnerEditModal'
+import TranslationBadge from '../../components/admin/TranslationBadge'
 import { IconDelete, IconEdit, IconNo, IconPause, IconPublish, IconYes } from '../../utils/icons'
 
 const ANCHOR_SECTIONS = [
@@ -42,6 +43,13 @@ const TEAM_COLUMNS = [
     render: (row) => CATEGORY_LABELS[row.category] || row.category,
   },
   {
+    // `translated` ne regarde que la description : le rôle, toujours affiché, doit aussi être traduit
+    key: 'translated',
+    label: 'Version anglaise',
+    hideOnMobile: true,
+    render: (row) => <TranslationBadge translated={Boolean(row.translated) && (!row.role || Boolean(row.role_en?.trim()))} />,
+  },
+  {
     key: 'is_active',
     label: 'Statut',
     render: (row) => (
@@ -64,6 +72,14 @@ const REPORT_COLUMNS = [
         Voir le PDF →
       </a>
     ),
+  },
+  {
+    key: 'url_en',
+    label: 'PDF anglais',
+    hideOnMobile: true,
+    render: (row) => row.url_en
+      ? <a href={row.url_en} target="_blank" rel="noopener noreferrer" className="text-dash-action hover:underline">Voir le PDF anglais →</a>
+      : <span className="text-dash-legend">—</span>,
   },
   {
     key: 'is_active',

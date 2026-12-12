@@ -6,7 +6,7 @@ import { upsertPricing } from '../services/pricingService.js'
 // ── UPDATE MISSION PRICING ────────────────────────────────────
 // PUT /api/admin/missions/:id/pricing
 // Remplace toutes les lignes de tarif d'une mission.
-// Body : { lines: [{ duration_label, price }] }
+// Body : { lines: [{ duration_label, duration_label_en?, price }] }
 export const updateMissionPricing = async (req, res, next) => {
   try {
     // 1. Valider l'id

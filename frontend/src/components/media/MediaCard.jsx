@@ -6,18 +6,27 @@
 // Hauteur fixe dans les deux layouts — garantit des cards identiques dans la grille
 
 import { formatMonthYear } from '../../utils/dates'
+import useTranslation from '../../i18n/useTranslation'
+import { isFrenchFile } from '../../i18n/contentLanguage'
+// Lien interne : « /en » ajouté sur les pages anglaises (tâche 135)
+import Link from '../../i18n/LocalizedLink'
 
 // Zone cliquable étendue à toute la carte (la carte est en position relative)
 const STRETCHED = "after:absolute after:inset-0 after:content-['']"
 
-// onOpen(slug) : ouvre l'article en modale (MediaPostModal, gérée par la page, hors des carrousels)
-function MediaCard({ title, short_description, theme, date, image_url, slug, external_url, source, author, onOpen }) {
+// onOpen(slug) : ouvre l'article en modale (MediaPostModal, gérée par la page, hors des carrousels).
+// Le lien porte l'adresse propre de l'article (/medias-et-actualites/<slug>) : suivie par Google, ouvrable
+// dans un nouvel onglet ; un clic simple est intercepté pour ouvrir la modale sur place.
+function MediaCard({ title, short_description, theme, date, image_url, slug, external_url, external_url_en, source, author, onOpen }) {
+  const { t, lang, locale } = useTranslation()
 
-  // ── Date en français, mois et année seulement (« mars 2026 »)
-  const formattedDate = formatMonthYear(date)
+  // ── Date dans la langue du site, mois et année seulement (« mars 2026 », « March 2026 »)
+  const formattedDate = formatMonthYear(date, locale)
 
   // ── Lien externe (site, PDF, audio) ou article ouvert en modale
   const isExternal = !!external_url
+  // PDF sans version anglaise sur le site anglais : « (PDF in French) » (tâche 135)
+  const frenchPdf = isFrenchFile(lang, { external_url, external_url_en }, 'external_url')
 
   return (
     // ── flex-col par défaut (portrait) → md:flex-row (paysage 768-1023px) → lg:flex-col (retour portrait dès 1024px)
@@ -48,7 +57,10 @@ function MediaCard({ title, short_description, theme, date, image_url, slug, ext
           {/* Source et auteur — seulement ce qui est renseigné, séparés par un tiret */}
           {(source || author) && (
             <span className="text-caption text-primary/50">
-              {[source && `Source : ${source}`, author && `Auteur : ${author}`].filter(Boolean).join(' — ')}
+              {[
+                source && t('media.source', { value: source }),
+                author && t('media.author', { value: author }),
+              ].filter(Boolean).join(' — ')}
             </span>
           )}
         </div>
@@ -68,21 +80,26 @@ function MediaCard({ title, short_description, theme, date, image_url, slug, ext
             href={external_url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Consulter : ${title} (nouvel onglet)`}
+            aria-label={t('media.consultLabel', { title })}
             className={`link-cta text-accent hover:text-accent/80 ${STRETCHED}`}
           >
-            Consulter →
+            {t('media.consult')}{frenchPdf && ` (${t('common.inFrench')})`}
           </a>
         ) : (
-          // Article : ouvert en modale sur la page (plus de page détail)
-          <button
-            type="button"
-            onClick={() => onOpen(slug)}
-            aria-label={`Lire la suite : ${title}`}
-            className={`self-start text-left cursor-pointer link-cta text-accent hover:text-accent/80 ${STRETCHED}`}
+          // Article : adresse propre, ouvert en modale sur la page au clic simple
+          <Link
+            to={`/medias-et-actualites/${slug}`}
+            onClick={(e) => {
+              // Ctrl / Cmd / Maj / clic du milieu : comportement normal du navigateur (nouvel onglet)
+              if (!onOpen || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+              e.preventDefault()
+              onOpen(slug)
+            }}
+            aria-label={t('media.readMoreLabel', { title })}
+            className={`self-start text-left link-cta text-accent hover:text-accent/80 ${STRETCHED}`}
           >
-            Lire la suite →
-          </button>
+            {t('media.readMore')}
+          </Link>
         )}
 
       </div>

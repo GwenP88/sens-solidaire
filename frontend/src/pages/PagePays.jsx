@@ -28,18 +28,18 @@ import MediaPostModal from '../components/media/MediaPostModal'
 // ── Référencement
 import useSEO from '../hooks/useSEO'
 
-// ── Réglages propres à chaque pays — textes provisoires, à valider avec Delphine (questions-cliente.md)
+// ── Langue (tâche 135) : textes dans i18n/pages/country.js
+import useTranslation from '../i18n/useTranslation'
+import { countriesLabel } from '../utils/countryLabel'
+
+// ── Réglages propres à chaque pays — textes (provisoires, à valider avec Delphine) dans i18n/pages/country.js
 const PAYS = {
   FRANCE: {
-    nom: 'France',
-    titre: 'Nos actions en France',
-    sousTitre: "Les actions d'éducation, les projets de terrain et les actualités de Sens Solidaires portés en France.",
+    cle: 'france', // clé des textes : page.country.france.*
     devise: 'EUR', // tarifs des sections Éducation en euros
   },
   SUISSE: {
-    nom: 'Suisse',
-    titre: 'Nos actions en Suisse',
-    sousTitre: "Les actions d'éducation, les projets de terrain et les actualités de Sens Solidaires portés en Suisse.",
+    cle: 'suisse',
     devise: 'CHF', // tarifs en francs suisses
   },
 }
@@ -47,9 +47,12 @@ const PAYS = {
 // pays : 'FRANCE' | 'SUISSE' (fixé par la route dans App.jsx)
 function PagePays({ pays }) {
   const config = PAYS[pays]
+  const { t, lang } = useTranslation()
+  const titre = t(`page.country.${config.cle}.title`)
+  const sousTitre = t(`page.country.${config.cle}.subtitle`)
 
   // ── Référencement (tâche 174)
-  useSEO({ title: config.titre, description: config.sousTitre, image: '/images/design/hero/hero-home.webp' })
+  useSEO({ title: titre, description: sousTitre, image: '/images/design/hero/hero-home.webp' })
 
   const [sections, setSections] = useState([])
   const [actions, setActions] = useState([])
@@ -82,8 +85,8 @@ function PagePays({ pays }) {
   // Menu d'ancres : une entrée par section Éducation (comme la page Éducation), puis les blocs non vides
   const anchorSections = [
     ...sections.map(s => ({ label: s.title, id: s.slug })),
-    actions.length > 0 && { label: 'Actions terrain', id: 'actions-terrain' },
-    posts.length > 0 && { label: 'Actualités', id: 'actualites' },
+    actions.length > 0 && { label: t('page.country.actionsAnchor'), id: 'actions-terrain' },
+    posts.length > 0 && { label: t('page.country.newsAnchor'), id: 'actualites' },
   ].filter(Boolean)
 
   // Fonds alternés sur toute la page : les sections Éducation prennent les premiers rangs,
@@ -98,15 +101,15 @@ function PagePays({ pays }) {
     <div className="bg-surface min-h-screen">
 
       {/* ── Hero ── */}
-      <HeroPage image="/images/design/hero/hero-home.webp" title={config.titre} subtitle={config.sousTitre} />
+      <HeroPage image="/images/design/hero/hero-home.webp" title={titre} subtitle={sousTitre} />
 
       {anchorSections.length > 1 && <AnchorNav variant="dark" sections={anchorSections} />}
 
-      {loading && <p className="text-body text-primary/90 italic padding-x padding-y">Chargement...</p>}
+      {loading && <p className="text-body text-primary/90 italic padding-x padding-y">{t('page.country.loading')}</p>}
       {error && <p className="text-body text-primary/90 italic padding-x padding-y">{error}</p>}
       {isEmpty && (
         <p className="text-body text-primary/90 italic padding-x padding-y">
-          Aucun contenu n'est encore publié pour la {config.nom}.
+          {t(`page.country.${config.cle}.empty`)}
         </p>
       )}
 
@@ -117,7 +120,7 @@ function PagePays({ pays }) {
 
       {/* ── Actions terrain ── */}
       {actions.length > 0 && (
-        <Section id="actions-terrain" bg={actionsBg} eyebrow="Ce que nous avons réalisé" title="Actions terrain">
+        <Section id="actions-terrain" bg={actionsBg} eyebrow={t('page.country.actionsEyebrow')} title={t('page.country.actionsTitle')}>
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-md">
             {actions.map(action => (
               <ImpactCard
@@ -126,9 +129,9 @@ function PagePays({ pays }) {
                 title={action.title}
                 description={action.description}
                 image={action.image_url}
-                tags={action.tags.map(t => t.tag)}
+                tags={action.tags.map(tag => tag.tag)}
                 odds={action.odds.map(o => o.odd_number)}
-                country={action.countries.map(c => c.country).join(', ')}
+                country={countriesLabel(action.countries, lang)}
               />
             ))}
           </div>
@@ -137,7 +140,7 @@ function PagePays({ pays }) {
 
       {/* ── Actualités ── */}
       {posts.length > 0 && (
-        <Section id="actualites" bg={postsBg} eyebrow="Nos dernières nouvelles" title="Actualités">
+        <Section id="actualites" bg={postsBg} eyebrow={t('page.country.newsEyebrow')} title={t('page.country.newsTitle')}>
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-md">
             {posts.map(post => <MediaCard key={post.slug} {...post} onOpen={setOpenSlug} />)}
           </div>
@@ -149,9 +152,9 @@ function PagePays({ pays }) {
 
       {/* ── CTA contact ── */}
       <CTASection
-        title="Vous souhaitez soutenir nos actions ?"
-        text="Contactez-nous pour en savoir plus sur nos projets et la façon d'y contribuer."
-        ctaLabel="Nous contacter →"
+        title={t('page.country.ctaTitle')}
+        text={t('page.country.ctaText')}
+        ctaLabel={t('page.country.contactUs')}
         ctaHref="/contact"
       />
 

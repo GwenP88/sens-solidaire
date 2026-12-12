@@ -4,14 +4,15 @@
 // ── React
 import { IconQuote } from '../../utils/icons'
 
-function TestimonialCard({ quote, name, mission, avatar = '/images/placeholders/placeholder-testimonials.webp' }) {
+// language : langue d'origine du témoignage, jamais traduit (tâche 135) — annoncée aux lecteurs d'écran
+function TestimonialCard({ quote, name, mission, language, avatar = '/images/placeholders/placeholder-testimonials.webp' }) {
   return (
     <article className="bg-surface rounded-2xl p-6 h-[310px] md:h-[210px] lg:h-[280px] xl:h-[300px] w-full flex flex-col justify-between gap-sm">
 
       {/* Guillemets + Citation — text-body remplace text-[0.80rem] md:text-base (même valeurs, centralisées) */}
       <div className="flex gap-xs overflow-hidden">
         <span className="font-heading text-4xl text-surface-dark/70 leading-none shrink-0"><IconQuote /></span>
-        <p className="text-body text-primary/80 italic">{quote}</p>
+        <p lang={language} className="text-body text-primary/80 italic">{quote}</p>
       </div>
 
       {/* Auteur — mt-2 retiré, justify-between du parent gère le positionnement en bas */}

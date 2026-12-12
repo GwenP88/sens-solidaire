@@ -1,7 +1,7 @@
 // services/api/delegations.js
 // Délégations nationales — lecture publique + CRUD admin.
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -10,7 +10,7 @@ import { API_URL, authFetch } from './client.js'
 
 // Récupère toutes les délégations
 export const fetchDelegations = async () => {
-  const response = await fetch(`${API_URL}/delegations`)
+  const response = await publicFetch(`${API_URL}/delegations`)
   if (!response.ok) throw new Error("Impossible de charger les délégations. Vérifiez votre connexion ou réessayez.")
   return await response.json()
 }

@@ -4,6 +4,7 @@
 import prisma from '../config/db.js'
 import { slugify } from '../utils/slugify.js'
 import { deriveShortDescription } from '../utils/shortDescription.js'
+import { englishFields } from '../utils/translation.js'
 
 // Longueur maximale du résumé affiché sur la carte (3 lignes environ)
 export const CARD_SUMMARY_LENGTH = 200
@@ -32,13 +33,25 @@ const pickFields = (data) => {
   if ('content' in picked) {
     picked.description = deriveShortDescription(picked.content, CARD_SUMMARY_LENGTH).shortDescription
   }
-  return picked
+  // Version anglaise (tâche 135) : même règle, résumé anglais déduit du texte anglais (vide → null)
+  // external_url_en : fiche PDF anglaise facultative, indépendante du statut « traduite »
+  const english = englishFields(data, ['type_en', 'title_en', 'content_en', 'external_url_en'])
+  if ('content_en' in english) {
+    english.description_en = english.content_en
+      ? deriveShortDescription(english.content_en, CARD_SUMMARY_LENGTH).shortDescription || null
+      : null
+  }
+  // Fiche française retirée : sa version anglaise part avec elle (le français est la référence)
+  if ('external_url' in picked && !picked.external_url) english.external_url_en = null
+  return { ...picked, ...english }
 }
 
-// Site public : le repère « --- » ne doit jamais apparaître sur la page détail
+// Site public : le repère « --- » ne doit jamais apparaître sur la page détail (français et anglais)
+const cleanContent = (text) => (text ? deriveShortDescription(text, CARD_SUMMARY_LENGTH).cleanedFullText : text)
 const withCleanContent = (item) => ({
   ...item,
-  content: item.content ? deriveShortDescription(item.content, CARD_SUMMARY_LENGTH).cleanedFullText : item.content,
+  content: cleanContent(item.content),
+  ...('content_en' in item ? { content_en: cleanContent(item.content_en) } : {}),
 })
 
 // ── ADRESSE DE PAGE UNIQUE — générée depuis le titre, jamais modifiée ─────

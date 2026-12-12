@@ -1,7 +1,7 @@
 // services/api/partners.js
 // Partenaires — lecture publique + CRUD admin.
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -10,7 +10,7 @@ import { API_URL, authFetch } from './client.js'
 
 // Récupère tous les partenaires
 export const fetchPartners = async () => {
-  const response = await fetch(`${API_URL}/partners`)
+  const response = await publicFetch(`${API_URL}/partners`)
   if (!response.ok) throw new Error("Impossible de charger les partenaires. Vérifiez votre connexion ou réessayez.")
   return await response.json()
 }

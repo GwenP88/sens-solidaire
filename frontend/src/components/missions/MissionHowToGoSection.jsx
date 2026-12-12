@@ -1,11 +1,15 @@
 // MissionHowToGoSection.jsx
 // Page mission — section « Comment partir » : 7 étapes avec icônes (défilement horizontal sur mobile).
 
-import { Link } from 'react-router-dom'
+// Lien interne : « /en » ajouté sur les pages anglaises (tâche 135)
+import Link from '../../i18n/LocalizedLink'
 import {
   IconFlight, IconContact, IconBooking,
   IconPayment, IconContract, IconGuide, IconFileMission,
 } from '../../utils/icons'
+
+// ── Langue (tâche 135) : textes dans i18n/pages/missionDetail.js
+import useTranslation from '../../i18n/useTranslation'
 
 // Icônes fixes, une par étape, dans l'ordre
 const HOW_TO_GO_ICONS = [
@@ -15,13 +19,14 @@ const HOW_TO_GO_ICONS = [
 
 // L'étape 2 a besoin d'un vrai lien vers /contact — les autres restent du texte simple
 function StepText({ step, index }) {
+  const { t } = useTranslation()
   if (index !== 1) return step
   return (
     <>
-      Une question ? Écrivez-nous à{' '}
+      {t('page.missionDetail.howToGo.questionBefore')}{' '}
       <a href="mailto:contact@sensolidaires.org" className="underline">contact@sensolidaires.org</a>
-      {' '}ou utilisez notre{' '}
-      <Link to="/contact" className="underline">formulaire de contact</Link>.
+      {' '}{t('page.missionDetail.howToGo.questionOr')}{' '}
+      <Link to="/contact" className="underline">{t('page.missionDetail.howToGo.contactForm')}</Link>.
     </>
   )
 }
@@ -47,11 +52,12 @@ function Step({ step, index, isLast, widthClass }) {
 }
 
 function MissionHowToGoSection({ steps, bg }) {
+  const { t } = useTranslation()
   return (
     <section id="comment-partir" className={`padding-y padding-x ${bg}`}>
-      <h2 className="h2-style text-primary">Comment partir ?</h2>
+      <h2 className="h2-style text-primary">{t('page.missionDetail.howToGo.title')}</h2>
       <p className="text-body text-primary/60 mb-8">
-        Nous accueillons des volontaires toute l'année. Ensemble, nous définissons la période de départ la plus adaptée à votre projet, à vos disponibilités et aux besoins de nos partenaires.
+        {t('page.missionDetail.howToGo.intro')}
       </p>
 
       {/* Mobile — défilement horizontal */}

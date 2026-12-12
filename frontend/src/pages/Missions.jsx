@@ -27,7 +27,7 @@ import MissionTypeTestimonials from '../components/missions/MissionTypeTestimoni
 import MissionServiceCiviqueSection from '../components/missions/MissionServiceCiviqueSection'
 
 // ── Utils
-import { getDuration, TYPE_LABELS } from '../utils/missions'
+import { getDuration } from '../utils/missions'
 import { FILTERS_MISSION_TYPE } from '../utils/filters'
 import {
   IconPerson, IconClock, IconPin, IconMoney,
@@ -38,9 +38,24 @@ import {
 // ── Référencement
 import useSEO from '../hooks/useSEO'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/missions.js et i18n/pages/filters.js
+import useTranslation from '../i18n/useTranslation'
+import { translateFilters } from '../utils/filters'
+
+// Type de mission en base → clé du libellé traduit (badge des cartes)
+const TYPE_LABEL_KEYS = {
+  volontariat_individuel: 'individual',
+  service_civique: 'civicService',
+  groupe_jeunes: 'youthGroup',
+  conge_solidaire: 'volunteerLeave',
+}
+
 function Missions() {
+  const { t } = useTranslation()
+  // Raccourci : textes de la page (i18n/pages/missions.js)
+  const tp = (key, vars) => t(`page.missions.${key}`, vars)
   // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
-  useSEO({ title: 'Nos missions', description: "Volontariat international, Service Civique, groupes jeunes et congés solidaires : découvrez les missions humanitaires et environnementales proposées par Sens Solidaires.", image: '/images/design/hero/hero-missions.webp' })
+  useSEO({ title: t('nav.missions'), description: tp('seoDescription'), image: '/images/design/hero/hero-missions.webp' })
 
   const [missions, setMissions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -111,52 +126,28 @@ function Missions() {
     fetchTypeGallery('conge_solidaire').then(setCongeSolidaireGallery).catch(console.error)
   }, [refreshKey])
 
-  if (loading) return <p className="text-body text-primary/50 italic p-12">Chargement...</p>
-  if (error) return <p className="text-body text-accent p-12">Erreur : {error}</p>
+  if (loading) return <p className="text-body text-primary/50 italic p-12">{tp('loading')}</p>
+  if (error) return <p className="text-body text-accent p-12">{tp('error', { message: error })}</p>
 
   const missionVolontariat    = missions.filter(m => m.type === 'volontariat_individuel')
   const missionServiceCivique = missions.filter(m => m.type === 'service_civique')
 
   const stepsGroupeJeunes = [
-    {
-      icon: IconFrance,
-      title: 'Construire un projet collectif',
-      description: 'Nous accompagnons les jeunes et leurs encadrants dans la préparation pédagogique, logistique et administrative de la mission, en lien avec nos partenaires locaux.',
-    },
-    {
-      icon: IconAbroad,
-      title: 'Vivre une immersion de 10 jours',
-      description: 'Au Kenya ou au Sénégal, les jeunes participent à des actions concrètes avec nos partenaires locaux, rencontrent les communautés et découvrent le territoire et sa culture.',
-    },
-    {
-      icon: IconGrow,
-      title: 'Partager et poursuivre l\'engagement',
-      description: 'Au retour, les participants partagent leur expérience au sein de leur établissement et auprès de leur entourage afin de valoriser le projet et de sensibiliser à leur tour.',
-    },
+    { icon: IconFrance, title: tp('youthGroup.step1Title'), description: tp('youthGroup.step1Text') },
+    { icon: IconAbroad, title: tp('youthGroup.step2Title'), description: tp('youthGroup.step2Text') },
+    { icon: IconGrow, title: tp('youthGroup.step3Title'), description: tp('youthGroup.step3Text') },
   ]
 
   const stepsCongeSolidaire = [
-    {
-      icon: IconBuilding,
-      title: 'Construire votre mission',
-      description: 'La mission est construite à partir des besoins identifiés par le partenaire local et des compétences professionnelles que le salarié peut mobiliser pour y répondre.',
-    },
-    {
-      icon: IconLeaf,
-      title: 'S’engager sur le terrain',
-      description: 'Le salarié rejoint un partenaire au Kenya ou au Sénégal pour une mission de courte durée centrée sur le partage et le renforcement de compétences.',
-    },
-    {
-      icon: IconHand,
-      title: 'Partager et valoriser l’expérience',
-      description: 'Au retour, l’expérience et les compétences mobilisées peuvent être partagées avec les équipes et valorisées dans la démarche d’engagement ou de RSE de l’entreprise.',
-    },
+    { icon: IconBuilding, title: tp('volunteerLeave.step1Title'), description: tp('volunteerLeave.step1Text') },
+    { icon: IconLeaf, title: tp('volunteerLeave.step2Title'), description: tp('volunteerLeave.step2Text') },
+    { icon: IconHand, title: tp('volunteerLeave.step3Title'), description: tp('volunteerLeave.step3Text') },
   ]
 
   // Témoignages filtrés par type de mission — utilisés pour masquer les galeries si vides
-  const testimonialsGroupeJeunes = testimonials.filter(t => t.type === 'groupe_jeunes')
-  const testimonialsCongeSolidaire = testimonials.filter(t => t.type === 'conge_solidaire')
-  const testimonialsServiceCivique = testimonials.filter(t => t.type === 'service_civique')
+  const testimonialsGroupeJeunes = testimonials.filter(item => item.type === 'groupe_jeunes')
+  const testimonialsCongeSolidaire = testimonials.filter(item => item.type === 'conge_solidaire')
+  const testimonialsServiceCivique = testimonials.filter(item => item.type === 'service_civique')
 
   const actionsServiceCivique  = actions.filter(a => a.countries?.some(c => COUNTRIES_SERVICE_CIVIQUE.includes(c.country)))
   const actionsGroupeJeunes    = actions.filter(a => a.countries?.some(c => COUNTRIES_GROUPE_JEUNES.includes(c.country)))
@@ -168,19 +159,19 @@ function Missions() {
       {/* ── Hero immersif ── */}
       <HeroPage
         image="/images/design/hero/hero-missions.webp"
-        title="Partez en mission et agissez concrètement"
-        subtitle="Parce que l'engagement est ouvert à tous, nos missions s'adaptent à chaque profil : seul, à deux, en groupe, en famille ou avec votre entreprise, vivez une expérience humaine et solidaire au service de projets utiles et durables."
+        title={tp('heroTitle')}
+        subtitle={tp('heroSubtitle')}
       />
 
       {/* ── Bloc orientation — quelle mission est faite pour vous ? ── */}
       <section className="padding-y padding-x bg-surface-mid">
-        <h2 className="h2-style text-primary">Quelle mission est faite pour vous ?</h2>
+        <h2 className="h2-style text-primary">{tp('chooser.title')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-sm">
           {[
-            { icon: IconPerson,   situation: 'Vous souhaitez partir seul, à deux ou en petit groupe pour participer concrètement à un projet solidaire ?', label: 'Volontariat individuel', filter: 'individuel' },
-            { icon: IconClock,    situation: 'Vous avez entre 16 et 25 ans et recherchez une expérience citoyenne riche de sens ?', label: 'Service Civique', filter: 'service_civique' },
-            { icon: IconPeople,   situation: 'Vous représentez un lycée ou une structure jeunesse et souhaitez organiser un projet collectif ?', label: 'Mission de groupe', filter: 'groupe_jeunes' },
-            { icon: IconBuilding, situation: 'Votre entreprise souhaite permettre à ses salariés de mettre leurs compétences au service d’un projet de solidarité internationale ?', label: 'Congé de solidarité', filter: 'conge_solidaire' },
+            { icon: IconPerson,   situation: tp('chooser.individualSituation'),   label: tp('chooser.individualLabel'),   filter: 'individuel' },
+            { icon: IconClock,    situation: tp('chooser.civicServiceSituation'), label: tp('chooser.civicServiceLabel'), filter: 'service_civique' },
+            { icon: IconPeople,   situation: tp('chooser.groupSituation'),        label: tp('chooser.groupLabel'),        filter: 'groupe_jeunes' },
+            { icon: IconBuilding, situation: tp('chooser.leaveSituation'),        label: tp('chooser.leaveLabel'),        filter: 'conge_solidaire' },
           ].map(item => {
             const Icon = item.icon
             return (
@@ -200,7 +191,7 @@ function Missions() {
 
       {/* ── Barre de filtres ── */}
       <div ref={filtersRef} className="py-4 px-4 lg:px-24 bg-primary flex justify-center lg:justify-start">
-        <FilterChips filters={FILTERS_MISSION_TYPE} active={activeFilter} onChange={handleFilter} variant="dark" />
+        <FilterChips filters={translateFilters(FILTERS_MISSION_TYPE, t)} active={activeFilter} onChange={handleFilter} variant="dark" />
       </div>
       
 
@@ -209,38 +200,38 @@ function Missions() {
         <MissionSection
           id="individuel"
           bg="bg-surface"
-          title="Je pars en mission individuelle"
-          audience="Pour les volontaires individuels"
-          description="Vivez une expérience utile, authentique et accessible à tous."
+          title={tp('individual.title')}
+          audience={tp('individual.audience')}
+          description={tp('individual.description')}
           decorImage="/images/design/ui/one-line-1.webp"
           image="/images/placeholders/placeholder-photo.webp"
-          imageAlt="Volontariat individuel"
-          carouselTitle="Où partir ?"
-          carouselSubtitle="Découvrez les missions à l'international proposées selon les destinations."
+          imageAlt={tp('individual.imageAlt')}
+          carouselTitle={tp('individual.carouselTitle')}
+          carouselSubtitle={tp('individual.carouselSubtitle')}
           introSlot={
             <>
               <p className="text-body text-primary/80">
-                Partir en mission avec Sens Solidaires, c'est soutenir des projets menés toute l'année avec nos partenaires locaux au Kenya, au Sénégal, au Pérou, au Sri Lanka et à Sumatra.
+                {tp('individual.intro1')}
               </p>
               <p className="text-body text-primary/80">
-                Pendant 10 jours à 4 semaines, vous découvrez une autre culture tout en participant à des actions concrètes au service des communautés locales. <strong className="text-primary/70">Aucune compétence particulière n'est demandée</strong> : votre motivation et votre envie de vous engager sont l'essentiel.
+                {tp('individual.intro2Before')}<strong className="text-primary/70">{tp('individual.intro2Strong')}</strong>{tp('individual.intro2After')}
               </p>
               <p className="text-body text-primary/80">
-                Chaque mission est aussi une expérience humaine unique, riche en rencontres, en échanges et en découvertes.
+                {tp('individual.intro3')}
               </p>
               <p className="text-mention text-primary/60">
-                Les frais engagés pour votre mission peuvent ouvrir droit à une réduction d'impôt de 66 % (selon la législation en vigueur). Un reçu fiscal est délivré à l'issue de votre mission. Si vous êtes salarié, le Congé de Solidarité Internationale (CSI) peut, sous certaines conditions, vous permettre de vous absenter de votre emploi pour participer à une mission d'entraide à l'étranger.
+                {tp('individual.taxNote')}
               </p>
             </>
           }
           infoBarItems={[
-            { icon: IconPerson,  label: 'Seul, à deux ou en petit groupe' },
-            { icon: IconClock,   label: '10 jours à 4 semaines' },
-            { icon: IconPayment, label: 'à partir de 1175€' },
-            { icon: IconMoney,   label: 'Réduction d\'impôt 66 %' },
+            { icon: IconPerson,  label: tp('individual.infoWho') },
+            { icon: IconClock,   label: tp('individual.infoDuration') },
+            { icon: IconPayment, label: tp('individual.infoPrice') },
+            { icon: IconMoney,   label: tp('individual.infoTax') },
           ]}
-          primaryAction={{ label: 'En savoir plus sur le CSI →', href: 'https://france-volontaires.org/le-conge-de-solidarite-internationale/', external: true }}
-          secondaryAction={{ label: "Voir les témoignages →", href: "/temoignages?type=individuel" }}
+          primaryAction={{ label: tp('individual.csiLink'), href: 'https://france-volontaires.org/le-conge-de-solidarite-internationale/', external: true }}
+          secondaryAction={{ label: tp('common.seeTestimonials'), href: "/temoignages?type=individuel" }}
           carouselItems={missionVolontariat}
           carouselSlidesPerView={3}
           renderSlide={(mission) => (
@@ -249,9 +240,10 @@ function Missions() {
               title={mission.title}
               description={mission.short_description}
               image={mission.photo_hero_url}
-              badge={TYPE_LABELS[mission.type]}
+              type={mission.type}
+              badge={TYPE_LABEL_KEYS[mission.type] ? tp(`typeLabels.${TYPE_LABEL_KEYS[mission.type]}`) : undefined}
               duration={getDuration(mission.pricing)}
-              ctaLabel="En savoir plus →"
+              ctaLabel={tp('common.learnMore')}
             />
           )}
         />
@@ -272,39 +264,39 @@ function Missions() {
         <MissionSection
           id="groupe-jeunes"
           bg="bg-surface"
-          title="Je pars avec mon groupe"
-          audience="Pour les lycées, MJC et structures de jeunesse"
-          description="Construisez avec votre établissement ou votre structure jeunesse un projet collectif de solidarité internationale au Kenya ou au Sénégal."
+          title={tp('youthGroup.title')}
+          audience={tp('youthGroup.audience')}
+          description={tp('youthGroup.description')}
           decorImage="/images/design/ui/one-line-3.webp"
           image="/images/placeholders/placeholder-photo.webp"
-          imageAlt="Mission groupe jeunes"
+          imageAlt={tp('youthGroup.imageAlt')}
           introSlot={
             <p className="text-body text-primary/80">
-              Nous accompagnons les établissements scolaires, les MJC, les centres sociaux et les structures jeunesse dans la construction de projets collectifs au Kenya ou au Sénégal. Préparée avec les encadrants et nos partenaires locaux, la mission associe découverte interculturelle, rencontres et participation à des actions concrètes liées aux projets menés sur le terrain. Pendant 10 jours, les jeunes vivent une expérience éducative qui favorise l'ouverture au monde, la coopération et l'engagement solidaire.
+              {tp('youthGroup.intro')}
             </p>
           }
           infoBarItems={[
-            { icon: IconPeople, label: 'Groupe encadré' },
-            { icon: IconClock,  label: '10 jours' },
-            { icon: IconPin,    label: 'Kenya ou Sénégal' },
-            { icon: IconHeart,  label: 'Projet éducatif' },
+            { icon: IconPeople, label: tp('youthGroup.infoGroup') },
+            { icon: IconClock,  label: tp('youthGroup.infoDuration') },
+            { icon: IconPin,    label: tp('youthGroup.infoPlace') },
+            { icon: IconHeart,  label: tp('youthGroup.infoProject') },
           ]}
-          primaryAction={{ label: "Découvrir le voyage d'une classe au Sénégal →", href: "https://ersge.ch/blog-stage-2026/", external: true }}
-          secondaryAction={{ label: "Voir les témoignages →", href: "/temoignages?type=groupe_jeunes" }}
-          stepsTitle="Une mission en trois temps"
+          primaryAction={{ label: tp('youthGroup.classTrip'), href: "https://ersge.ch/blog-stage-2026/", external: true }}
+          secondaryAction={{ label: tp('common.seeTestimonials'), href: "/temoignages?type=groupe_jeunes" }}
+          stepsTitle={tp('youthGroup.stepsTitle')}
           steps={stepsGroupeJeunes}
           bgCard="bg-surface-mid"
         >
           {/* PDFs téléchargeables */}
           <div className="mt-12">
-            <h3 className="h3-style text-primary mb-0">Tout ce qu'il faut savoir avant de s'engager</h3>
+            <h3 className="h3-style text-primary mb-0">{tp('youthGroup.docsTitle')}</h3>
             <p className="text-body text-primary/60 mb-8">
-              Retrouvez les dossiers de présentation détaillés pour découvrir les objectifs pédagogiques, le déroulement des missions, les conditions de participation et les informations pratiques.
+              {tp('youthGroup.docsText')}
             </p>
             <div className="flex flex-col sm:flex-row gap-md">
               {[
-                { title: "Mission groupe — Kenya",   size: "1,2 Mo" },
-                { title: "Mission groupe — Sénégal", size: "1,2 Mo" },
+                { title: tp('youthGroup.pdfKenya'),   size: tp('youthGroup.pdfSize') },
+                { title: tp('youthGroup.pdfSenegal'), size: tp('youthGroup.pdfSize') },
               ].map(pdf => (
                 <div key={pdf.title} className="flex items-center justify-between bg-surface-mid rounded-xl px-6 py-4 flex-1">
                   <div className="flex items-center gap-sm">
@@ -314,7 +306,7 @@ function Missions() {
                       <p className="text-caption text-primary/40">{pdf.size}</p>
                     </div>
                   </div>
-                  <button className="link-nav text-primary/60 hover:text-primary">↓</button>
+                  <button className="link-nav text-primary/60 hover:text-primary" aria-label={tp('youthGroup.pdfDownload', { title: pdf.title })}>↓</button>
                 </div>
               ))}
             </div>
@@ -324,7 +316,7 @@ function Missions() {
           <MissionTypeTestimonials
             testimonials={testimonialsGroupeJeunes}
             type="groupe_jeunes"
-            subtitle="Rencontres, découvertes, projets de terrain, moments de partage... découvrez quelques souvenirs de nos missions de groupe au Kenya et au Sénégal."
+            subtitle={tp('youthGroup.testimonialsSubtitle')}
           />
           <MissionTypeActions actions={actionsGroupeJeunes} />
           <MissionTypeGallery items={groupeJeunesGallery} />
@@ -337,32 +329,32 @@ function Missions() {
         <MissionSection
           id="conge-solidaire"
           bg="bg-surface-mid"
-          title="J'agis avec mon entreprise"
-          audience="Pour les salariés et les entreprises"
-          description="Une expérience humaine forte pour les salariés et un engagement concret pour les entreprises."
+          title={tp('volunteerLeave.title')}
+          audience={tp('volunteerLeave.audience')}
+          description={tp('volunteerLeave.description')}
           decorImage="/images/design/ui/one-line-4.webp"
           image="/images/placeholders/placeholder-photo.webp"
-          imageAlt="Congé de solidarité"
+          imageAlt={tp('volunteerLeave.imageAlt')}
           introSlot={
             <>
               <p className="text-body text-primary/80">
-                Le Congé de Solidarité permet à des salariés ou à des agents de collectivités en activité de mettre leurs compétences professionnelles au service d'une mission répondant aux besoins d'un partenaire local. La mission est construite dans le cadre d'un partenariat entre l'organisme d'envoi, la structure qui soutient le départ et l'organisation d'accueil.
+                {tp('volunteerLeave.intro1')}
               </p>
 
               <p className="text-body text-primary/80">
-                Le départ est financé en tout ou partie par l'employeur, le comité d'entreprise ou la fondation d'entreprise ; le salarié peut compléter le financement si nécessaire. Avec Sens Solidaires, ces missions sont proposées au Kenya ou au Sénégal et visent à renforcer les compétences de nos partenaires locaux tout en donnant aux salariés l'occasion de mobiliser leur savoir-faire dans un autre contexte professionnel et culturel.
+                {tp('volunteerLeave.intro2')}
               </p>
             </>
           }
           infoBarItems={[
-            { icon: IconBuilding, label: 'Salariés & entreprises' },
-            { icon: IconClock,    label: '2 à 3 semaines' },
-            { icon: IconPin,      label: 'Kenya ou Sénégal' },
-            { icon: IconMoney,    label: 'Financement entreprise' },
+            { icon: IconBuilding, label: tp('volunteerLeave.infoWho') },
+            { icon: IconClock,    label: tp('volunteerLeave.infoDuration') },
+            { icon: IconPin,      label: tp('volunteerLeave.infoPlace') },
+            { icon: IconMoney,    label: tp('volunteerLeave.infoFunding') },
           ]}
-          primaryAction={{ label: 'En savoir plus sur le Congé de Solidarité →', href: 'https://france-volontaires.org/le-conge-de-solidarite-internationale/', external: true }}
-          secondaryAction={{ label: "Voir les témoignages →", href: "/temoignages?type=conge_solidaire" }}
-          stepsTitle="Comment ça fonctionne ?"
+          primaryAction={{ label: tp('volunteerLeave.learnMore'), href: 'https://france-volontaires.org/le-conge-de-solidarite-internationale/', external: true }}
+          secondaryAction={{ label: tp('common.seeTestimonials'), href: "/temoignages?type=conge_solidaire" }}
+          stepsTitle={tp('common.howItWorks')}
           steps={stepsCongeSolidaire}
           bgCard="bg-surface"
         >
@@ -370,8 +362,8 @@ function Missions() {
           <MissionTypeTestimonials
             testimonials={testimonialsCongeSolidaire}
             type="conge_solidaire"
-            title="Des collaborateurs engagés sur le terrain"
-            subtitle="Découvrez quelques moments vécus lors de nos missions solidaires réalisées avec des entreprises partenaires au Kenya et au Sénégal."
+            title={tp('volunteerLeave.testimonialsTitle')}
+            subtitle={tp('volunteerLeave.testimonialsSubtitle')}
           />
           <MissionTypeActions actions={actionsCongeSolidaire} />
           <MissionTypeGallery items={congeSolidaireGallery} />

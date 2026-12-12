@@ -28,10 +28,31 @@ import AnchorNav from '../../components/navigation/AnchorNav'
 import MissionProgrammeFields from '../../components/admin/MissionProgrammeFields'
 import MissionPricingFields from '../../components/admin/MissionPricingFields'
 import MissionHowToGoFields from '../../components/admin/MissionHowToGoFields'
+import MissionProgrammeEnglishFields from '../../components/admin/MissionProgrammeEnglishFields'
+import EnglishVersionSection from '../../components/admin/EnglishVersionSection'
 
 // ── Composants utils
 import { isValidSlug } from '../../utils/validation'
-import { EMPTY_FORM, HOW_TO_GO_FIXED, HOW_TO_GO_STEP1_LABEL, FORM_SECTIONS, missionToFormData } from '../../utils/missionForm'
+import { previewShortDescription } from '../../utils/shortDescription'
+import { EMPTY_FORM, FORM_SECTIONS, buildHowToGo, missionToFormData } from '../../utils/missionForm'
+
+// Champs texte du bloc « Version anglaise » (source = champ français proposé à la traduction automatique)
+const ENGLISH_FIELDS = [
+  { name: 'title_en',             source: 'title',             label: 'Titre (anglais)' },
+  { name: 'description_en',       source: 'description',       label: 'Description (anglais)', multiline: true, rows: 6,
+    hint: 'Gardez le repère --- au même endroit que dans le texte français : il délimite le résumé.' },
+  { name: 'volunteer_role_en',    source: 'volunteer_role',    label: 'Rôle du volontaire (anglais)', multiline: true, rows: 8,
+    hint: 'Un rôle par ligne, dans le même ordre que le texte français.' },
+  { name: 'included_en',          source: 'included',          label: 'Ce qui est inclus (anglais)', multiline: true, rows: 5, hint: 'Un élément par ligne.' },
+  { name: 'not_include_en',       source: 'not_include',       label: "Ce qui n'est pas inclus (anglais)", multiline: true, rows: 5, hint: 'Un élément par ligne.' },
+  { name: 'how_to_go_villes_en',  source: 'how_to_go_villes',  label: 'Comment partir, étape 1 : vols à comparer (anglais)',
+    hint: 'Les étapes suivantes sont déjà traduites.' },
+  { name: 'health_info_en',       source: 'health_info',       label: 'Infos santé (anglais)', multiline: true, rows: 5, hint: 'Un élément par ligne.' },
+  { name: 'admin_info_en',        source: 'admin_info',        label: 'Infos administratives (anglais)', multiline: true, rows: 5, hint: 'Un élément par ligne.' },
+  { name: 'photo_hero_alt_en',    source: 'photo_hero_alt',    label: 'Texte alternatif de la photo principale (anglais)',
+    hint: 'Décrit la photo pour les personnes qui ne la voient pas.' },
+  { name: 'photo_section_alt_en', source: 'photo_section_alt', label: 'Texte alternatif de la photo « La mission » (anglais)' },
+]
 
 
 // ════════════════════════════════════════════════════════════════
@@ -99,14 +120,11 @@ function MissionFormPage() {
     setSubmitting(true)
 
     try {
-      // Reconstruction du tableau how_to_go complet (7 étapes)
-      // Étape 1 = saisie libre, étapes 2-7 = texte fixe
-      const howToGoFull = HOW_TO_GO_FIXED.map((fixed, i) =>
-        i === 0 ? `${HOW_TO_GO_STEP1_LABEL} : ${formData.how_to_go_villes}` : fixed
-      )
-
       // photo : hero et section "la mission"
       const [heroPhoto, sectionPhoto] = formData.mission_photos
+
+      // Programme anglais : lignes entièrement vides retirées
+      const programmeEn = formData.programme_en.filter(line => (line.label || '').trim() || (line.content || '').trim())
 
       const payload = {
         ...formData,
@@ -115,13 +133,22 @@ function MissionFormPage() {
         photo_section_url: sectionPhoto ? sectionPhoto.file_url : '',
         photo_section_alt: sectionPhoto ? sectionPhoto.label : '',
         programme: JSON.stringify(formData.programme),
-        how_to_go: JSON.stringify(howToGoFull),
+        // Liste complète des 7 étapes : étape 1 = saisie libre, étapes 2-7 = texte fixe
+        how_to_go: buildHowToGo(formData.how_to_go_villes),
+        // Version anglaise : même structure que le français ; vide = repli sur le français
+        photo_hero_alt_en:    heroPhoto ? formData.photo_hero_alt_en : '',
+        photo_section_alt_en: sectionPhoto ? formData.photo_section_alt_en : '',
+        short_description_en: previewShortDescription(formData.description_en),
+        programme_en: programmeEn.length > 0 ? JSON.stringify(programmeEn) : '',
+        how_to_go_en: formData.how_to_go_villes_en.trim() ? buildHowToGo(formData.how_to_go_villes_en, 'en') : '',
       }
       // Champs gérés séparément — on les retire du payload mission
       delete payload.pricing
       delete payload.mission_photos
       delete payload.guide_pdf
       delete payload.how_to_go_villes
+      delete payload.how_to_go_villes_en
+      delete payload.guide_pdf_en
 
       let missionId
 
@@ -138,11 +165,15 @@ function MissionFormPage() {
         await updateMissionPricing(missionId, formData.pricing)
       }
 
-      // Sauvegarde du PDF uniquement — la galerie n'est plus gérée ici
-      const pdf = formData.guide_pdf[0]
-        ? { file_url: formData.guide_pdf[0].file_url, label: formData.guide_pdf[0].label || 'Guide du volontaire' }
-        : null
-      await updateMissionMedia(missionId, undefined, pdf)
+      // Sauvegarde des PDF uniquement — la galerie n'est plus gérée ici.
+      // Guide français (lang 'fr') et guide anglais facultatif (lang 'en') : sans guide anglais,
+      // le site anglais propose le guide français.
+      const toPdf = (file, lang) => (file
+        ? { file_url: file.file_url, label: file.label || 'Guide du volontaire', label_en: 'Volunteer guide', lang }
+        : null)
+      // Guide anglais seulement à côté d'un guide français (le français est la référence)
+      const guideFr = formData.guide_pdf[0]
+      await updateMissionMedia(missionId, undefined, toPdf(guideFr, 'fr'), toPdf(guideFr && formData.guide_pdf_en[0], 'en'))
 
       navigate('/admin/missions')
     } catch (err) {
@@ -301,7 +332,7 @@ function MissionFormPage() {
         <FormSection
           id="tarifs"
           title="Durées et tarifs"
-          description="Colonne gauche : durée. Colonne droite : prix en €."
+          description="Pour chaque ligne : la durée, sa traduction anglaise (facultative), puis le prix en €."
         >
           <MissionPricingFields value={formData.pricing} onChange={pricing => setField('pricing', pricing)} />
         </FormSection>
@@ -369,7 +400,38 @@ function MissionFormPage() {
               showLabel={false}
             />
           </div>
+          {formData.guide_pdf.length > 0 && (
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-dash-text">Version anglaise du guide (facultatif)</label>
+            <p className="text-xs text-dash-legend -mt-0.5">Proposée aux visiteurs du site en anglais. Sans elle, le site anglais propose le guide en français.</p>
+            <AdminFileUpload
+              value={formData.guide_pdf_en}
+              onChange={(guide_pdf_en) => setField('guide_pdf_en', guide_pdf_en)}
+              accept="application/pdf"
+              maxFiles={1}
+              showLabel={false}
+            />
+          </div>
+          )}
         </FormSection>
+
+        {/* ── BLOC 9 : Version anglaise (tâche 135) ── */}
+        <EnglishVersionSection
+          fields={ENGLISH_FIELDS}
+          values={{
+            ...formData,
+            photo_hero_alt:    formData.mission_photos[0]?.label ?? '',
+            photo_section_alt: formData.mission_photos[1]?.label ?? '',
+          }}
+          onChange={handleChange}
+        >
+          <MissionProgrammeEnglishFields
+            source={formData.programme}
+            value={formData.programme_en}
+            onChange={programme_en => setField('programme_en', programme_en)}
+          />
+          <p className="text-xs text-dash-legend">Les durées en anglais se saisissent dans le bloc « Durées et tarifs ».</p>
+        </EnglishVersionSection>
 
         {/* ── Actions — barre collante en bas de l'écran ── */}
         <FormActionBar

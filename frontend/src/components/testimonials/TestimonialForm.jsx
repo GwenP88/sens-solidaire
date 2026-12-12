@@ -12,7 +12,16 @@ import { submitTestimonial, uploadFile, fetchMissions } from '../../services/api
 // ── Composants UI
 import Button from '../ui/Button'
 
+// ── Traduction des textes fixes (tâche 135) et lien interne (« /en » ajouté sur les pages anglaises)
+import useTranslation from '../../i18n/useTranslation'
+import Link from '../../i18n/LocalizedLink'
+import { countryLabel } from '../../utils/countryLabel'
+
+// Types de mission : valeurs enregistrées (inchangées) ; libellé affiché = testimonialForm.types.<valeur>
+const TYPES = ['individuel', 'service_civique', 'groupe_jeunes', 'conge_solidaire']
+
 function TestimonialForm({ onClose }) {
+  const { t, lang } = useTranslation()
 
   const [form, setForm] = useState({
     prenom: '',
@@ -28,7 +37,7 @@ function TestimonialForm({ onClose }) {
   const [photoPreview, setPhotoPreview] = useState(null)
   const [destinations, setDestinations] = useState([]) // tableau de missions { id, country }, plus de strings
   const [errors, setErrors] = useState({})
-  const [submitError, setSubmitError] = useState(null) // échec d'envoi (serveur injoignable…)
+  const [submitError, setSubmitError] = useState(false) // échec d'envoi (serveur injoignable…), texte traduit à l'affichage
 
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target
@@ -53,14 +62,14 @@ function TestimonialForm({ onClose }) {
   const validate = () => {
     const newErrors = {}
 
-    if (!form.prenom.trim())  newErrors.prenom  = "Le prénom est obligatoire."
-    if (!form.nom.trim())     newErrors.nom     = "Le nom est obligatoire."
-    if (!form.type)           newErrors.type    = "Sélectionnez un type de mission."
+    if (!form.prenom.trim())  newErrors.prenom  = t('forms.firstNameRequired')
+    if (!form.nom.trim())     newErrors.nom     = t('forms.lastNameRequired')
+    if (!form.type)           newErrors.type    = t('testimonialForm.typeRequired')
     if ((form.type === 'individuel' || form.type === 'service_civique') && !form.destination) {
-      newErrors.destination = "Sélectionnez une destination."
+      newErrors.destination = t('testimonialForm.destinationRequired')
     }
-    if (!form.quote.trim())   newErrors.quote   = "Le témoignage est obligatoire."
-    if (!form.rgpd)           newErrors.rgpd    = "Le consentement RGPD est obligatoire pour envoyer votre témoignage."
+    if (!form.quote.trim())   newErrors.quote   = t('testimonialForm.quoteRequired')
+    if (!form.rgpd)           newErrors.rgpd    = t('testimonialForm.rgpdRequired')
 
     return newErrors
   }
@@ -74,7 +83,7 @@ function TestimonialForm({ onClose }) {
       return
     }
 
-    setSubmitError(null)
+    setSubmitError(false)
     try {
       // Si une photo a été sélectionnée, on l'upload d'abord pour obtenir son URL
       let avatarUrl = null
@@ -95,11 +104,13 @@ function TestimonialForm({ onClose }) {
         mois: new Date().getMonth() + 1,
         type: form.type,
         consent_given: form.rgpd,
+        // Langue d'origine : celle du site sur lequel le témoignage est écrit (jamais traduit, tâche 135)
+        language: lang,
       })
       setSubmitted(true)
     } catch (err) {
       console.error(err)
-      setSubmitError("Votre témoignage n'a pas pu être envoyé. Vérifiez votre connexion, puis réessayez.")
+      setSubmitError(true)
     }
   }
 
@@ -129,9 +140,9 @@ function TestimonialForm({ onClose }) {
   // h3-style mb-0 : dans flex flex-col gap-sm, marge redondante avec gap
   if (submitted) return (
     <div className="flex flex-col items-center gap-sm py-8 text-center">
-      <p className="h3-style text-primary mb-0">Merci pour votre témoignage !</p>
-      <p className="text-body text-primary/60">Votre message sera publié après validation par notre équipe.</p>
-      <Button label="Fermer" variant="secondary" onClick={onClose} />
+      <p className="h3-style text-primary mb-0">{t('testimonialForm.thanks')}</p>
+      <p className="text-body text-primary/60">{t('testimonialForm.pending')}</p>
+      <Button label={t('testimonialForm.close')} variant="secondary" onClick={onClose} />
     </div>
   )
 
@@ -142,7 +153,7 @@ function TestimonialForm({ onClose }) {
       <div className="flex flex-col sm:flex-row gap-sm">
         <div className="flex flex-col gap-xs flex-1">
           {/* text-eyebrow mb-0 : gap-xs du parent gère l'espacement avec l'input */}
-          <label className="text-eyebrow text-primary/60 mb-0">Prénom *</label>
+          <label className="text-eyebrow text-primary/60 mb-0">{t('forms.firstName')} *</label>
           <input
             name="prenom" value={form.prenom} onChange={handleChange}
             className={errors.prenom ? errorInputClass : inputClass}
@@ -150,7 +161,7 @@ function TestimonialForm({ onClose }) {
           {errors.prenom && <span className="text-caption text-red-500">{errors.prenom}</span>}
         </div>
         <div className="flex flex-col gap-xs flex-1">
-          <label className="text-eyebrow text-primary/60 mb-0">Nom *</label>
+          <label className="text-eyebrow text-primary/60 mb-0">{t('forms.lastName')} *</label>
           <input
             name="nom" value={form.nom} onChange={handleChange}
             className={errors.nom ? errorInputClass : inputClass}
@@ -161,16 +172,15 @@ function TestimonialForm({ onClose }) {
 
       {/* Menu déroulant type de mission */}
       <div className="flex flex-col gap-xs">
-        <label className="text-eyebrow text-primary/60 mb-0">Type de mission *</label>
+        <label className="text-eyebrow text-primary/60 mb-0">{t('testimonialForm.type')} *</label>
         <select
           name="type" value={form.type} onChange={handleChange}
           className={errors.type ? errorInputClass : inputClass}
         >
-          <option value="">Sélectionnez un type</option>
-          <option value="individuel">Volontariat individuel</option>
-          <option value="service_civique">Service civique</option>
-          <option value="groupe_jeunes">Groupe jeune</option>
-          <option value="conge_solidaire">Congé de solidarité</option>
+          <option value="">{t('testimonialForm.typePlaceholder')}</option>
+          {TYPES.map(type => (
+            <option key={type} value={type}>{t(`testimonialForm.types.${type}`)}</option>
+          ))}
         </select>
         {errors.type && <span className="text-caption text-red-500">{errors.type}</span>}
       </div>
@@ -179,14 +189,14 @@ function TestimonialForm({ onClose }) {
       {/* value = id de la mission (résolu directement en mission_id à la soumission) */}
       {(form.type === 'individuel' || form.type === 'service_civique') && (
         <div className="flex flex-col gap-xs">
-          <label className="text-eyebrow text-primary/60 mb-0">Destination *</label>
+          <label className="text-eyebrow text-primary/60 mb-0">{t('testimonialForm.destination')} *</label>
           <select
             name="destination" value={form.destination} onChange={handleChange}
             className={errors.destination ? errorInputClass : inputClass}
           >
-            <option value="">Sélectionnez une destination</option>
+            <option value="">{t('testimonialForm.destinationPlaceholder')}</option>
             {destinations.map(mission => (
-              <option key={mission.id} value={mission.id}>{mission.country}</option>
+              <option key={mission.id} value={mission.id}>{countryLabel(mission, lang)}</option>
             ))}
           </select>
           {errors.destination && <span className="text-caption text-red-500">{errors.destination}</span>}
@@ -200,7 +210,7 @@ function TestimonialForm({ onClose }) {
           form.quote.length >= 224 ? 'text-orange-400' :
           'text-primary/60'
         }`}>
-          Votre témoignage * — {form.quote.length}/280 caractères
+          {t('testimonialForm.quote', { count: form.quote.length })}
         </label>
         <textarea
           name="quote"
@@ -215,7 +225,7 @@ function TestimonialForm({ onClose }) {
 
       {/* Champ photo — optionnel */}
       <div className="flex flex-col gap-xs">
-        <label className="text-eyebrow text-primary/60 mb-0">Photo (optionnel)</label>
+        <label className="text-eyebrow text-primary/60 mb-0">{t('testimonialForm.photo')}</label>
         <input
           name="photo"
           type="file"
@@ -227,12 +237,12 @@ function TestimonialForm({ onClose }) {
           <img
             loading="lazy"
             src={photoPreview}
-            alt="Aperçu de la photo"
+            alt={t('testimonialForm.photoPreview')}
             className="w-20 h-20 rounded-full object-cover mt-2"
           />
         )}
         <span className="text-caption text-primary/60 leading-relaxed">
-          Formats acceptés : JPG, PNG, WEBP • Taille maximale : 5 Mo
+          {t('testimonialForm.photoHelp')}
         </span>
       </div>
 
@@ -247,24 +257,24 @@ function TestimonialForm({ onClose }) {
             className="mt-1 shrink-0 accent-accent"
           />
           <span className="text-caption text-primary/60 leading-relaxed">
-            J'autorise Sens Solidaires à publier mon témoignage et, le cas échéant, la photographie que je transmets, sur son site internet après validation. Je peux retirer mon consentement à tout moment en contactant l'association. Consultez notre{' '}
-                <a href="/confidentialite" className="link-inline text-accent-2">politique de confidentialité</a>.
+            {t('testimonialForm.rgpdBefore')}
+            <Link to="/confidentialite" className="link-inline text-accent-2">{t('forms.privacyPolicy')}</Link>.
           </span>
         </label>
         {errors.rgpd && <span className="text-caption text-red-500">{errors.rgpd}</span>}
       </div>
 
-      <span className="text-caption text-primary/60 leading-relaxed">* Champs obligatoires</span>
+      <span className="text-caption text-primary/60 leading-relaxed">{t('forms.requiredFields')}</span>
 
       {/* Erreur d'envoi — affichée dans le formulaire (role="alert" : lue par les lecteurs d'écran) */}
       {submitError && (
-        <p role="alert" className="text-caption text-red-500">{submitError}</p>
+        <p role="alert" className="text-caption text-red-500">{t('testimonialForm.submitError')}</p>
       )}
 
       {/* Boutons — annuler ou soumettre */}
       <div className="flex flex-col sm:flex-row gap-sm">
-        <Button label="Annuler" variant="secondary" onClick={onClose} />
-        <Button label="Envoyer mon témoignage →" variant="primary" type="submit" />
+        <Button label={t('testimonialForm.cancel')} variant="secondary" onClick={onClose} />
+        <Button label={t('testimonialForm.submit')} variant="primary" type="submit" />
       </div>
 
     </form>

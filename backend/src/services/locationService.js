@@ -2,6 +2,10 @@
 // Logique métier — lieux partenaires
 
 import prisma from '../config/db.js'
+import { englishFields } from '../utils/translation.js'
+
+// Version anglaise (tâche 135) : champs facultatifs, absents = inchangés, vides = repli sur le français
+const LOCATION_EN_FIELDS = ['description_en', 'mission_ss_en', 'image_alt_en']
 
 export const getLocationBySlugService = async (slug) => {
   // findFirst + is_active : un lieu en pause n'est plus accessible par son adresse
@@ -82,6 +86,7 @@ export const create = async (data) => {
       map_url: data.map_url || null,
       website_url: data.website_url || null,
       delegation_id: data.delegation_id || null,
+      ...englishFields(data, LOCATION_EN_FIELDS),
       missions: data.mission_ids?.length
         ? { connect: data.mission_ids.map(id => ({ id })) }
         : undefined,
@@ -103,6 +108,7 @@ export const update = async (id, data) => {
       map_url: data.map_url,
       website_url: data.website_url,
       delegation_id: data.delegation_id,
+      ...englishFields(data, LOCATION_EN_FIELDS),
       missions: data.mission_ids
         ? { set: data.mission_ids.map(id => ({ id })) }
         : undefined,

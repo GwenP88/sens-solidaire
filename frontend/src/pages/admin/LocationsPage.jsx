@@ -11,6 +11,7 @@ import PauseConfirmModal from '../../components/admin/PauseConfirmModal'
 import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
+import { ENGLISH_VERSION_COLUMN } from '../../components/admin/englishVersionColumn'
 
 const COLUMNS = [
   { key: 'name', label: 'Nom' },
@@ -22,6 +23,7 @@ const COLUMNS = [
       ? row.delegation.contacts
       : <span className="text-dash-legend italic">Pas de délégation complétée</span>,
   },
+  ENGLISH_VERSION_COLUMN,
   {
     key: 'is_active',
     label: 'Statut',

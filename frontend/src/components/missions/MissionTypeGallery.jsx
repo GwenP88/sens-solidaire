@@ -4,14 +4,18 @@
 import Carousel from '../ui/Carousel'
 import SubsectionEyebrow from './SubsectionEyebrow'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/missions.js
+import useTranslation from '../../i18n/useTranslation'
+
 function MissionTypeGallery({ items }) {
+  const { t } = useTranslation()
   if (items.length === 0) return null
 
   return (
     <div className="mt-12">
-      <SubsectionEyebrow label="Des images au cœur de l’action" />
+      <SubsectionEyebrow label={t('page.missions.common.galleryTitle')} />
       <p className="text-body text-primary/60 mb-8">
-        Un aperçu des moments vécus lors de nos missions.
+        {t('page.missions.common.gallerySubtitle')}
       </p>
       <Carousel
         items={items}

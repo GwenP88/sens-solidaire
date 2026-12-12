@@ -29,55 +29,45 @@ import TestimonialForm from '../components/testimonials/TestimonialForm'
 
 // ── Utils
 import BandeauODD from '../components/ui/BandeauODD'
+import { countriesLabel } from '../utils/countryLabel'
 
 // ── Référencement
 import useSEO from '../hooks/useSEO'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/home.js
+import useTranslation from '../i18n/useTranslation'
+
 // ── Données statiques — 4 types de missions (contenu fixe, non géré en BDD)
+// Textes dans i18n/pages/home.js (missionTypes.<textKey>) ; l'adresse du filtre reste en français (valeur d'URL)
 const MISSION_TYPES = [
   {
     slug: 'volontariat-individuel',
-    title: 'Partir en mission individuel',
-    description: 'Partez seul, à deux ou à plusieurs et participez à des projets concrets de préservation de la biodiversité aux côtés des communautés locales et des acteurs de terrain.',
+    textKey: 'individuel',
     image: '/images/design/hero/hero-missions.webp',
-    badge: 'Volontariat individuel',
-    duration: '10 jours à 4 semaines',
-    ctaLabel: 'Découvrir →',
     ctaUrl: '/missions?filter=individuel',
   },
   {
     slug: 'service-civique',
-    title: 'Effectuer un service civique à l\'international',
-    description: 'Une expérience engagée pour les 16-25 ans qui permet de développer de nouvelles compétences tout en agissant pour l\'environnement et la solidarité internationale.',
+    textKey: 'serviceCivique',
     image: '/images/design/service-civique.webp',
-    badge: 'Service civique',
-    duration: '3 à 12 mois',
-    ctaLabel: 'Découvrir →',
     ctaUrl: '/missions?filter=service_civique',
   },
   {
     slug: 'groupe-jeune',
-    title: 'Rejoindre un chantier solidaire jeunes',
-    description: 'Des missions solidaires conçues pour les établissements scolaires, MJC et associations souhaitant vivre une aventure collective porteuse de sens.',
+    textKey: 'groupeJeunes',
     image: '/images/design/groupe-jeune-2.webp',
-    badge: 'Groupe jeunes',
-    duration: '10 jours à 3 semaines',
-    ctaLabel: 'Découvrir →',
     ctaUrl: '/missions?filter=groupe_jeunes',
   },
   {
     slug: 'conge-solidaire',
-    title: 'Partir en congé de solidarité',
-    description: 'Donnez du sens à vos congés en vivant une expérience solidaire unique, au service de la biodiversité et des communautés locales.',
+    textKey: 'congeSolidaire',
     image: '/images/design/conge-solidaire-2.webp',
-    badge: 'Congé de solidarité',
-    duration: '10 jours à 4 semaines',
-    ctaLabel: 'Découvrir →',
     ctaUrl: '/missions?filter=conge_solidaire',
   },
 ]
 
 function Home() {
+  const { t, lang } = useTranslation()
   // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
   useSEO({})
 
@@ -91,7 +81,7 @@ function Home() {
   const refreshKey = useRefreshOnFocus()
   useEffect(() => {
     fetchTestimonials()
-      .then(data => setTestimonials(data.filter(t => t.show_homepage)))
+      .then(data => setTestimonials(data.filter(testimonial => testimonial.show_homepage)))
       .catch(console.error)
 
     // ── 6 dernières actions — tri par created_at décroissant
@@ -121,21 +111,21 @@ function Home() {
 
       {/* ── Section types de missions ── */}
       <Section
-        title="Nos missions"
-        subtitle="Parce que chaque parcours est unique, nous proposons différentes formes d'engagement adaptées à vos envies et à vos disponibilités."
-        cta={{ label: "Voir toutes les missions →", href: "/missions" }}
+        title={t('page.home.missions.title')}
+        subtitle={t('page.home.missions.subtitle')}
+        cta={{ label: t('page.home.missions.cta'), href: "/missions" }}
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-md">
           {MISSION_TYPES.map(type => (
             <MissionCard
               key={type.slug}
               slug={type.slug}
-              title={type.title}
-              description={type.description}
+              title={t(`page.home.missionTypes.${type.textKey}.title`)}
+              description={t(`page.home.missionTypes.${type.textKey}.description`)}
               image={type.image}
-              badge={type.badge}
-              duration={type.duration}
-              ctaLabel={type.ctaLabel}
+              badge={t(`page.home.missionTypes.${type.textKey}.badge`)}
+              duration={t(`page.home.missionTypes.${type.textKey}.duration`)}
+              ctaLabel={t('page.home.missionTypes.discover')}
               ctaUrl={type.ctaUrl}
             />
           ))}
@@ -146,26 +136,27 @@ function Home() {
       <Section
         bg="bg-accent-2"
         textColor="text-surface"
-        title="Ils racontent leur aventure"
-        subtitle="Découvrez les retours d'expérience de nos volontaires engagés à nos côtés sur le terrain."
-        cta={{ label: "Voir tous les témoignages →", href: "/temoignages" }}
+        title={t('page.home.testimonials.title')}
+        subtitle={t('page.home.testimonials.subtitle')}
+        cta={{ label: t('page.home.testimonials.cta'), href: "/temoignages" }}
       >
         <Carousel
           color="surface"
           items={testimonials}
-          renderSlide={(t) => (
+          renderSlide={(testimonial) => (
             <TestimonialCard
-              quote={t.content}
-              name={t.author_name}
-              mission={t.mission?.title || ''}
-              avatar={t.avatar_url || undefined}
+              quote={testimonial.content}
+              language={testimonial.language}
+              name={testimonial.author_name}
+              mission={testimonial.mission?.title || ''}
+              avatar={testimonial.avatar_url || undefined}
             />
           )}
           showPagination={true}
         />
         <div className="flex justify-center mt-4">
             <Button onClick={() => setModalOpen(true)}
-              label="Vous êtes partis en mission ? Racontez-nous →"
+              label={t('page.home.testimonials.share')}
               variant="light"
             />
         </div>
@@ -173,9 +164,9 @@ function Home() {
 
       {/* ── Section actions terrain ── */}
       <Section
-        title="Des actions concrètes au cœur des territoires"
-        subtitle="Depuis plus de 20 ans, nous menons des projets en faveur des Objectifs de Développement Durable (ODD), un cadre international regroupant 17 objectifs fixés par les Nations Unies."
-        cta={{ label: "Voir toutes les actions →", href: "/notre-impact" }}
+        title={t('page.home.actions.title')}
+        subtitle={t('page.home.actions.subtitle')}
+        cta={{ label: t('page.home.actions.cta'), href: "/notre-impact" }}
       >
         {/* ── Ligne ODD (composant partagé, version compacte) ── */}
         <BandeauODD />
@@ -188,9 +179,9 @@ function Home() {
               title={action.title}
               description={action.description}
               image={action.image_url}
-              tags={action.tags.map(t => t.tag)}
+              tags={action.tags.map(tag => tag.tag)}
               odds={action.odds.map(o => o.odd_number)}
-              country={action.country}
+              country={countriesLabel(action.countries, lang)}
             />
           )}
           showPagination={true}
@@ -207,9 +198,9 @@ function Home() {
         return (
           <Section
             bg="bg-surface-mid"
-            title="Actualités & Médias"
-            subtitle="Suivez la vie de Sens Solidaires à travers nos événements, nos projets, nos interventions dans les médias et nos actions de sensibilisation."
-            cta={{ label: "Voir toutes les actualités →", href: "/medias-et-actualites" }}
+            title={t('page.home.media.title')}
+            subtitle={t('page.home.media.subtitle')}
+            cta={{ label: t('page.home.media.cta'), href: "/medias-et-actualites" }}
           >
             <Carousel
               items={homePosts}
@@ -225,16 +216,16 @@ function Home() {
       <Section
         bg="bg-accent-2"
         textColor="text-surface"
-        title="Ils nous font confiance"
-        subtitle="Collectivités, institutions et associations s'engagent à nos côtés pour construire un monde plus solidaire."
-        cta={{ label: "En savoir plus sur nous →", href: "/a-propos" }}
+        title={t('page.home.partners.title')}
+        subtitle={t('page.home.partners.subtitle')}
+        cta={{ label: t('page.home.partners.cta'), href: "/a-propos" }}
       >
         <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-md items-center">
           {partners.map(partner => {
             const logo = (
               <img 
                 loading="lazy" 
-                src={partner.logo_url} alt={`Logo de ${partner.name}`}
+                src={partner.logo_url} alt={t('page.home.partners.logoAlt', { name: partner.name })}
                 className="w-full h-full object-contain p-2" />
             )
             return (
@@ -250,7 +241,7 @@ function Home() {
         </div>
       </Section>
 
-        <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Partager votre témoignage">
+        <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={t('page.home.testimonials.modalTitle')}>
           <TestimonialForm onClose={() => setModalOpen(false)} />
         </Modal>
 

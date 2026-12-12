@@ -4,9 +4,13 @@
 
 import { getYouTubeId, getYouTubeEmbedUrl, isYouTubeShort } from '../../utils/youtube'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/mediaPage.js
+import useTranslation from '../../i18n/useTranslation'
+
 // Props :
 //   video : { file_url, label } — retirer le composant arrête la vidéo (l'iframe quitte la page)
 function YouTubePlayer({ video }) {
+  const { t } = useTranslation()
   const id = video ? getYouTubeId(video.file_url) : null
   if (!id) return null
   const portrait = isYouTubeShort(video.file_url)
@@ -19,7 +23,7 @@ function YouTubePlayer({ video }) {
     >
       <iframe
         src={getYouTubeEmbedUrl(id)}
-        title={video.label || 'Vidéo YouTube'}
+        title={video.label || t('page.mediaPage.video.playerTitle')}
         className="w-full h-full"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         referrerPolicy="strict-origin-when-cross-origin"

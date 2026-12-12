@@ -2,9 +2,14 @@
 // Card lieu partenaire — réutilisée sur MissionDetail.jsx et Missions.jsx
 
 // ── Router
-import { Link } from 'react-router-dom'
+// Lien interne : « /en » ajouté sur les pages anglaises (tâche 135)
+import Link from '../../i18n/LocalizedLink'
+
+// ── Langue (tâche 135) : textes dans i18n/pages/location.js
+import useTranslation from '../../i18n/useTranslation'
 
 function LocationCard({ slug, name, image_url, fromMissionSlug }) {
+  const { t } = useTranslation()
   const to = fromMissionSlug ? `/lieux/${slug}?from=${fromMissionSlug}` : `/lieux/${slug}`
   return (
     <Link to={to} className="group">
@@ -31,7 +36,7 @@ function LocationCard({ slug, name, image_url, fromMissionSlug }) {
           <p className="h3-style text-primary mb-0 line-clamp-2">{name}</p>
 
           <span className="mt-auto link-cta text-primary group-hover:text-accent transition-colors">
-            En savoir plus →
+            {t('page.location.cardLearnMore')}
           </span>
 
         </div>

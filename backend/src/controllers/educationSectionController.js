@@ -28,7 +28,8 @@ const validateSection = (body, { partial = false } = {}) => {
   return null
 }
 
-// Boutons : [{ label, url }] — au plus MAX_BUTTONS, libellé et lien valides
+// Boutons : [{ label, url, url_en? }] — au plus MAX_BUTTONS, libellé et lien valides ;
+// url_en : document anglais facultatif, même règle que le lien français
 const validateButtons = (buttons) => {
   if (!Array.isArray(buttons))       return "La liste des boutons est invalide."
   if (buttons.length > MAX_BUTTONS)  return `Ajoutez au maximum ${MAX_BUTTONS} boutons.`
@@ -36,6 +37,9 @@ const validateButtons = (buttons) => {
     if (!isFilled(b?.label))         return "Chaque bouton doit avoir un texte."
     if (!isValidButtonUrl(String(b?.url ?? '').trim())) {
       return "Le lien d'un bouton est invalide. Indiquez une page du site (ex. /contact) ou une adresse complète (https://…)."
+    }
+    if (isFilled(b?.url_en) && !isValidButtonUrl(String(b.url_en).trim())) {
+      return "Le document en anglais d'un bouton est invalide. Envoyez un fichier PDF depuis votre ordinateur."
     }
   }
   return null
@@ -110,7 +114,7 @@ export const updateEducationSection = async (req, res, next) => {
 
 // ── PHOTOS + BOUTONS (ADMIN) ────────────────────────────────────────────────
 // PUT /api/admin/education-sections/:id/media
-// Body : { images?: [{ file_url, label }], buttons?: [{ label, url }] }
+// Body : { images?: [{ file_url, label, label_en? }], buttons?: [{ label, label_en?, url, url_en? }] }
 // Chaque liste est facultative : seule celle envoyée est modifiée. La page Galerie envoie les photos,
 // le formulaire de section les boutons — l'un n'efface jamais ce que gère l'autre.
 export const updateEducationSectionMedia = async (req, res, next) => {
@@ -132,7 +136,8 @@ export const updateEducationSectionMedia = async (req, res, next) => {
 
     await updateMedia(id, {
       images,
-      buttons: buttons?.map(b => ({ label: b.label.trim(), url: b.url.trim() })),
+      // label_en : texte anglais du bouton, facultatif (tâche 135) — vide → repli sur le français
+      buttons: buttons?.map(b => ({ label: b.label.trim(), label_en: b.label_en, url: b.url.trim(), url_en: b.url_en })),
     })
     return res.status(200).json({ success: true })
   } catch (error) {

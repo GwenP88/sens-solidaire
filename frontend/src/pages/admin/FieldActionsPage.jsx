@@ -12,6 +12,7 @@ import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 import RattachementBadge from '../../components/admin/RattachementBadge'
+import { ENGLISH_VERSION_COLUMN } from '../../components/admin/englishVersionColumn'
 
 const COLUMNS = [
   { key: 'title', label: 'Titre' },
@@ -31,6 +32,7 @@ const COLUMNS = [
     label: 'Thèmes (déduits des ODD)',
     render: (row) => row.tags.map(t => t.tag).join(', ') || '—',
   },
+  ENGLISH_VERSION_COLUMN,
   {
     key: 'is_active',
     label: 'Statut',

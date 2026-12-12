@@ -5,13 +5,14 @@
 // et se met automatiquement de côté dans le conteneur frontend (qui ne voit que ./frontend).
 
 import { describe, it, expect } from 'vitest'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import process from 'node:process'
 import * as frontValidation from '../../src/utils/validation'
 import * as frontYouTube from '../../src/utils/youtube'
 import { ODD_TO_CATEGORY as FRONT_ODD } from '../../src/utils/odds'
 import { previewShortDescription } from '../../src/utils/shortDescription'
+import { SITE_URL } from '../../src/hooks/useSEO'
 
 // Vitest est lancé depuis frontend/ : le backend est le dossier voisin
 const backendUtils = resolve(process.cwd(), '../backend/src/utils') + '/'
@@ -22,6 +23,7 @@ const BACKEND = {
   'odds.js': () => import('../../../backend/src/utils/odds.js'),
   'youtube.js': () => import('../../../backend/src/utils/youtube.js'),
   'shortDescription.js': () => import('../../../backend/src/utils/shortDescription.js'),
+  'sitemap.js': () => import('../../../backend/src/utils/sitemap.js'),
 }
 const load = (file) => BACKEND[file]()
 
@@ -63,5 +65,17 @@ describe.skipIf(!hasBackend)('Règles identiques front / back', () => {
     SAMPLES.texts.forEach(t => {
       expect(previewShortDescription(t, 150)).toBe(back.deriveShortDescription(t, 150).shortDescription)
     })
+  })
+
+  it('plan du site : mêmes pages fixes que les routes publiques d\'App.jsx, même domaine public', async () => {
+    const back = await load('sitemap.js')
+    // Routes de publicRoutes() : chemins sans paramètre (« :slug ») ni « * », plus l'accueil (route index).
+    // Un segment facultatif (« medias-et-actualites/:slug? ») compte aussi pour la page sans lui.
+    const app = readFileSync(resolve(process.cwd(), 'src/App.jsx'), 'utf8')
+    const block = app.slice(app.indexOf('const publicRoutes'), app.indexOf('function App'))
+    const routes = [...block.matchAll(/path="([^"]+)"/g)].map(m => m[1].replace(/\/:[^/]+\?$/, ''))
+      .filter(p => !p.includes(':') && p !== '*')
+    expect([...back.STATIC_PATHS].sort()).toEqual(['/', ...routes.map(p => `/${p}`)].sort())
+    expect(back.PUBLIC_SITE_URL).toBe(SITE_URL)
   })
 })

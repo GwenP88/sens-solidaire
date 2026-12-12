@@ -45,6 +45,12 @@ export default defineConfig({
         target: 'http://backend:3000',
         changeOrigin: true,
         secure: false,
+      },
+      // Plan du site (sitemap.xml) : produit par le backend à partir des contenus publiés
+      '/sitemap.xml': {
+        target: 'http://backend:3000',
+        changeOrigin: true,
+        secure: false,
       }
     },
   },

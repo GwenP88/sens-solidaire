@@ -23,9 +23,13 @@ import EducationSection from '../components/education/EducationSection'
 // ── Référencement
 import useSEO from '../hooks/useSEO'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/education.js
+import useTranslation from '../i18n/useTranslation'
+
 function Education() {
+  const { t } = useTranslation()
   // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
-  useSEO({ title: 'Éducation & sensibilisation', description: "Ateliers pédagogiques, correspondance scolaire et relais Éco-École : les actions éducatives de Sens Solidaires pour les écoles et les jeunes.", image: '/images/design/hero/hero-education.webp' })
+  useSEO({ title: t('nav.education'), description: t('page.education.seoDescription'), image: '/images/design/hero/hero-education.webp' })
 
   const [sections, setSections] = useState([])
   const [loading, setLoading] = useState(true)
@@ -51,18 +55,18 @@ function Education() {
       {/* ── Hero immersif ── */}
       <HeroPage
         image="/images/design/hero/hero-education.webp"
-        title="Éducation & Sensibilisation"
-        subtitle="Nous intervenons dans les écoles, collèges et lycées pour sensibiliser les jeunes à la biodiversité et au développement durable."
+        title={t('page.education.heroTitle')}
+        subtitle={t('page.education.heroSubtitle')}
       />
 
       {/* ── Navigation ancres ── */}
       {anchorSections.length > 0 && <AnchorNav variant="dark" sections={anchorSections} />}
 
       {/* ── Section ODD (fixe, composant partagé) ── */}
-      <SectionODD subtitle="Les Objectifs de Développement Durable (ODD) sont 17 grands objectifs définis par l'ONU pour relever les défis sociaux, environnementaux et économiques de notre époque. Toutes nos actions d'éducation et de sensibilisation s'inscrivent dans cette dynamique." />
+      <SectionODD subtitle={t('page.education.oddSubtitle')} />
 
       {/* ── Sections gérées depuis le dashboard ── */}
-      {loading && <p className="text-body text-primary/90 italic padding-x padding-y">Chargement...</p>}
+      {loading && <p className="text-body text-primary/90 italic padding-x padding-y">{t('page.education.loading')}</p>}
       {error && <p className="text-body text-primary/90 italic padding-x padding-y">{error}</p>}
       {sections.map((section, index) => (
         <EducationSection key={section.id} section={section} index={index} />
@@ -70,9 +74,9 @@ function Education() {
 
       {/* ── CTA contact (fixe) ── */}
       <CTASection
-        title="Vous souhaitez accueillir une intervention ?"
-        text="Notre équipe se déplace dans vos locaux ou vous accueille dans nos bureaux."
-        ctaLabel="Nous contacter →"
+        title={t('page.education.ctaTitle')}
+        text={t('page.education.ctaText')}
+        ctaLabel={t('page.education.contactUs')}
         ctaHref="/contact"
       />
 

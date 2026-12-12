@@ -50,6 +50,7 @@ const typeLabel = (value) => TYPES.find(t => t.value === value)?.label || value
 const toApiImage = (p) => ({
   file_url: p.file_url,
   label: p.label || null,
+  label_en: p.label_en || null, // légende anglaise (tâche 135)
   force_display: p.force_display || false,
 })
 
@@ -58,6 +59,7 @@ const toApiImage = (p) => ({
 const toCombinedPhoto = (m, source) => ({
   file_url: m.file_url,
   label: m.label || '',
+  label_en: m.label_en || '',
   force_display: m.force_display || false,
   ...source,
 })
@@ -130,7 +132,7 @@ function GaleriePage() {
       .then(mission => {
         const photos = (mission.media || [])
           .filter(m => m.file_type === 'image')
-          .map(m => ({ file_url: m.file_url, label: m.label || '', force_display: m.force_display || false }))
+          .map(m => ({ file_url: m.file_url, label: m.label || '', label_en: m.label_en || '', force_display: m.force_display || false }))
         setGalleryPhotos(photos)
       })
       .catch(() => setGalleryPhotos([]))
@@ -145,7 +147,7 @@ function GaleriePage() {
     setSaveMessage(null)
     fetchAdminTypeGallery(type)
       .then(media => {
-        const photos = media.map(m => ({ file_url: m.file_url, label: m.label || '', force_display: m.force_display || false }))
+        const photos = media.map(m => ({ file_url: m.file_url, label: m.label || '', label_en: m.label_en || '', force_display: m.force_display || false }))
         setGalleryPhotos(photos)
       })
       .catch(() => setGalleryPhotos([]))
@@ -347,6 +349,7 @@ function GaleriePage() {
                 maxFiles={30}
                 imageType="gallery"
                 showLabel={true}
+                showLabelEn={true}
                 showForceDisplay={true}
                 layout="grid"
                 gridCols="md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" // 2 colonnes dès 768px, 3 dès 1024px, 4 dès 1440px

@@ -10,6 +10,9 @@ import { useEffect, useId, useRef } from 'react'
 // ── Icônes
 import { IconClose } from '../../utils/icons'
 
+// ── Langue (tâche 135) : libellés pour les lecteurs d'écran
+import useTranslation from '../../i18n/useTranslation'
+
 const SIZE_CLASSES = {
   default: 'max-w-lg md:max-w-2xl lg:max-w-6xl',
   small: 'max-w-lg',
@@ -21,6 +24,7 @@ const TITLE_SIZE_CLASSES = {
 }
 
 function Modal({ isOpen, onClose, title, children, size = 'default' }) {
+  const { t } = useTranslation()
   const titleId = useId()          // relie la fenêtre à son titre (aria-labelledby)
   const dialogRef = useRef(null)
 
@@ -71,7 +75,7 @@ function Modal({ isOpen, onClose, title, children, size = 'default' }) {
             type="button"
             onClick={onClose}
             className="absolute top-0 right-0 text-primary/40 hover:text-primary transition-colors"
-            aria-label="Fermer"
+            aria-label={t('common.close')}
           >
             <IconClose aria-hidden="true" className="text-2xl" />
           </button>

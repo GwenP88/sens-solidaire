@@ -1,7 +1,7 @@
 // services/api/education.js
 // Éducation et sensibilisation — lecture publique (sections, cards) + gestion depuis le dashboard (tâches 172 / 172A).
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -10,7 +10,7 @@ import { API_URL, authFetch } from './client.js'
 // rattachement : 'FRANCE' | 'SUISSE' → sections d'une page pays (tâche 172E)
 export const fetchEducationSections = async (rattachement = null) => {
   const query = rattachement ? `?rattachement=${encodeURIComponent(rattachement)}` : ''
-  const response = await fetch(`${API_URL}/education-sections${query}`)
+  const response = await publicFetch(`${API_URL}/education-sections${query}`)
   if (!response.ok) throw new Error("Impossible de charger la page Éducation. Vérifiez votre connexion ou réessayez.")
   return await response.json()
 }
@@ -57,7 +57,7 @@ export const updateEducationSection = (id, sectionData) =>
 export const updateEducationSectionPhotos = (id, images) =>
   sendAdmin(`education-sections/${id}/media`, { method: 'PUT', body: { images }, fallback: "Échec de l'enregistrement des photos." })
 
-// Boutons : gérés dans le formulaire de la section — buttons : [{ label, url }] (2 au maximum)
+// Boutons : gérés dans le formulaire de la section — buttons : [{ label, label_en, url, url_en }] (2 au maximum)
 export const updateEducationSectionButtons = (id, buttons) =>
   sendAdmin(`education-sections/${id}/media`, { method: 'PUT', body: { buttons }, fallback: "Échec de l'enregistrement des boutons." })
 

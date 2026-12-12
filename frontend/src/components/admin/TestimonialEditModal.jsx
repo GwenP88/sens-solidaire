@@ -2,8 +2,9 @@
 // Modale de création/modification d'un témoignage.
 //
 // EN MODIFICATION (témoignage soumis par un volontaire) : seuls la mission
-// et "Afficher sur l'accueil" sont modifiables — nom, témoignage, date et
+// et la langue du témoignage sont modifiables — nom, témoignage, date et
 // photo appartiennent au volontaire, affichés en lecture seule.
+// Langue (tâche 135) : un témoignage n'est jamais traduit, on indique seulement sa langue d'origine.
 //
 // EN CRÉATION (la cliente ajoute elle-même, ex: extrait d'un rapport de
 // mission) : tous les champs sont saisissables, y compris la date
@@ -26,6 +27,12 @@ const API_TO_TYPE = {
   service_civique: 'service_civique',
 }
 
+// Langue d'origine du témoignage (colonne `language`, français par défaut)
+const LANGUAGES = [
+  { value: 'fr', label: 'Français' },
+  { value: 'en', label: 'Anglais' },
+]
+
 const MONTHS = [
   { value: 1, label: 'Janvier' }, { value: 2, label: 'Février' }, { value: 3, label: 'Mars' },
   { value: 4, label: 'Avril' }, { value: 5, label: 'Mai' }, { value: 6, label: 'Juin' },
@@ -41,6 +48,7 @@ function TestimonialEditModal({ testimonial, onClose, onSaved }) {
     testimonial?.type || API_TO_TYPE[testimonial?.mission?.type] || testimonial?.mission?.type || '')
   const [missionId, setMissionId] = useState(testimonial?.mission_id ? String(testimonial.mission_id) : '')
   const [destinations, setDestinations] = useState([])
+  const [language, setLanguage] = useState(testimonial?.language === 'en' ? 'en' : 'fr')
 
   // ── Champs modifiables UNIQUEMENT en création ──
   const [authorName, setAuthorName] = useState(testimonial?.author_name || '')
@@ -92,10 +100,11 @@ function TestimonialEditModal({ testimonial, onClose, onSaved }) {
     setError(null)
     try {
       if (isEditing) {
-        // Seuls mission_id et show_homepage sont envoyés — tout le reste
+        // Seuls mission_id et la langue sont envoyés — tout le reste
         // (nom, témoignage, date, photo) reste celui du volontaire.
         await updateTestimonial(testimonial.id, {
           mission_id: needsDestination ? Number(missionId) : null,
+          language,
         })
       } else {
         await createAdminTestimonial({
@@ -106,6 +115,7 @@ function TestimonialEditModal({ testimonial, onClose, onSaved }) {
           mois: mois ? Number(mois) : null,
           type,
           avatar_url: photo[0]?.file_url || null,
+          language,
         })
       }
       onSaved()
@@ -208,6 +218,29 @@ function TestimonialEditModal({ testimonial, onClose, onSaved }) {
           </div>
         </>
       )}
+
+      {/* ── Langue d'origine — toujours modifiable (le témoignage n'est jamais traduit) ── */}
+      <fieldset className="flex flex-col gap-1">
+        <legend className="text-sm font-medium text-dash-text mb-1">Langue du témoignage</legend>
+        <p className="text-xs text-dash-legend">
+          Langue dans laquelle le témoignage a été écrit. Il s'affiche tel quel sur le site français et sur le site anglais.
+        </p>
+        <div className="flex flex-wrap gap-x-6 gap-y-2 py-1">
+          {LANGUAGES.map(lang => (
+            <label key={lang.value} className="flex items-center gap-2 text-sm text-dash-text cursor-pointer">
+              <input
+                type="radio"
+                name="testimonial-language"
+                value={lang.value}
+                checked={language === lang.value}
+                onChange={() => setLanguage(lang.value)}
+                className="w-4 h-4 accent-dash-action"
+              />
+              {lang.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       {/* ── Mission — toujours modifiable ── */}
       <div className="flex flex-col gap-1">

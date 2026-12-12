@@ -4,6 +4,10 @@
 import prisma from '../config/db.js'
 import { deriveTagsFromOdds } from '../utils/odds.js'
 import { toRattachement, rattachementWhere } from '../utils/rattachement.js'
+import { englishFields, contentLanguage } from '../utils/translation.js'
+
+// Version anglaise (tâche 135) : champs facultatifs, absents = inchangés, vides = repli sur le français
+const FIELD_ACTION_EN_FIELDS = ['title_en', 'description_en', 'content_en']
 
 // ── GET (PUBLIC) — liste ─────────────────────────────────────────────────
 // country = pays où l'action a été réalisée ; rattachement = page pays /france ou /suisse (172E)
@@ -93,6 +97,7 @@ export const create = async (data) => {
       content: data.content,
       image_url: data.image_url || null,
       rattachement: toRattachement(data.rattachement),
+      ...englishFields(data, FIELD_ACTION_EN_FIELDS),
       tags:      { create: tags.map(tag => ({ tag })) },
       odds:      { create: (data.odds || []).map(n => ({ odd_number: n })) },
       countries: { create: (data.countries || []).map(c => ({ country: c })) },
@@ -115,6 +120,7 @@ export const update = async (id, data) => {
       image_url: data.image_url,
       // Absent de la requête → inchangé (undefined est ignoré par Prisma)
       rattachement: 'rattachement' in data ? toRattachement(data.rattachement) : undefined,
+      ...englishFields(data, FIELD_ACTION_EN_FIELDS),
       tags: {
         deleteMany: {},
         create: tags.map(tag => ({ tag })),
@@ -142,6 +148,8 @@ export const updateGallery = async (id, images) => {
       file_url: img.file_url,
       file_type: 'image',
       label: img.label || null,
+      label_en: englishFields(img, ['label_en']).label_en ?? null,
+      lang: contentLanguage(img.lang),
       display_order: i,
     })),
   })

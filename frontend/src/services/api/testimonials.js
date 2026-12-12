@@ -1,7 +1,7 @@
 // services/api/testimonials.js
 // Témoignages — lecture publique, soumission visiteur, modération admin.
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -10,7 +10,7 @@ import { API_URL, authFetch } from './client.js'
 
 // Récupère tous les témoignages validés
 export const fetchTestimonials = async () => {
-  const response = await fetch(`${API_URL}/testimonials`)
+  const response = await publicFetch(`${API_URL}/testimonials`)
   if (!response.ok) throw new Error("Impossible de charger les témoignages. Vérifiez votre connexion ou réessayez.")
   return await response.json()
 }

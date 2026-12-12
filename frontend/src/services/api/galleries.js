@@ -1,7 +1,7 @@
 // services/api/galleries.js
 // Galeries par type (Groupe jeunes, Congé de solidarité) — lecture publique + gestion admin.
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -11,7 +11,7 @@ import { API_URL, authFetch } from './client.js'
 
 // Récupère la galerie publique d'un type (Groupe jeunes ou Congé de solidarité)
 export const fetchTypeGallery = async (type) => {
-  const response = await fetch(`${API_URL}/gallery/${type}`)
+  const response = await publicFetch(`${API_URL}/gallery/${type}`)
   if (!response.ok) throw new Error("Impossible de charger la galerie.")
   const data = await response.json()
   return data.media

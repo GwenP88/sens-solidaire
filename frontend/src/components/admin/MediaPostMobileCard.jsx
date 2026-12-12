@@ -1,8 +1,9 @@
 // MediaPostMobileCard.jsx
-// Carte d'une publication dans la liste du dashboard sur téléphone : photo, titre, date, thème, statut, actions.
+// Carte d'une publication dans la liste du dashboard sur téléphone : photo, titre, date, thème, statut, version anglaise, actions.
 
 import { IconDelete, IconEdit, IconPause, IconPublish } from '../../utils/icons'
 import RattachementBadge from './RattachementBadge'
+import TranslationBadge from './TranslationBadge'
 import { formatMonthYear } from '../../utils/dates'
 
 const PLACEHOLDER = '/images/placeholders/placeholder-photo.webp'
@@ -30,6 +31,9 @@ function MediaPostMobileCard({ post, onEdit, onTogglePause, onHardDelete }) {
               {post.is_active ? 'Actif' : 'Inactif'}
             </span>
             <RattachementBadge value={post.rattachement} />
+            <span className="flex items-center gap-1 text-xs text-dash-legend">
+              Anglais : <TranslationBadge translated={post.translated} />
+            </span>
             {post.show_homepage && <span className="text-xs text-dash-legend">Sur l'accueil</span>}
           </div>
         </div>

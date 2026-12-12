@@ -14,6 +14,7 @@ import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 import RattachementBadge from '../../components/admin/RattachementBadge'
+import { ENGLISH_VERSION_COLUMN } from '../../components/admin/englishVersionColumn'
 import { formatMonthYear } from '../../utils/dates'
 
 
@@ -34,6 +35,7 @@ const COLUMNS = [
     hideOnMobile: true,
     render: (row) => <RattachementBadge value={row.rattachement} />,
   },
+  ENGLISH_VERSION_COLUMN,
   {
     key: 'show_homepage',
     label: 'Accueil',

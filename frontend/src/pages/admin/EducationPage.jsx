@@ -16,6 +16,7 @@ import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 import RattachementBadge from '../../components/admin/RattachementBadge'
+import { ENGLISH_VERSION_COLUMN } from '../../components/admin/englishVersionColumn'
 import { FILTERS_EDUCATION_PUBLIC } from '../../utils/filters'
 
 // ── Badges ──────────────────────────────────────────────────────────────────
@@ -138,6 +139,7 @@ function EducationPage() {
     { key: 'title', label: 'Titre' },
     { key: 'items', label: 'Cartes', hideOnMobile: true, render: (row) => row.items.length },
     { key: 'rattachement', label: 'Pays concerné', hideOnMobile: true, render: (row) => <RattachementBadge value={row.rattachement} /> },
+    ENGLISH_VERSION_COLUMN,
     { key: 'is_active', label: 'Statut', render: (row) => <StatusBadge active={row.is_active} /> },
   ]
 
@@ -145,6 +147,7 @@ function EducationPage() {
     { key: 'title', label: 'Titre' },
     { key: 'section', label: 'Section', hideOnMobile: true, render: (row) => row.section?.title || <span className="text-dash-warning">Aucune (non affichée)</span> },
     { key: 'public', label: 'Public', hideOnMobile: true, render: (row) => formatPublic(row.public) },
+    ENGLISH_VERSION_COLUMN,
     { key: 'is_active', label: 'Statut', render: (row) => <StatusBadge active={row.is_active} /> },
   ]
 

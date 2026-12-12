@@ -60,6 +60,23 @@ model Mission {
   pricing           MissionPricing[]
   testimonials      Testimonial[]
   missionReports    MissionReport[] 
+  // Version anglaise (tâche 135) : vide = repli sur le français
+  title_en             String?
+  short_description_en String?
+  description_en       String?
+  volunteer_role_en    String?
+  programme_en         String?
+  included_en          String?
+  not_include_en       String?
+  how_to_go_en         String?
+  admin_info_en        String?
+  health_info_en       String?
+  role_france_en       String?
+  role_etranger_en     String?
+  competences_en       String?
+  duration_label_en    String?
+  photo_hero_alt_en    String?
+  photo_section_alt_en String?
 }
 
 // ─────────────────────────────────────────
@@ -75,6 +92,8 @@ model MissionPricing {
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
   mission        Mission  @relation(fields: [mission_id], references: [id])
+  // Version anglaise (tâche 135) : vide = repli sur le français
+  duration_label_en String?
 }
 
 // ─────────────────────────────────────────
@@ -98,6 +117,10 @@ model Location {
   missions        Mission[]           // ← remplace mission_id + mission
   delegation_id   Int?
   delegation      Delegation? @relation(fields: [delegation_id], references: [id])
+  // Version anglaise (tâche 135) : vide = repli sur le français
+  description_en String?
+  mission_ss_en  String?
+  image_alt_en   String?
 }
 
 // ─────────────────────────────────────────
@@ -119,6 +142,7 @@ model Testimonial {
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
   mission       Mission? @relation(fields: [mission_id], references: [id])
+  language      String   @default("fr") // langue d'origine du témoignage, jamais traduit (tâche 135)
 }
 
 // ─────────────────────────────────────────
@@ -137,6 +161,8 @@ model MissionReport {
   is_active   Boolean  @default(true)
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
+  // Langue dans laquelle le volontaire a écrit son rapport : jamais traduit (tâche 135)
+  language    String   @default("fr")
 }
 
 // ─────────────────────────────────────────
@@ -168,6 +194,10 @@ model Media {
   force_display Boolean  @default(false)
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
+  // Version anglaise (tâche 135) : vide = repli sur le français
+  label_en String?
+  lang          String   @default("fr") // langue d'un document : "en" = PDF anglais (tâche 135)
+  file_url_en   String?  // bouton Éducation : document anglais facultatif (vide = document français)
 }
 
 // ─────────────────────────────────────────
@@ -190,6 +220,10 @@ model FieldAction {
   // Relations
   tags        FieldActionTag[]
   odds        FieldActionODD[]
+  // Version anglaise (tâche 135) : vide = repli sur le français
+  title_en       String?
+  description_en String?
+  content_en     String?
 }
 
 // ─────────────────────────────────────────
@@ -245,6 +279,10 @@ model MediaPost {
   is_active    Boolean  @default(true)
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
+  // Version anglaise (tâche 135) : vide = repli sur le français
+  title_en   String?
+  content_en String?
+  external_url_en String? // document ou lien anglais facultatif (vide = celui en français)
 }
 
 // ─────────────────────────────────────────
@@ -272,6 +310,13 @@ model EducationSection {
   updated_at    DateTime @updatedAt
 
   items         EducationItem[]    // les cards (ateliers…)
+  // Version anglaise (tâche 135) : vide = repli sur le français
+  eyebrow_en      String?
+  title_en        String?
+  content_en      String?
+  price_eur_en    String?
+  price_chf_en    String?
+  price_detail_en String?
 }
 
 // ─────────────────────────────────────────
@@ -293,6 +338,12 @@ model EducationItem {
   is_active    Boolean  @default(true)
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
+  // Version anglaise (tâche 135) : vide = repli sur le français
+  type_en        String?
+  title_en       String?
+  description_en String?
+  content_en     String?
+  external_url_en String? // fiche PDF anglaise facultative (vide = fiche française)
 }
 
 // ─────────────────────────────────────────
@@ -306,6 +357,8 @@ model ActivityReport {
   is_active  Boolean  @default(true)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+  // Version anglaise (tâche 135) : vide = repli sur le français
+  url_en String?
 }
 
 // ─────────────────────────────────────────
@@ -322,6 +375,9 @@ model TeamMember {
   is_active     Boolean  @default(true)
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
+  // Version anglaise (tâche 135) : vide = repli sur le français
+  role_en        String?
+  description_en String?
 }
 
 // ─────────────────────────────────────────

@@ -13,6 +13,7 @@ import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
 import { FormErrorBanner, FormSection, Field, FormActionBar } from '../../components/admin/FormElements'
 import RattachementField from '../../components/admin/RattachementField'
+import EnglishVersionSection from '../../components/admin/EnglishVersionSection'
 import { ODDS } from '../../utils/odds'
 
 // Même mapping que côté public/backend — juste pour l'aperçu en direct.
@@ -62,6 +63,19 @@ const splitDescriptionContent = (fullText, maxLength = H2_MAX_LENGTH) => {
   return { description: truncateAtSentence(fullText, maxLength), content: fullText }
 }
 
+// Reconstitue le texte unique (description + --- + contenu) à partir des 2 champs enregistrés
+const joinDescriptionContent = (description, content) => (
+  content && content !== description
+    ? `${description || ''}${CUT_MARKER}${content}`
+    : (description || content || '')
+)
+
+// Longueur du passage avant le repère --- (null s'il n'y a pas de repère)
+const introLengthOf = (text) => {
+  const index = text.indexOf(CUT_MARKER)
+  return index !== -1 ? text.slice(0, index).trim().length : null
+}
+
 const EMPTY_FORM = {
   title: '',
   descriptionRaw: '', // textarea unique — scindé en description/content à l'enregistrement
@@ -69,7 +83,19 @@ const EMPTY_FORM = {
   odds: [],
   photos: [], // [{ file_url, label, is_hero }] — 1ère = hero, le reste = galerie
   rattachement: null, // FRANCE | SUISSE | COMMUN — mise en avant auprès des financeurs (172D)
+  // Version anglaise (tâche 135) : même découpage par --- que le texte français
+  title_en: '',
+  descriptionRaw_en: '',
 }
+
+// Champs du bloc « Version anglaise »
+const ENGLISH_FIELDS = [
+  { name: 'title_en', source: 'title', label: 'Titre du projet (anglais)' },
+  {
+    name: 'descriptionRaw_en', source: 'descriptionRaw', label: 'Description du projet (anglais)', multiline: true, rows: 10,
+    hint: "Comme pour le français : ajoutez --- après le texte d'introduction (150 caractères maximum).",
+  },
+]
 
 // Slug technique, jamais affiché — même principe que Lieux/Missions
 const slugify = (text) =>
@@ -78,6 +104,13 @@ const slugify = (text) =>
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
+
+// Champs anglais envoyés avec le français : vide = le site anglais affiche le texte français
+const englishPayload = ({ title_en, descriptionRaw_en }) => {
+  if (!descriptionRaw_en.trim()) return { title_en, description_en: '', content_en: '' }
+  const { description, content } = splitDescriptionContent(descriptionRaw_en)
+  return { title_en, description_en: description, content_en: content }
+}
 
 function FieldActionFormPage() {
   const { id } = useParams()
@@ -104,13 +137,11 @@ function FieldActionFormPage() {
         const action = await fetchAdminFieldActionById(id)
         // Reconstitue le textarea unique à partir des 2 champs existants,
         // pour que le marqueur --- soit de nouveau modifiable ensemble.
-        const descriptionRaw = action.content && action.content !== action.description
-          ? `${action.description}${CUT_MARKER}${action.content}`
-          : (action.description || action.content || '')
+        const descriptionRaw = joinDescriptionContent(action.description, action.content)
 
         const photos = [
           ...(action.image_url ? [{ file_url: action.image_url, label: '', is_hero: true }] : []),
-          ...(action.gallery || []).map(m => ({ file_url: m.file_url, label: m.label || '', is_hero: false })),
+          ...(action.gallery || []).map(m => ({ file_url: m.file_url, label: m.label || '', label_en: m.label_en || '', is_hero: false })),
         ]
 
         setFormData({
@@ -120,6 +151,8 @@ function FieldActionFormPage() {
           odds: action.odds.map(o => o.odd_number),
           photos,
           rattachement: action.rattachement,
+          title_en: action.title_en || '',
+          descriptionRaw_en: joinDescriptionContent(action.description_en, action.content_en),
         })
       } catch (err) {
         console.error('Erreur chargement :', err)
@@ -158,9 +191,10 @@ function FieldActionFormPage() {
   const { description: previewH2, content: previewContent } = splitDescriptionContent(formData.descriptionRaw || '')
 
   // Repère --- trop loin : le texte entre la coupure et le repère serait perdu
-  const markerIndex = formData.descriptionRaw.indexOf(CUT_MARKER)
-  const introLength = markerIndex !== -1 ? formData.descriptionRaw.slice(0, markerIndex).trim().length : null
+  const introLength = introLengthOf(formData.descriptionRaw)
   const isMarkerTooFar = introLength !== null && introLength > H2_MAX_LENGTH
+  const introLengthEn = introLengthOf(formData.descriptionRaw_en)
+  const isMarkerTooFarEn = introLengthEn !== null && introLengthEn > H2_MAX_LENGTH
   const previewTags = [...new Set(formData.odds.map(n => ODD_TO_CATEGORY_PREVIEW[n]).filter(Boolean))]
 
   const validate = () => {
@@ -186,6 +220,11 @@ function FieldActionFormPage() {
       failValidation(validationErrors)
       return
     }
+    // Version anglaise : même règle que le français, sinon une partie du texte serait perdue
+    if (isMarkerTooFarEn) {
+      showFormError(`Version anglaise : le passage avant --- fait ${introLengthEn} caractères (maximum ${H2_MAX_LENGTH}). Placez le repère plus tôt.`)
+      return
+    }
 
     setSubmitting(true)
 
@@ -203,6 +242,7 @@ function FieldActionFormPage() {
         image_url: heroPhoto ? heroPhoto.file_url : null,
         slug: slugify(formData.title),
         rattachement: formData.rattachement,
+        ...englishPayload(formData),
       }
 
       let actionId
@@ -215,7 +255,7 @@ function FieldActionFormPage() {
         actionId = created.id
       }
 
-      const images = galleryPhotos.map(p => ({ file_url: p.file_url, label: p.label || null }))
+      const images = galleryPhotos.map(p => ({ file_url: p.file_url, label: p.label || null, label_en: p.label_en || null }))
       await updateFieldActionMedia(actionId, images)
 
       navigate('/admin/actions-terrain')
@@ -354,6 +394,7 @@ function FieldActionFormPage() {
             maxFiles={15}
             imageType="gallery"
             showLabel={true}
+            showLabelEn={true}
             showHeroSelector={true}
             layout="grid"
           />
@@ -411,6 +452,8 @@ function FieldActionFormPage() {
             error={fieldErrors.rattachement}
           />
         </FormSection>
+
+        <EnglishVersionSection fields={ENGLISH_FIELDS} values={formData} onChange={handleChange} />
 
         <FormActionBar
           onCancel={() => navigate('/admin/actions-terrain')}

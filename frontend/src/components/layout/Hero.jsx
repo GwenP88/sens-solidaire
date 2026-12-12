@@ -4,7 +4,11 @@
 // ── Composants UI
 import Button from '../ui/Button'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/home.js (hero)
+import useTranslation from '../../i18n/useTranslation'
+
 function Hero() {
+  const { t } = useTranslation()
   return (
     <section className="relative w-full h-screen flex items-end" style={{ backgroundImage: `url(/images/design/hero/hero-home.webp)`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Overlay sombre */}
@@ -20,17 +24,17 @@ function Hero() {
 
         {/* Titre */}
         <h1 className="h1-style text-surface">
-          Une expérience unique de volontariat international
+          {t('page.home.hero.title')}
         </h1>
 
         {/* Accroche */}
         <p className="text-lead text-surface">
-          Nous sommes une association d'intérêt général composée de professionnels qualifiés et diplomés qui agissent pour la préservation de l'environnement et le développement territorial à travers des actions de solidarité internationale.
+          {t('page.home.hero.lead')}
         </p>
 
         {/* Boutons CTA */}
         <div className="flex gap-sm">
-          <Button to="/missions" label="Partir en mission →" variant="primary" />
+          <Button to="/missions" label={t('page.home.hero.cta')} variant="primary" />
         </div>
 
       </div>

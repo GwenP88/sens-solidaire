@@ -1,7 +1,7 @@
 // services/api/mediaPosts.js
 // Médias et actualités — lecture publique + CRUD admin.
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -11,14 +11,14 @@ import { API_URL, authFetch } from './client.js'
 // Récupère tous les articles publiés, ou ceux d'une page pays (rattachement : 'FRANCE' | 'SUISSE', tâche 172E)
 export const fetchMediaPosts = async (rattachement = null) => {
   const query = rattachement ? `?rattachement=${encodeURIComponent(rattachement)}` : ''
-  const response = await fetch(`${API_URL}/media-posts${query}`)
+  const response = await publicFetch(`${API_URL}/media-posts${query}`)
   if (!response.ok) throw new Error("Impossible de charger les médias et actualités. Vérifiez votre connexion ou réessayez.")
   return await response.json()
 }
 
 // Récupère un article complet par son slug
 export const fetchMediaPostBySlug = async (slug) => {
-  const response = await fetch(`${API_URL}/media-posts/${slug}`)
+  const response = await publicFetch(`${API_URL}/media-posts/${slug}`)
   if (!response.ok) throw new Error(`Article introuvable (slug : ${slug})`)
   return await response.json()
 }
@@ -28,7 +28,7 @@ export const fetchMediaPostBySlug = async (slug) => {
 // ── MÉDIAS & ACTUALITÉS (ADMIN) ─────────────────────────────────────────────
 
 export const fetchMediaPostThemes = async () => {
-  const response = await fetch(`${API_URL}/media-posts/themes`)
+  const response = await publicFetch(`${API_URL}/media-posts/themes`)
   if (!response.ok) throw new Error("Impossible de charger les thèmes.")
   return await response.json()
 }

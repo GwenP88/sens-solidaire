@@ -12,7 +12,7 @@ import AdminFileUpload from './AdminFileUpload'
 const MAX_PHOTOS = 15
 
 // Photo au format de l'API
-const toApiImage = (p) => ({ file_url: p.file_url, label: p.label || null })
+const toApiImage = (p) => ({ file_url: p.file_url, label: p.label || null, label_en: p.label_en || null })
 
 const selectClass = 'border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-dash-action/30'
 
@@ -48,7 +48,7 @@ function EducationGalleryEditor({ domaineSelect }) {
     fetchAdminEducationSectionById(sectionId)
       .then(section => {
         if (cancelled) return
-        setPhotos((section.images || []).map(m => ({ file_url: m.file_url, label: m.label || '' })))
+        setPhotos((section.images || []).map(m => ({ file_url: m.file_url, label: m.label || '', label_en: m.label_en || '' })))
         setLoadedFor(sectionId)
         setMessage(null)
       })
@@ -115,6 +115,7 @@ function EducationGalleryEditor({ domaineSelect }) {
                 maxFiles={MAX_PHOTOS}
                 imageType="gallery"
                 showLabel={true}
+                showLabelEn={true}
                 layout="grid"
                 gridCols="md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" // 2 colonnes dès 768px, 3 dès 1024px, 4 dès 1440px
                 helperText={`Formats : JPG, JPEG, PNG, WEBP, AVIF, SVG. ${MAX_PHOTOS} photos au maximum. Elles s'affichent dans le carrousel « En images » sous la section.`}

@@ -1,7 +1,7 @@
 // services/api/missionReports.js
 // Rapports de mission — lecture publique + CRUD admin.
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -11,7 +11,7 @@ import { API_URL, authFetch } from './client.js'
 // Récupère les rapports de mission, filtrables (ex: par pays)
 export const fetchMissionReports = async (filters = {}) => {
   const params = new URLSearchParams(filters)
-  const response = await fetch(`${API_URL}/mission-reports?${params}`)
+  const response = await publicFetch(`${API_URL}/mission-reports?${params}`)
   if (!response.ok) throw new Error("Impossible de charger les rapports de mission. Vérifiez votre connexion ou réessayez.")
   return await response.json()
 }

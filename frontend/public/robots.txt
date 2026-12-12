@@ -5,3 +5,6 @@ Allow: /
 
 # L'espace d'administration ne doit pas apparaître dans les résultats de recherche
 Disallow: /admin
+
+# Plan du site : pages françaises et anglaises, contenus publiés (produit par le backend)
+Sitemap: https://www.sensolidaire.org/sitemap.xml

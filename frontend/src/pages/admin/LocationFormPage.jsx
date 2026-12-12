@@ -14,6 +14,7 @@ import {
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
 import { FormErrorBanner, FormSection, Field, TextareaField, FormActionBar } from '../../components/admin/FormElements'
+import EnglishVersionSection from '../../components/admin/EnglishVersionSection'
 
 const EMPTY_FORM = {
   name: '',
@@ -22,9 +23,18 @@ const EMPTY_FORM = {
   mission_ss: '', // "mission de Sens Solidaires" — facultatif
   map_url: '',
   website_url: '',
-  photos: [], // [{ file_url, label, is_hero }]
+  photos: [], // [{ file_url, label, label_en, is_hero }] — label_en de la photo principale = image_alt_en
   mission_ids: [],
+  // Version anglaise (tâche 135)
+  description_en: '',
+  mission_ss_en: '',
 }
+
+// Champs du bloc « Version anglaise » (les légendes anglaises se saisissent sous chaque photo)
+const ENGLISH_FIELDS = [
+  { name: 'description_en', source: 'description', label: 'Présentation du lieu partenaire (anglais)', multiline: true, rows: 5 },
+  { name: 'mission_ss_en', source: 'mission_ss', label: 'Actions de Sens Solidaires sur place (anglais)', multiline: true, rows: 4 },
+]
 
 // Slug technique, jamais affiché — même principe que pour les cartes pays Service Civique
 const slugify = (text) =>
@@ -68,8 +78,8 @@ function LocationFormPage() {
         const location = await fetchAdminLocationById(id)
 
         const photos = [
-          ...(location.image_url ? [{ file_url: location.image_url, label: location.image_alt || '', is_hero: true }] : []),
-          ...(location.gallery || []).map(m => ({ file_url: m.file_url, label: m.label || '', is_hero: false })),
+          ...(location.image_url ? [{ file_url: location.image_url, label: location.image_alt || '', label_en: location.image_alt_en || '', is_hero: true }] : []),
+          ...(location.gallery || []).map(m => ({ file_url: m.file_url, label: m.label || '', label_en: m.label_en || '', is_hero: false })),
         ]
 
         if (location.delegation) {
@@ -87,6 +97,8 @@ function LocationFormPage() {
           website_url: location.website_url || '',
           photos,
           mission_ids: (location.missions || []).map(m => m.id),
+          description_en: location.description_en || '',
+          mission_ss_en: location.mission_ss_en || '',
         })
       } catch (err) {
         console.error('Erreur chargement :', err)
@@ -132,8 +144,6 @@ function LocationFormPage() {
 
     setSubmitting(true)
 
-    setSubmitting(true)
-
     try {
       // Délégation — créée/modifiée AVANT le lieu, pour avoir son id à rattacher
       let finalDelegationId = delegationId
@@ -164,6 +174,9 @@ function LocationFormPage() {
         website_url: formData.website_url,
         image_url: heroPhoto.file_url,
         image_alt: heroPhoto.label || null,
+        image_alt_en: heroPhoto.label_en || null,
+        description_en: formData.description_en,
+        mission_ss_en: formData.mission_ss_en,
         mission_ids: formData.mission_ids,
         delegation_id: finalDelegationId,
         slug: `${slugify(formData.name)}-${slugify(formData.country)}`,
@@ -179,7 +192,7 @@ function LocationFormPage() {
         locationId = created.id
       }
 
-      const images = galleryPhotos.map(p => ({ file_url: p.file_url, label: p.label || null }))
+      const images = galleryPhotos.map(p => ({ file_url: p.file_url, label: p.label || null, label_en: p.label_en || null }))
       await updateLocationMedia(locationId, images)
 
       navigate('/admin/lieux')
@@ -262,7 +275,7 @@ function LocationFormPage() {
 
         <FormSection
           title={<>Photos <span className="text-red-500">*</span></>}
-          description="Ajoutez les photos du lieu. Sélectionnez celle qui sera utilisée comme image principale de la fiche ; les autres seront affichées dans la galerie."
+          description="Ajoutez les photos du lieu. Sélectionnez celle qui sera utilisée comme image principale de la fiche ; les autres seront affichées dans la galerie. La légende anglaise de chaque photo est facultative."
         >
           <AdminFileUpload
             value={formData.photos}
@@ -272,6 +285,7 @@ function LocationFormPage() {
             maxFiles={15}
             imageType="gallery"
             showLabel={true}
+            showLabelEn={true}
             showHeroSelector={true}
             layout="grid"
             allowReorder={false}
@@ -380,6 +394,8 @@ function LocationFormPage() {
             </div>
           )}
         </FormSection>
+
+        <EnglishVersionSection fields={ENGLISH_FIELDS} values={formData} onChange={handleChange} />
 
         <FormActionBar
           onCancel={() => navigate('/admin/lieux')}

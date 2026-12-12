@@ -12,32 +12,35 @@ import 'swiper/css'
 
 // ── Hook
 import useCountUp from '../../hooks/useCountUp'
+import useTranslation from '../../i18n/useTranslation'
 
 // ── Données statiques — chiffres clés (mis à jour manuellement)
 // value : valeur numérique cible pour l'animation
 // suffix : texte affiché après le chiffre animé
+// labelKey : clé du libellé dans i18n/fr.js et en.js (tâche 135)
 const STATS = [
-  { value: 120, suffix: '+', label: "Actions réalisées" },
-  { value: 10000, suffix: '+', label: "Bénéficiaires" },
-  { value: 20, suffix: '+', label: "Ans d'expérience" },
-  { value: 12000, suffix: '+', label: "Jeunes sensibilisés" },
-  { value: 1800, suffix: '+', label: "Arbres plantés" },
+  { value: 120, suffix: '+', labelKey: 'stats.actions' },
+  { value: 10000, suffix: '+', labelKey: 'stats.beneficiaries' },
+  { value: 20, suffix: '+', labelKey: 'stats.years' },
+  { value: 12000, suffix: '+', labelKey: 'stats.youth' },
+  { value: 1800, suffix: '+', labelKey: 'stats.trees' },
 ]
 
 // ── Composant individuel pour chaque stat — gère son propre ref et animation
 function StatItem({ stat, animate }) {
   const ref = useRef(null)
   const count = useCountUp(stat.value, 2200, animate ? ref : null)
+  const { t, locale } = useTranslation()
 
-  // ── Format avec séparateur de milliers
+  // ── Format avec séparateur de milliers de la langue (« 10 000 » en français, « 10,000 » en anglais)
   const formatted = animate
-    ? count.toLocaleString('fr-FR') + stat.suffix
-    : stat.value.toLocaleString('fr-FR') + stat.suffix
+    ? count.toLocaleString(locale) + stat.suffix
+    : stat.value.toLocaleString(locale) + stat.suffix
 
   return (
     <div ref={ref} className="flex flex-col items-center text-center">
       <p className="text-stat text-surface">{formatted}</p>
-      <p className="text-label text-surface-dark">{stat.label}</p>
+      <p className="text-label text-surface-dark">{t(stat.labelKey)}</p>
     </div>
   )
 }
@@ -62,7 +65,7 @@ function StatsBar() {
           style={{ height: 'auto' }}
         >
           {STATS.map(stat => (
-            <SwiperSlide key={stat.label}>
+            <SwiperSlide key={stat.labelKey}>
               <StatItem stat={stat} animate={false} />
             </SwiperSlide>
           ))}
@@ -72,7 +75,7 @@ function StatsBar() {
       {/* ── Desktop 1024+ — ligne horizontale avec animation count-up ── */}
       <div className="hidden lg:flex justify-around items-center">
         {STATS.map((stat, i) => (
-          <React.Fragment key={stat.label}>
+          <React.Fragment key={stat.labelKey}>
             <StatItem stat={stat} animate={true} />
             {i < STATS.length - 1 && (
               <div className="w-px h-12 bg-surface/20" />

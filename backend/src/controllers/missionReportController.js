@@ -15,6 +15,8 @@ const validateMissionReport = (body, { partial = false } = {}) => {
     if (!isValidYear(body.annee)) return "Indiquez une année valide, par exemple 2025."
   }
   if (isChecked('pdf_url') && !isFilled(body.pdf_url)) return "Ajoutez le rapport au format PDF."
+  // Langue d'origine du rapport : facultative (français par défaut), sinon français ou anglais
+  if ('language' in body && !['fr', 'en'].includes(body.language)) return "Choisissez la langue du rapport : français ou anglais."
   return null
 }
 

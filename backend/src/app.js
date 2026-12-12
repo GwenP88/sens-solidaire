@@ -28,6 +28,7 @@ import partnerRouter from "./routes/partnerRoutes.js"
 import locationRouter from "./routes/locationRoutes.js"
 import uploadRoutes from "./routes/uploadRoutes.js"
 import galleryRouter from "./routes/galleryRoutes.js"
+import sitemapRouter from "./routes/sitemapRoutes.js"
 
 // ── ROUTES ADMIN (protégées) ─────────────────────────────────────────────────
 // Endpoints réservés au dashboard — chaque routeur vérifie le JWT en interne.
@@ -46,9 +47,11 @@ import adminMissionReportRoutes from "./routes/adminMissionReportRoutes.js"
 import adminFieldActionRoutes from "./routes/adminFieldActionRoutes.js"
 import adminEducationSectionRoutes from "./routes/adminEducationSectionRoutes.js"
 import adminEducationItemRoutes from "./routes/adminEducationItemRoutes.js"
+import adminTranslationRoutes from "./routes/adminTranslationRoutes.js"
 import { prismaErrorToHttp } from "./utils/prismaErrors.js"
 import { buildErrorResponse } from "./utils/errorResponse.js"
 import { UPLOADS_ROOT } from "./services/storageService.js"
+import { localizeResponse, markTranslated } from "./middlewares/localizeMiddleware.js"
 
 
 // ── INITIALISATION EXPRESS ───────────────────────────────────────────────────
@@ -94,6 +97,11 @@ app.use(express.json())
 // Ex: /uploads/images/photo.jpg — même dossier que celui où storageService.js écrit
 app.use('/uploads', express.static(UPLOADS_ROOT))
 
+// Version anglaise des contenus (tâche 135) : site public dans la langue demandée (?lang=en),
+// dashboard avec les deux langues et l'indication « version anglaise complète ».
+app.use('/api', (req, res, next) =>
+  req.path.startsWith('/admin/') ? markTranslated(req, res, next) : localizeResponse(req, res, next))
+
 
 // ── ROUTE DE SANTÉ ────────────────────────────────────────────────────────────
 // Utilisée par Docker healthcheck et les outils de monitoring
@@ -124,6 +132,10 @@ app.use('/api/locations', locationRouter)
 app.use('/api/upload', uploadRoutes)
 app.use('/api/gallery', galleryRouter)
 
+// Plan du site pour les moteurs de recherche : à la racine (hors /api), adresse annoncée dans robots.txt.
+// En production, le serveur web transmet /sitemap.xml au backend (deploy/nginx/site.conf).
+app.use('/sitemap.xml', sitemapRouter)
+
 
 // ── ROUTES ADMIN (protégées) ──────────────────────────────────────────────────
 // Montées derrière authMiddleware (vérifié dans chaque routeur, pas ici).
@@ -142,6 +154,7 @@ app.use('/api/admin/mission-reports', adminMissionReportRoutes)
 app.use('/api/admin/field-actions', adminFieldActionRoutes)
 app.use('/api/admin/education-sections', adminEducationSectionRoutes)
 app.use('/api/admin/education-items', adminEducationItemRoutes)
+app.use('/api/admin/translate', adminTranslationRoutes)
 
 
 // ── ROUTE NON TROUVÉE (404) ───────────────────────────────────────────────────

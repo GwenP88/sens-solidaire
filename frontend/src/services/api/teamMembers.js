@@ -1,7 +1,7 @@
 // services/api/teamMembers.js
 // Membres de l'équipe — lecture publique + CRUD admin.
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -13,7 +13,7 @@ export const fetchTeamMembers = async (category = null, limit = null) => {
   const params = new URLSearchParams()
   if (category) params.append('category', category)
   if (limit) params.append('limit', limit)
-  const response = await fetch(`${API_URL}/team-members?${params}`)
+  const response = await publicFetch(`${API_URL}/team-members?${params}`)
   if (!response.ok) throw new Error("Impossible de charger les membres de l'équipe. Vérifiez votre connexion ou réessayez.")
   return await response.json()
 }

@@ -60,3 +60,29 @@ it("deux rapports pour la même année → 409", async () => {
 
   await cleanup()
 })
+
+// ── PDF anglais facultatif (tâche 135) ──
+it("PDF anglais : enregistré, utilisé avec ?lang=en, conservé si non envoyé, vidé → PDF français", async () => {
+  const token = await loginAsAdmin()
+  const auth = { Authorization: `Bearer ${token}` }
+  const PDF_EN = `/uploads/documents/${TEST_MARKER}-activity-report.pdf`
+
+  const created = await request(app).post("/api/admin/activity-reports").set(auth).send({ annee: freeYear, url: PDF, url_en: PDF_EN })
+  expect(created.status).toBe(201)
+  expect(created.body.report.url_en).toBe(PDF_EN)
+  const id = created.body.report.id
+
+  const find = (body) => body.find(r => r.id === id)
+  expect(find((await request(app).get("/api/activity-reports?lang=en")).body).url).toBe(PDF_EN)
+  expect(find((await request(app).get("/api/activity-reports")).body).url).toBe(PDF)
+
+  const partial = await request(app).patch(`/api/admin/activity-reports/${id}`).set(auth).send({ annee: freeYear })
+  expect(partial.body.report.url_en).toBe(PDF_EN)
+
+  const emptied = await request(app).patch(`/api/admin/activity-reports/${id}`).set(auth).send({ url_en: "" })
+  expect(emptied.status).toBe(200)
+  expect(emptied.body.report.url_en).toBeNull()
+  expect(find((await request(app).get("/api/activity-reports?lang=en")).body).url).toBe(PDF)
+
+  await cleanup()
+})

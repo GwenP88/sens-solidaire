@@ -23,18 +23,23 @@ import DelegationCard from '../components/team/DelegationCard'
 // ── Référencement
 import useSEO from '../hooks/useSEO'
 
-// ── Sections de l'AnchorNav
+// ── Langue (tâche 135) : textes dans i18n/pages/team.js
+import useTranslation from '../i18n/useTranslation'
+import { countryLabel } from '../utils/countryLabel'
+
+// ── Sections de l'AnchorNav : libellés dans i18n/pages/team.js (anchors.<key>), identifiants inchangés
 const ANCHOR_SECTIONS = [
-  { label: "Direction",                id: "direction"   },
-  { label: "Bureau",                   id: "bureau"      },
-  { label: "Conseil d'administration", id: "ca"          },
-  { label: "Également à nos côtés",    id: "egalement"   },
-  { label: "Délégations",              id: "delegations" },
+  { key: 'direction',   id: 'direction'   },
+  { key: 'board',       id: 'bureau'      },
+  { key: 'council',     id: 'ca'          },
+  { key: 'alsoWithUs',  id: 'egalement'   },
+  { key: 'delegations', id: 'delegations' },
 ]
 
 function Equipe() {
+  const { t, lang } = useTranslation()
   // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
-  useSEO({ title: 'Notre équipe', description: "Les bénévoles et professionnels qui font vivre Sens Solidaires, en France, en Suisse et sur le terrain." })
+  useSEO({ title: t('page.team.seoTitle'), description: t('page.team.seoDescription') })
 
   // ── État local — membres par catégorie + délégations
   const [direction, setDirection] = useState([])
@@ -59,15 +64,15 @@ function Equipe() {
       {/* ── Hero immersif ── */}
       <HeroPage
         image="/images/design/hero/hero-missions.webp"
-        title="Notre équipe"
-        subtitle="Des femmes et des hommes engagés, en France et à l'international, pour un monde plus juste et la protection de la biodiversité."
+        title={t('page.team.heroTitle')}
+        subtitle={t('page.team.heroSubtitle')}
       />
 
       {/* ── Navigation par ancre ── */}
-      <AnchorNav sections={ANCHOR_SECTIONS} variant="dark" />
+      <AnchorNav sections={ANCHOR_SECTIONS.map(({ key, id }) => ({ id, label: t(`page.team.anchors.${key}`) }))} variant="dark" />
 
       {/* ── Direction — cards larges, 3 colonnes ── */}
-      <Section title="Direction" id="direction">
+      <Section title={t('page.team.sections.direction')} id="direction">
         <div className="grid-cards-3">
           {direction.map(m => (
             <TeamMemberCard
@@ -83,7 +88,7 @@ function Equipe() {
       </Section>
 
       {/* ── Bureau — cards larges, 3 colonnes, fond inversé ── */}
-      <Section title="Membres du bureau" bg="bg-surface-mid" id="bureau">
+      <Section title={t('page.team.sections.board')} bg="bg-surface-mid" id="bureau">
         <div className="grid-cards-3">
           {bureau.map(m => (
             <TeamMemberCard
@@ -100,7 +105,7 @@ function Equipe() {
       </Section>
 
       {/* ── Conseil d'administration — cards compactes, 4 colonnes ── */}
-      <Section title="Conseil d'administration" id="ca">
+      <Section title={t('page.team.sections.council')} id="ca">
         <div className="grid-cards-4">
           {ca.map(m => (
             <TeamMemberCard
@@ -115,7 +120,7 @@ function Equipe() {
       </Section>
 
       {/* ── Également à nos côtés — cards compactes, 4 colonnes, fond inversé ── */}
-      <Section title="Également à nos côtés" bg="bg-surface-mid" id="egalement">
+      <Section title={t('page.team.sections.alsoWithUs')} bg="bg-surface-mid" id="egalement">
         <div className="grid-cards-4">
           {egalement.map(m => (
             <TeamMemberCard
@@ -131,12 +136,12 @@ function Equipe() {
       </Section>
 
       {/* ── Délégations — cards immersives, 4 colonnes ── */}
-      <Section title="Nos délégations et partenaires terrain" id="delegations">
+      <Section title={t('page.team.sections.delegations')} id="delegations">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-md">
           {delegations.map(d => (
             <DelegationCard
               key={d.id}
-              pays={d.pays}
+              pays={countryLabel(d, lang, 'pays')}
               flag={`https://flagcdn.com/w40/${d.flag_code}.png`}
               image={d.image_url}
               lieu={d.lieu}

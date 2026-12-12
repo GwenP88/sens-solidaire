@@ -11,6 +11,7 @@ import {
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
 import { FormErrorBanner, FormSection, Field, TextareaField, FormActionBar } from '../../components/admin/FormElements'
+import EnglishVersionSection from '../../components/admin/EnglishVersionSection'
 
 const EMPTY_FORM = {
   nom: '',
@@ -18,7 +19,16 @@ const EMPTY_FORM = {
   description: '',
   category: '',
   photo: [], // [{ file_url, label }] — un seul élément max (photo facultative)
+  // Version anglaise (tâche 135) — le nom ne se traduit pas
+  role_en: '',
+  description_en: '',
 }
+
+// Champs du bloc « Version anglaise »
+const ENGLISH_FIELDS = [
+  { name: 'role_en', source: 'role', label: "Rôle dans l'association (anglais)" },
+  { name: 'description_en', source: 'description', label: 'Description (anglais)', multiline: true, rows: 4 },
+]
 
 // Catégories fixes — valeur enregistrée en base / libellé affiché
 const CATEGORIES = [
@@ -49,6 +59,8 @@ function TeamMemberFormPage() {
           description: member.description || '',
           category: member.category || '',
           photo: member.avatar_url ? [{ file_url: member.avatar_url, label: '' }] : [],
+          role_en: member.role_en || '',
+          description_en: member.description_en || '',
         })
       } catch (err) {
         console.error('Erreur chargement :', err)
@@ -88,6 +100,8 @@ function TeamMemberFormPage() {
         description: formData.description || null,
         category: formData.category,
         avatar_url: formData.photo[0]?.file_url || null,
+        role_en: formData.role_en || null,
+        description_en: formData.description_en || null,
       }
 
       if (isEditing) {
@@ -168,6 +182,8 @@ function TeamMemberFormPage() {
           </div>
           {fieldErrors.category && <span className="text-xs text-red-500">{fieldErrors.category}</span>}
         </FormSection>
+
+        <EnglishVersionSection fields={ENGLISH_FIELDS} values={formData} onChange={handleChange} />
 
         <FormActionBar
           onCancel={() => navigate('/admin/a-propos')}

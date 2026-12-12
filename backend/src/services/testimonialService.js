@@ -7,6 +7,7 @@
 // réellement disparaître lorsqu'une personne demande l'effacement.
 
 import prisma from "../config/db.js"
+import { contentLanguage } from "../utils/translation.js"
 
 // ── GET VALIDATED (PUBLIC) ────────────────────────────────────────────────────
 // Récupère tous les témoignages approuvés, avec la mission liée.
@@ -35,6 +36,8 @@ export const submitTestimonial = async (data) => {
       mois:         data.mois || null,
       type:         data.type || null,
       consent_given: data.consent_given === true,
+      // Langue d'origine (tâche 135) : 'en' si envoyé depuis le site anglais, sinon 'fr' ; jamais traduit
+      language:     contentLanguage(data.language),
       status:       "pending",
     },
   })
@@ -131,6 +134,8 @@ export const update = async (id, data) => {
         type: data.type,
         avatar_url: data.avatar_url,
         show_homepage: data.show_homepage,
+        // Langue d'origine : modifiée seulement si envoyée
+        language: data.language !== undefined ? contentLanguage(data.language) : undefined,
       },
     })
   } catch (error) {
@@ -157,6 +162,7 @@ export const adminCreate = async (data) => {
       mois: data.mois || null,
       type: data.type || null,
       avatar_url: data.avatar_url || null,
+      language: contentLanguage(data.language),
       consent_given: true,
       status: "approved",
       show_homepage: data.show_homepage === true,

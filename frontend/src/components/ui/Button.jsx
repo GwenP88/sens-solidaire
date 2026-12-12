@@ -2,8 +2,8 @@
 // Composant réutilisable — trois variants : primary (terracotta), secondary (bleu-vert), light (clair)
 // Rendu selon les props : `to` → lien interne (<Link>), `href` → lien externe (nouvel onglet), sinon <button>.
 
-// ── Router
-import { Link } from 'react-router-dom'
+// ── Router — lien interne avec « /en » ajouté sur les pages anglaises (tâche 135)
+import Link from '../../i18n/LocalizedLink'
 
 // ── Styles par variant — fond, texte, hover, bordure
 const STYLES = {

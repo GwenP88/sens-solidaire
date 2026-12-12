@@ -25,34 +25,35 @@ import { IconHeart, IconGlobe, IconPeople, IconLeaf, IconGuide } from '../utils/
 // ── Référencement
 import useSEO from '../hooks/useSEO'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/about.js
+import useTranslation from '../i18n/useTranslation'
+
 // ── Données statiques — valeurs de l'association (contenu fixe)
+// Titres et descriptions dans i18n/pages/about.js (values.<key>)
 const VALEURS = [
-  { icon: IconHeart, titre: "Solidarité", description: "Placer l'humain au cœur de chaque action." },
-  { icon: IconLeaf, titre: "Respect", description: "Respecter les cultures, les individus et l'environnement." },
-  { icon: IconPeople, titre: "Échange", description: "Créer des ponts entre les peuples par le dialogue et la rencontre." },
-  { icon: IconGuide, titre: "Éducation", description: "Sensibiliser et former les jeunes aux enjeux du monde." },
-  { icon: IconGlobe, titre: "Responsabilité", description: "Agir durablement pour un impact positif et responsable." },
+  { icon: IconHeart, key: 'solidarity' },
+  { icon: IconLeaf, key: 'respect' },
+  { icon: IconPeople, key: 'exchange' },
+  { icon: IconGuide, key: 'education' },
+  { icon: IconGlobe, key: 'responsibility' },
 ]
 
-// ── Données statiques — champs d'activité (contenu fixe)
-const ACTIVITES = [
-  { titre: "Projets environnementaux", description: "Nous agissons aux côtés de nos partenaires en France et à l'international pour construire des projets concrets en faveur de l'environnement : agriculture durable, accès à l'eau, reforestation et préservation des écosystèmes." },
-  { titre: "Éducation", description: "Nous accompagnons les jeunes dans la découverte des enjeux environnementaux grâce à des activités ludiques et participatives : ateliers pédagogiques, jeux, projets de correspondance et actions de sensibilisation adaptées à chaque âge." },
-  { titre: "Solidarité", description: "Nous permettons à des volontaires de s'engager sur le terrain aux côtés de nos partenaires locaux. Ces expériences favorisent le partage de compétences, les rencontres humaines et une véritable ouverture sur le monde." },
-  { titre: "Information", description: "Nous suivons avec attention les questions environnementales et le respect des réglementations afin d'informer, sensibiliser et encourager chacun à devenir acteur de la protection de notre planète." },
-]
+// ── Données statiques — champs d'activité (contenu fixe), textes dans i18n/pages/about.js (activities.<key>)
+const ACTIVITES = ['environment', 'education', 'solidarity', 'information']
 
+// ── Ancres de la page : libellés dans i18n/pages/about.js (anchors.<key>), identifiants inchangés
 const ANCHOR_SECTIONS = [
-  { label: 'Notre histoire', id: 'histoire' },
-  { label: 'Nos valeurs', id: 'valeurs' },
-  { label: 'Nos champs d\'activité', id: 'champs-activite' },
-  { label: 'Notre équipe', id: 'equipe' },
-  { label: 'Rapport d\'activité', id: 'rapport-activite' },
+  { key: 'history', id: 'histoire' },
+  { key: 'values', id: 'valeurs' },
+  { key: 'activities', id: 'champs-activite' },
+  { key: 'team', id: 'equipe' },
+  { key: 'report', id: 'rapport-activite' },
 ]
 
 function APropos() {
+  const { t } = useTranslation()
   // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
-  useSEO({ title: 'À propos', description: "Découvrez Sens Solidaires : notre histoire, nos valeurs, notre équipe, nos délégations et nos partenaires." })
+  useSEO({ title: t('page.about.seoTitle'), description: t('page.about.seoDescription') })
 
 // ── État local — membres direction + bureau pour l'aperçu équipe
 const [direction, setDirection] = useState([])
@@ -74,31 +75,31 @@ useEffect(() => {
       {/* ── Hero immersif ── */}
       <HeroPage
         image="/images/design/hero/hero-home.webp"
-        title="À propos de Sens Solidaires"
-        subtitle="Voyager, rencontrer, partager et agir pour un monde plus solidaire."
+        title={t('page.about.heroTitle')}
+        subtitle={t('page.about.heroSubtitle')}
       />
 
-      <AnchorNav sections={ANCHOR_SECTIONS} />
+      <AnchorNav sections={ANCHOR_SECTIONS.map(({ key, id }) => ({ id, label: t(`page.about.anchors.${key}`) }))} />
 
       {/* ── Notre histoire — texte + image ── */}
-      <Section eyebrow="Notre histoire" id="histoire" title={<>Une aventure humaine et solidaire <span className="text-accent-2">depuis 2007</span></>}>
+      <Section eyebrow={t('page.about.history.eyebrow')} id="histoire" title={<>{t('page.about.history.title')} <span className="text-accent-2">{t('page.about.history.titleHighlight')}</span></>}>
         <div className="flex flex-col xl:flex-row gap-lg items-center">
           <div className="flex flex-col gap-sm flex-1">
             <p className="text-body text-primary/80">
-              Sens Solidaires est une association d'intérêt général régie par la loi 1901. Née d'une conviction simple : le voyage peut être un formidable vecteur de rencontres, d'échanges et de transformation, à condition d'être vécu dans le respect des populations et de l'environnement. Elle est également reconnue pour son engagement international à travers ses accréditations et cadres de référence, notamment auprès de l'ONU, de l'UICN et des Objectifs de Développement Durable.
+              {t('page.about.history.paragraph1')}
             </p>
             <p className="text-body text-primary/80">
-              Depuis plus de 15 ans, nous œuvrons aux côtés des communautés locales à travers des missions de terrain, des projets solidaires et des actions d'éducation à la citoyenneté mondiale. 
+              {t('page.about.history.paragraph2')}
             </p>
             <p className="text-body text-primary/80">
-              Sens Solidaires est <strong>multiculturelle, indépendante, apolitique et à vocation internationale.</strong> Nous contribuons à la préservation de l'environnement par des actions de solidarité internationale.
+              {t('page.about.history.paragraph3Before')}<strong>{t('page.about.history.paragraph3Strong')}</strong>{t('page.about.history.paragraph3After')}
             </p>
           </div>
           <div className="w-full xl:w-2/5 shrink-0">
             <img
               loading="lazy"
               src="/images/design/groupe-jeune-2.webp"
-              alt="Sens Solidaires sur le terrain"
+              alt={t('page.about.history.photoAlt')}
               className="w-full h-96 object-cover rounded-2xl"
             />
           </div>
@@ -106,16 +107,16 @@ useEffect(() => {
       </Section>
 
       {/* ── Nos valeurs — scroll horizontal jusqu'à 1024, grille en 1280+ ── */}
-      <Section title="Nos valeurs" id="valeurs" bg="bg-surface-mid">
+      <Section title={t('page.about.values.title')} id="valeurs" bg="bg-surface-mid">
         {/* ── Mobile + 768 + 1024 — scroll horizontal avec dégradé ── */}
         <div className="relative xl:hidden">
           <div className="absolute right-0 top-0 h-full w-16 bg-gradient-to-l from-surface-mid to-transparent z-10 pointer-events-none" />
           <div className="flex flex-row gap-md overflow-x-auto scroll-pb">
             {VALEURS.map(v => (
-              <div key={v.titre} className="flex flex-col items-center gap-sm text-center shrink-0 w-[160px]">
+              <div key={v.key} className="flex flex-col items-center gap-sm text-center shrink-0 w-[160px]">
                 <v.icon className="text-accent-2 text-3xl" />
-                <h3 className="h3-style text-primary">{v.titre}</h3>
-                <p className="text-body text-primary/60">{v.description}</p>
+                <h3 className="h3-style text-primary">{t(`page.about.values.${v.key}.title`)}</h3>
+                <p className="text-body text-primary/60">{t(`page.about.values.${v.key}.description`)}</p>
               </div>
             ))}
           </div>
@@ -124,22 +125,22 @@ useEffect(() => {
         {/* ── Desktop 1280+ — répartition en ligne ── */}
         <div className="hidden xl:flex flex-wrap justify-center gap-md">
           {VALEURS.map(v => (
-            <div key={v.titre} className="flex flex-col items-center gap-sm text-center w-[18%]">
+            <div key={v.key} className="flex flex-col items-center gap-sm text-center w-[18%]">
               <v.icon className="text-accent-2 text-3xl" />
-              <h3 className="h3-style text-primary">{v.titre}</h3>
-              <p className="text-body text-primary/60">{v.description}</p>
+              <h3 className="h3-style text-primary">{t(`page.about.values.${v.key}.title`)}</h3>
+              <p className="text-body text-primary/60">{t(`page.about.values.${v.key}.description`)}</p>
             </div>
           ))}
         </div>
       </Section>
 
       {/* ── Champs d'activité — grille 2 colonnes ── */}
-      <Section title="Nos champs d'activité" id="champs-activite" subtitle="Nous accompagnons les communautés locales dans la planification et l'exécution de leurs projets, en répondant à leurs besoins et en s'adaptant à leur culture.">
+      <Section title={t('page.about.activities.title')} id="champs-activite" subtitle={t('page.about.activities.subtitle')}>
         <div className="grid-cards-2">
-          {ACTIVITES.map(a => (
-            <div key={a.titre} className="bg-surface-mid rounded-2xl p-6 flex flex-col gap-sm">
-              <h3 className="h3-style text-primary">{a.titre}</h3>
-              <p className="text-body text-primary/70">{a.description}</p>
+          {ACTIVITES.map(key => (
+            <div key={key} className="bg-surface-mid rounded-2xl p-6 flex flex-col gap-sm">
+              <h3 className="h3-style text-primary">{t(`page.about.activities.${key}.title`)}</h3>
+              <p className="text-body text-primary/70">{t(`page.about.activities.${key}.description`)}</p>
             </div>
           ))}
         </div>
@@ -148,11 +149,11 @@ useEffect(() => {
       {/* ── Aperçu équipe — membres direction + bureau en carousel ── */}
       <Section
         bg="bg-surface-mid"
-        eyebrow="L'équipe engagée"
+        eyebrow={t('page.about.team.eyebrow')}
         id="equipe"
-        title={<>Celles et ceux qui font vivre <span className="text-accent-2">Sens Solidaires</span></>}
-        subtitle="Une équipe passionnée et engagée sur le terrain comme au quotidien."
-        cta={{ label: "Découvrir toute l'équipe →", href: "/equipe" }}
+        title={<>{t('page.about.team.title')} <span className="text-accent-2">Sens Solidaires</span></>}
+        subtitle={t('page.about.team.subtitle')}
+        cta={{ label: t('page.about.team.cta'), href: "/equipe" }}
       >
         <Carousel
           items={[...direction, ...bureau]}
@@ -171,19 +172,19 @@ useEffect(() => {
       </Section>
 
       {/* ── Transparence — texte + image + lien rapports ── */}
-      <Section eyebrow="Notre engagement" id="rapport-activite" title="Transparence et confiance">
+      <Section eyebrow={t('page.about.transparency.eyebrow')} id="rapport-activite" title={t('page.about.transparency.title')}>
         <div className="flex flex-col md:flex-row gap-lg items-center">
           <div className="flex flex-col gap-sm flex-1">
             <p className="text-body text-primary/80">
-              Sens Solidaires agit en toute transparence. Nos comptes sont contrôlés et nos rapports d'activité sont publiés chaque année.
+              {t('page.about.transparency.text')}
             </p>
-            <Button to="/rapports-activite" label="Consulter nos rapports d'activité →" variant="secondary" />
+            <Button to="/rapports-activite" label={t('page.about.transparency.cta')} variant="secondary" />
           </div>
           <div className="w-full md:w-2/5 shrink-0">
             <img
               loading="lazy"
               src="/images/placeholders/placeholder-rapport-activite.webp"
-              alt="Rapport d'activité"
+              alt={t('page.about.transparency.photoAlt')}
               className="w-full h-64 object-cover rounded-2xl"
             />
           </div>

@@ -263,3 +263,82 @@ it("page publique d'une carte : texte complet sans le repère ---", async () => 
 
   await cleanupItems()
 })
+
+// ═══ VERSION ANGLAISE (tâche 135) ═════════════════════════════════════════
+
+it("section : version anglaise enregistrée, boutons en anglais, utilisée avec ?lang=en, vidée → français", async () => {
+  const token = await loginAsAdmin()
+  const created = await request(app).post(SECTIONS).set(auth(token)).send({
+    ...sectionBody(`Section ${TEST_MARKER} anglais`),
+    title_en: "English section", content_en: "English text.", price_eur_en: "Free",
+  })
+  expect(created.status).toBe(201)
+  expect(created.body.section.title_en).toBe("English section")
+  expect(created.body.section.translated).toBe(true)
+  const id = created.body.section.id
+
+  // Bouton : le texte anglais suit le même chemin que le texte français
+  const media = await request(app).put(`${SECTIONS}/${id}/media`).set(auth(token))
+    .send({ buttons: [{ label: "Nous contacter", label_en: "Contact us", url: "/contact" }] })
+  expect(media.status).toBe(200)
+
+  const find = (body) => body.find(s => s.id === id)
+  const en = find((await request(app).get("/api/education-sections?lang=en")).body)
+  expect(en.title).toBe("English section")
+  expect(en.content).toBe("English text.")
+  expect(en.price_eur).toBe("Free")
+  expect(en.eyebrow).toBe("Programme de test") // pas d'anglais → français
+  expect(en.buttons[0].label).toBe("Contact us")
+  const fr = find((await request(app).get("/api/education-sections")).body)
+  expect(fr.title).toBe(`Section ${TEST_MARKER} anglais`)
+  expect(fr.buttons[0].label).toBe("Nous contacter")
+
+  // Modification partielle : anglais non envoyé conservé
+  const partial = await request(app).patch(`${SECTIONS}/${id}`).set(auth(token)).send({ eyebrow_en: "Test programme" })
+  expect(partial.body.section.title_en).toBe("English section")
+  expect(partial.body.section.eyebrow_en).toBe("Test programme")
+
+  const emptied = await request(app).patch(`${SECTIONS}/${id}`).set(auth(token)).send({ content_en: "" })
+  expect(emptied.body.section.content_en).toBeNull()
+  expect(emptied.body.section.translated).toBe(false)
+  const back = find((await request(app).get("/api/education-sections?lang=en")).body)
+  expect(back.content).toBe(sectionBody().content)
+  expect(back.translated).toBe(false)
+
+  await cleanupSections()
+})
+
+it("carte : version anglaise, résumé anglais déduit du texte anglais, page publique sans repère ---", async () => {
+  const token = await loginAsAdmin()
+  const created = await request(app).post(ITEMS).set(auth(token)).send({
+    ...itemBody(`Card ${TEST_MARKER} anglais`),
+    title_en: "English card", type_en: "Workshop",
+    content_en: "English summary.---English rest, only on the workshop page.",
+  })
+  expect(created.status).toBe(201)
+  expect(created.body.item.description_en).toBe("English summary.")
+  expect(created.body.item.translated).toBe(true)
+  const { id, slug } = created.body.item
+
+  const en = await request(app).get(`/api/education-items/${slug}?lang=en`)
+  expect(en.body.title).toBe("English card")
+  expect(en.body.type).toBe("Workshop")
+  expect(en.body.description).toBe("English summary.")
+  expect(en.body.content).not.toContain("---")
+  expect(en.body.content).toContain("English rest")
+  const fr = await request(app).get(`/api/education-items/${slug}`)
+  expect(fr.body.description).toBe("Résumé de la carte.")
+
+  const partial = await request(app).patch(`${ITEMS}/${id}`).set(auth(token)).send({ title: `Card ${TEST_MARKER} anglais modifiée` })
+  expect(partial.body.item.content_en).toContain("English summary.")
+  expect(partial.body.item.description_en).toBe("English summary.")
+
+  const emptied = await request(app).patch(`${ITEMS}/${id}`).set(auth(token)).send({ content_en: "" })
+  expect(emptied.body.item.content_en).toBeNull()
+  expect(emptied.body.item.description_en).toBeNull()
+  expect(emptied.body.item.translated).toBe(false)
+  const back = await request(app).get(`/api/education-items/${slug}?lang=en`)
+  expect(back.body.description).toBe("Résumé de la carte.")
+
+  await cleanupItems()
+})

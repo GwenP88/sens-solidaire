@@ -4,12 +4,17 @@
 
 // ── React
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+// Lien interne : « /en » ajouté sur les pages anglaises (tâche 135)
+import Link from '../../i18n/LocalizedLink'
 
 // ── Composants UI
 import Button from './Button'
 
+// ── Traduction des textes fixes (tâche 135)
+import useTranslation from '../../i18n/useTranslation'
+
 function CookieBanner() {
+  const { t } = useTranslation()
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -31,20 +36,20 @@ function CookieBanner() {
 
   return (
     // role="region" + aria-label : la bannière est annoncée et retrouvable par les lecteurs d'écran
-    <div role="region" aria-label="Consentement aux cookies" className="fixed bottom-0 left-0 right-0 z-50 bg-primary padding-x py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-sm md:gap-lg shadow-lg">
+    <div role="region" aria-label={t('cookies.region')} className="fixed bottom-0 left-0 right-0 z-50 bg-primary padding-x py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-sm md:gap-lg shadow-lg">
 
       {/* Message d'information + lien politique cookies */}
       <p className="text-body text-surface/80 max-w-2xl">
-        Ce site utilise des cookies strictement nécessaires à son fonctionnement. Aucun cookie publicitaire ou de tracking n'est utilisé.{' '}
+        {t('cookies.message')}{' '}
         <Link to="/cookies" className="link-inline text-surface hover:text-accent">
-          En savoir plus
+          {t('cookies.learnMore')}
         </Link>
       </p>
 
       {/* Boutons refuser / accepter */}
       <div className="flex gap-sm shrink-0 w-full md:w-auto">
-        <Button label="Refuser" variant="secondary" onClick={handleRefuse} />
-        <Button label="Accepter" variant="primary" onClick={handleAccept} />
+        <Button label={t('cookies.refuse')} variant="secondary" onClick={handleRefuse} />
+        <Button label={t('cookies.accept')} variant="primary" onClick={handleAccept} />
       </div>
 
     </div>

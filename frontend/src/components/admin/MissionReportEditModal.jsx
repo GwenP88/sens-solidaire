@@ -1,5 +1,6 @@
 // MissionReportEditModal.jsx
-// Modale de création/modification d'un rapport de mission.
+// Modale de création/modification d'un rapport de mission, écrit par un volontaire :
+// jamais traduit, sa langue d'origine est enregistrée (tâche 135).
 
 import { useState, useEffect } from 'react'
 import { createMissionReport, updateMissionReport, fetchMissions } from '../../services/api'
@@ -13,6 +14,12 @@ const TYPES = [
   { value: 'service_civique', label: 'Service civique' },
   { value: 'groupe_jeunes', label: 'Groupe jeunes' },
   { value: 'conge_solidaire', label: 'Congé solidaire' },
+]
+
+// Langue dans laquelle le volontaire a écrit son rapport (français par défaut)
+const LANGUAGES = [
+  { value: 'fr', label: 'Français' },
+  { value: 'en', label: 'Anglais' },
 ]
 
 const TYPE_TO_API = {
@@ -31,6 +38,7 @@ function MissionReportEditModal({ report, onClose, onSaved }) {
   const [pdf, setPdf] = useState(
     report?.pdf_url ? [{ file_url: report.pdf_url, label: '' }] : []
   )
+  const [language, setLanguage] = useState(report?.language || 'fr')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
   const [fieldErrors, setFieldErrors] = useState({})
@@ -75,6 +83,7 @@ function MissionReportEditModal({ report, onClose, onSaved }) {
         destination: destination || null,
         annee: Number(annee),
         pdf_url: pdf[0].file_url,
+        language,
       }
       if (isEditing) {
         await updateMissionReport(report.id, payload)
@@ -171,6 +180,23 @@ function MissionReportEditModal({ report, onClose, onSaved }) {
           error={fieldErrors.pdf}
         />
         {fieldErrors.pdf && <span className="text-xs text-red-500">{fieldErrors.pdf}</span>}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="rapport-langue" className="text-sm font-medium text-dash-text">Langue du rapport</label>
+        <p id="rapport-langue-aide" className="text-xs text-dash-legend">
+          Le rapport d'un volontaire n'est jamais traduit. Indiquez la langue dans laquelle il est écrit :
+          le site le signale aux visiteurs de l'autre langue.
+        </p>
+        <select
+          id="rapport-langue"
+          aria-describedby="rapport-langue-aide"
+          value={language}
+          onChange={e => setLanguage(e.target.value)}
+          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-dash-action/30"
+        >
+          {LANGUAGES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
+        </select>
       </div>
 
       <div className="flex justify-end gap-2">

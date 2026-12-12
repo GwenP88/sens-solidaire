@@ -1,5 +1,6 @@
 // odds.js
-// Labels et données ODD — partagés entre ActionDetail, NotreImpact, ActionsEducatives
+// Labels et données ODD — libellés français (dashboard, et source des textes français du site public :
+// i18n/pages/odds.js, qui contient aussi les libellés anglais et le lien vers la page de l'ONU dans chaque langue)
 
 export const ODDS_LABELS = {
   1: "Pas de pauvreté",
@@ -29,9 +30,6 @@ export const ODDS = Object.entries(ODDS_LABELS).map(([n, label]) => ({
 // Icône officielle de l'ONU d'un ODD (ex. 4 → E_SDG_Icons-04.jpg)
 export const oddIconUrl = n =>
   `https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-${String(n).padStart(2, '0')}.jpg`
-
-// Page officielle des ODD, en français (lien « En savoir plus » des composants ODD)
-export const ODD_INFO_URL = 'https://www.un.org/sustainabledevelopment/fr/'
 
 // Mapping ODD → catégorie thématique
 export const ODD_TO_CATEGORY = {

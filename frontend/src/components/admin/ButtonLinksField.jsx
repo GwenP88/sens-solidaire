@@ -17,7 +17,8 @@ const KINDS = [
 const ROLES = ['Bouton principal (orange)', 'Bouton secondaire (bleu)']
 
 // Props :
-//   value    : [{ label, url, kind: 'link' | 'document' }]
+//   value    : [{ label, label_en, url, url_en, kind: 'link' | 'document' }] — label_en : texte du bouton sur le site anglais,
+//              url_en : même document en anglais, facultatif (tâche 135)
 //   onChange : (nouvelleListe) => void
 //   max      : nombre maximum de boutons (même limite que le serveur)
 //   error    : message affiché sous la liste
@@ -27,13 +28,14 @@ function ButtonLinksField({ value, onChange, max = 2, error }) {
 
   const removeRow = (index) => onChange(value.filter((_, i) => i !== index))
 
-  const addRow = () => onChange([...value, { label: '', url: '', kind: 'link' }])
+  const addRow = () => onChange([...value, { label: '', label_en: '', url: '', url_en: '', kind: 'link' }])
 
   return (
     <div className="flex flex-col gap-3">
       {value.map((row, i) => {
         const isInvalid = row.kind === 'link' && row.url.trim() !== '' && !isValidButtonUrl(row.url)
         const labelId = `bouton-${i}-texte`
+        const labelEnId = `bouton-${i}-texte-anglais`
 
         return (
           <div key={i} className="flex flex-col gap-3 p-3 bg-white border border-gray-200 rounded-lg">
@@ -64,7 +66,7 @@ function ButtonLinksField({ value, onChange, max = 2, error }) {
                         name={`bouton-${i}-type`}
                         checked={row.kind === kind.value}
                         // Changer de choix vide le lien précédent (un lien de page n'est pas un document)
-                        onChange={() => updateRow(i, { kind: kind.value, url: '' })}
+                        onChange={() => updateRow(i, { kind: kind.value, url: '', url_en: '' })}
                         className="w-4 h-4 accent-dash-action"
                       />
                       {kind.label}
@@ -83,6 +85,20 @@ function ButtonLinksField({ value, onChange, max = 2, error }) {
                   placeholder={row.kind === 'document' ? 'ex. : Télécharger le programme' : "ex. : S'inscrire au programme"}
                   className={inputClass}
                 />
+              </div>
+
+              {/* Texte anglais facultatif, sous le texte français dès la tablette */}
+              <div className="flex flex-col gap-1 md:col-start-2">
+                <label htmlFor={labelEnId} className="text-sm font-medium text-dash-text">Texte du bouton (anglais)</label>
+                <input
+                  id={labelEnId}
+                  type="text"
+                  value={row.label_en || ''}
+                  onChange={e => updateRow(i, { label_en: e.target.value })}
+                  placeholder={row.kind === 'document' ? 'ex. : Download the programme' : 'ex. : Join the programme'}
+                  className={inputClass}
+                />
+                <span className="text-xs text-dash-legend">Facultatif. Sans texte anglais, le site anglais affiche le texte français.</span>
               </div>
             </div>
 
@@ -107,14 +123,31 @@ function ButtonLinksField({ value, onChange, max = 2, error }) {
                 )}
               </label>
             ) : (
-              <AdminFileUpload
-                value={row.url ? [{ file_url: row.url, label: '' }] : []}
-                onChange={(files) => updateRow(i, { url: files[0]?.file_url || '' })}
-                accept="application/pdf"
-                maxFiles={1}
-                showLabel={false}
-                helperText="Document au format PDF, 20 Mo maximum."
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm font-medium text-dash-text">Document</p>
+                  <AdminFileUpload
+                    value={row.url ? [{ file_url: row.url, label: '' }] : []}
+                    onChange={(files) => updateRow(i, { url: files[0]?.file_url || '' })}
+                    accept="application/pdf"
+                    maxFiles={1}
+                    showLabel={false}
+                    helperText="Document au format PDF, 20 Mo maximum."
+                  />
+                </div>
+                {/* Même document en anglais : facultatif, sans lui le site anglais propose le document français */}
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm font-medium text-dash-text">Document en anglais (facultatif)</p>
+                  <AdminFileUpload
+                    value={row.url_en ? [{ file_url: row.url_en, label: '' }] : []}
+                    onChange={(files) => updateRow(i, { url_en: files[0]?.file_url || '' })}
+                    accept="application/pdf"
+                    maxFiles={1}
+                    showLabel={false}
+                    helperText="Sans document anglais, le site anglais propose le document français avec la mention « PDF in French »."
+                  />
+                </div>
+              </div>
             )}
           </div>
         )

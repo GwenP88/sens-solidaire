@@ -12,6 +12,7 @@ import {
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
 import { FormErrorBanner, FormSection, Field, FormActionBar } from '../../components/admin/FormElements'
+import EnglishVersionSection from '../../components/admin/EnglishVersionSection'
 import { FILTERS_EDUCATION_PUBLIC } from '../../utils/filters'
 import { CARD_PREVIEW_LENGTH } from '../../utils/education'
 
@@ -26,7 +27,19 @@ const EMPTY_FORM = {
   content: '',      // texte unique : début coupé sur la carte, texte entier dans la fenêtre ouverte au clic
   photo: [],        // [{ file_url, label }] — 0 ou 1 photo
   pdf: [],          // [{ file_url, label }] — 0 ou 1 fichier
+  pdf_en: [],       // fiche anglaise facultative (tâche 135), indépendante du statut « Complète »
+  // Version anglaise (tâche 135) : le résumé anglais de la carte est déduit du texte anglais, comme en français
+  title_en: '',
+  type_en: '',
+  content_en: '',
 }
+
+// Champs du bloc « Version anglaise »
+const ENGLISH_FIELDS = [
+  { name: 'title_en', source: 'title', label: 'Titre (anglais)' },
+  { name: 'type_en', source: 'type', label: 'Catégorie (anglais)', hint: 'ex. : Workshop' },
+  { name: 'content_en', source: 'content', label: 'Description (anglais)', multiline: true, rows: 10 },
+]
 
 const BACK = '/admin/education'
 
@@ -64,6 +77,10 @@ function EducationItemFormPage() {
           content: item.content || item.description || '',
           photo: item.image_url ? [{ file_url: item.image_url, label: '' }] : [],
           pdf: item.external_url ? [{ file_url: item.external_url, label: '' }] : [],
+          pdf_en: item.external_url_en ? [{ file_url: item.external_url_en, label: '' }] : [],
+          title_en: item.title_en || '',
+          type_en: item.type_en || '',
+          content_en: item.content_en || item.description_en || '',
         })
       } catch (err) {
         console.error('Erreur chargement :', err)
@@ -111,6 +128,11 @@ function EducationItemFormPage() {
         content: formData.content, // le résumé de la carte est déduit par le serveur
         image_url: formData.photo[0]?.file_url || '',
         external_url: formData.pdf[0]?.file_url || '',
+        // Fiche anglaise seulement à côté d'une fiche française (le français est la référence)
+        external_url_en: (formData.pdf.length > 0 && formData.pdf_en[0]?.file_url) || '',
+        title_en: formData.title_en,
+        type_en: formData.type_en,
+        content_en: formData.content_en,
       }
 
       if (isEditing) await updateEducationItem(Number(id), payload)
@@ -241,7 +263,24 @@ function EducationItemFormPage() {
             maxFiles={1}
             showLabel={false}
           />
+          {formData.pdf.length > 0 && (
+          <div className="flex flex-col gap-1">
+            <p className="text-sm font-medium text-dash-text">Fiche en anglais (facultatif)</p>
+            <p className="text-xs text-dash-legend">
+              La même fiche, en anglais. Sans elle, le site anglais propose la fiche française avec la mention « PDF in French ».
+            </p>
+            <AdminFileUpload
+              value={formData.pdf_en}
+              onChange={(files) => setField('pdf_en', files)}
+              accept="application/pdf"
+              maxFiles={1}
+              showLabel={false}
+            />
+          </div>
+          )}
         </FormSection>
+
+        <EnglishVersionSection fields={ENGLISH_FIELDS} values={formData} onChange={handleChange} />
 
         <FormActionBar
           onCancel={() => navigate(BACK)}

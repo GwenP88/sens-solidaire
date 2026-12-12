@@ -1,18 +1,18 @@
 // footerCta.js
-// Configuration des boutons du FooterCta selon la route active
+// Configuration des boutons du FooterCta selon la route active (labelKey : clé du texte dans i18n/fr.js et en.js)
 
 export const FOOTER_CTA_BUTTONS = {
   default: [
-    { label: 'Je pars en mission →', href: '/missions', variant: 'primary' },
-    { label: 'Je fais un don →', href: '/soutenir', variant: 'secondary' },
+    { labelKey: 'footer.cta.goOnMission', href: '/missions', variant: 'primary' },
+    { labelKey: 'footer.cta.donate', href: '/soutenir', variant: 'secondary' },
   ],
   '/soutenir': [
-    { label: 'Je pars en mission →', href: '/missions', variant: 'primary' },
-    { label: 'Nous contacter →', href: '/contact', variant: 'secondary' },
+    { labelKey: 'footer.cta.goOnMission', href: '/missions', variant: 'primary' },
+    { labelKey: 'footer.cta.contact', href: '/contact', variant: 'secondary' },
   ],
   '/missions': [
-    { label: 'Je fais un don →', href: '/soutenir', variant: 'primary' },
-    { label: 'Nous contacter →', href: '/contact', variant: 'secondary' },
+    { labelKey: 'footer.cta.donate', href: '/soutenir', variant: 'primary' },
+    { labelKey: 'footer.cta.contact', href: '/contact', variant: 'secondary' },
   ],
 }
 

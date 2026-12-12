@@ -5,7 +5,11 @@
 // ── Composants UI
 import BaseOverlayCard from '../ui/BaseOverlayCard'
 
+// ── Langue (tâche 135) : « Délégation nationale » dans i18n/pages/team.js ; pays, lieu et contacts viennent de la base
+import useTranslation from '../../i18n/useTranslation'
+
 function DelegationCard({ pays, flag, image, lieu, contacts }) {
+  const { t } = useTranslation()
   return (
     <BaseOverlayCard
       image={image}
@@ -23,7 +27,7 @@ function DelegationCard({ pays, flag, image, lieu, contacts }) {
           <div className="w-7 h-7 rounded-full overflow-hidden shadow-sm shrink-0">
             <img loading="lazy" src={flag} alt={pays} className="w-full h-full object-cover" />
           </div>
-          <p className="h3-style text-surface mb-0">Délégation nationale — {pays}</p>
+          <p className="h3-style text-surface mb-0">{t('page.team.delegationTitle', { country: pays })}</p>
         </div>
 
         {/* Nom du lieu partenaire */}

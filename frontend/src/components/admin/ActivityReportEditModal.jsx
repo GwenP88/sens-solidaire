@@ -1,7 +1,7 @@
 // ActivityReportEditModal.jsx
-// Modale de création/modification d'un rapport d'activité — Année + fichier PDF.
-// Le PDF est envoyé depuis l'ordinateur de la cliente (même principe que les
-// rapports de mission) ; son adresse est stockée dans le champ `url`.
+// Modale de création/modification d'un rapport d'activité — Année + fichier PDF (+ PDF anglais facultatif, tâche 135).
+// Les PDF sont envoyés depuis l'ordinateur de la cliente (même principe que les
+// rapports de mission) ; leurs adresses sont stockées dans `url` et `url_en`.
 
 import { useState } from 'react'
 import { createActivityReport, updateActivityReport } from '../../services/api'
@@ -16,6 +16,10 @@ function ActivityReportEditModal({ report, onClose, onSaved }) {
   const [annee, setAnnee] = useState(report?.annee?.toString() || '')
   const [pdf, setPdf] = useState(
     report?.url ? [{ file_url: report.url, label: '' }] : []
+  )
+  // Version anglaise facultative : sans elle, le site anglais propose le PDF français
+  const [pdfEn, setPdfEn] = useState(
+    report?.url_en ? [{ file_url: report.url_en, label: '' }] : []
   )
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)         // erreurs serveur (message en haut)
@@ -45,7 +49,8 @@ function ActivityReportEditModal({ report, onClose, onSaved }) {
     setSubmitting(true)
     setError(null)
     try {
-      const payload = { annee: Number(annee), url: pdf[0].file_url }
+      // url_en: null retire un PDF anglais supprimé dans la modale
+      const payload = { annee: Number(annee), url: pdf[0].file_url, url_en: pdfEn[0]?.file_url || null }
       if (isEditing) {
         await updateActivityReport(report.id, payload)
       } else {
@@ -91,6 +96,22 @@ function ActivityReportEditModal({ report, onClose, onSaved }) {
           error={fieldErrors.pdf}
         />
         {fieldErrors.pdf && <span className="text-xs text-red-500">{fieldErrors.pdf}</span>}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium text-dash-text">
+          Version anglaise du rapport (facultatif)
+        </label>
+        <p className="text-xs text-dash-legend">
+          Sélectionnez le rapport en anglais, au format PDF. Sans version anglaise, le site anglais propose le rapport en français.
+        </p>
+        <AdminFileUpload
+          value={pdfEn}
+          onChange={setPdfEn}
+          accept="application/pdf"
+          maxFiles={1}
+          showLabel={false}
+        />
       </div>
 
       <div className="flex justify-end gap-2">

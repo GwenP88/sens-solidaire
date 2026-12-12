@@ -6,9 +6,11 @@ import { SECTION_AUDIENCE_OPTIONS } from './filters'
 // ── SECTIONS ──────────────────────────────────────────────────────────────
 
 // Public d'une section : « maternelle,college » → « École maternelle, Collège »
+// t (facultatif) : traducteur du site public (tâche 135), libellés dans i18n/pages/education.js ; sans t, libellés français
 const AUDIENCE_LABELS = Object.fromEntries(SECTION_AUDIENCE_OPTIONS.map(o => [o.value, o.label]))
-export const formatAudience = (codes) =>
-  (codes || '').split(',').map(c => AUDIENCE_LABELS[c.trim()]).filter(Boolean).join(', ')
+export const formatAudience = (codes, t = null) =>
+  (codes || '').split(',').map(c => c.trim()).filter(c => AUDIENCE_LABELS[c])
+    .map(c => (t ? t(`page.education.audience.${c}`) : AUDIENCE_LABELS[c])).join(', ')
 
 // Tarif d'une section selon la page :
 //   devise 'EUR' → page /france (euros seulement) ; 'CHF' → page /suisse (francs suisses seulement) ;
@@ -25,11 +27,15 @@ export const formatPrice = (section, devise = null) => {
 // ── CARTES (ateliers) ─────────────────────────────────────────────────────
 
 // Codes public des cartes → libellés lisibles (différents des codes des sections)
-export const formatPublic = (pub) => (pub || '').split(',').map(p => {
-  if (p === 'primaire') return 'Maternelle & Primaire'
-  if (p === 'college_lycee') return 'Collège & Lycée'
-  if (p === 'adultes') return 'Adultes & Étudiants'
-  return p
+// t (facultatif) : traducteur du site public (tâche 135) ; un code inconnu s'affiche tel quel
+const PUBLIC_LABELS = {
+  primaire: 'Maternelle & Primaire',
+  college_lycee: 'Collège & Lycée',
+  adultes: 'Adultes & Étudiants',
+}
+export const formatPublic = (pub, t = null) => (pub || '').split(',').map(p => {
+  if (!PUBLIC_LABELS[p]) return p
+  return t ? t(`page.education.cardAudience.${p}`) : PUBLIC_LABELS[p]
 }).join(' · ')
 
 // Nombre de caractères du texte affichés sur la carte (le texte entier s'ouvre en modale au clic)

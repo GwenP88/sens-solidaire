@@ -17,13 +17,28 @@ import {
 import AdminFileUpload from '../../components/admin/AdminFileUpload'
 import useAdminForm from '../../hooks/useAdminForm'
 import { FormErrorBanner, FormSection, Field, FormActionBar, ShortDescriptionPreview } from '../../components/admin/FormElements'
+import EnglishVersionSection from '../../components/admin/EnglishVersionSection'
+import { previewShortDescription } from '../../utils/shortDescription'
 
 const EMPTY_FORM = {
   title: '',
   country: '',
   description: '',
   photo: [], // [{ file_url, label }] — 1 seule photo, carte + modale
+  // Version anglaise (tâche 135) — facultative, repli sur le français champ par champ
+  title_en: '',
+  description_en: '',
+  photo_hero_alt_en: '',
 }
+
+// Champs du bloc « Version anglaise » (source = champ français proposé à la traduction automatique)
+const ENGLISH_FIELDS = [
+  { name: 'title_en',          source: 'title',          label: 'Titre de la mission (anglais)' },
+  { name: 'description_en',    source: 'description',    label: 'Description de la mission et rôle du volontaire (anglais)', multiline: true, rows: 6,
+    hint: 'Gardez le repère --- au même endroit que dans le texte français : il délimite le résumé de la carte.' },
+  { name: 'photo_hero_alt_en', source: 'photo_hero_alt', label: 'Texte alternatif de la photo (anglais)',
+    hint: 'Décrit la photo pour les personnes qui ne la voient pas.' },
+]
 
 // Génère un slug technique à partir du titre + pays — jamais affiché,
 // juste pour satisfaire la contrainte unique de la table Mission.
@@ -57,6 +72,9 @@ function ServiceCiviqueFormPage() {
           photo: mission.photo_hero_url
             ? [{ file_url: mission.photo_hero_url, label: mission.photo_hero_alt || '' }]
             : [],
+          title_en: mission.title_en || '',
+          description_en: mission.description_en || '',
+          photo_hero_alt_en: mission.photo_hero_alt_en || '',
         })
       } catch (err) {
         console.error('Erreur chargement :', err)
@@ -105,6 +123,11 @@ function ServiceCiviqueFormPage() {
         slug: `service-civique-${slugify(formData.title)}-${slugify(formData.country)}`,
         photo_hero_url: photo.file_url,
         photo_hero_alt: photo.label || '',
+        // Version anglaise : vide = repli sur le français
+        title_en: formData.title_en,
+        description_en: formData.description_en,
+        short_description_en: previewShortDescription(formData.description_en),
+        photo_hero_alt_en: formData.photo_hero_alt_en,
       }
 
       if (isEditing) {
@@ -185,6 +208,13 @@ function ServiceCiviqueFormPage() {
           />
           {fieldErrors.photo && <span className="text-xs text-red-500">{fieldErrors.photo}</span>}
         </FormSection>
+
+        {/* ── Version anglaise (tâche 135) ── */}
+        <EnglishVersionSection
+          fields={ENGLISH_FIELDS}
+          values={{ ...formData, photo_hero_alt: formData.photo[0]?.label ?? '' }}
+          onChange={handleChange}
+        />
 
         {/* ── Actions — barre collante en bas de l'écran ── */}
         <FormActionBar

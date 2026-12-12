@@ -24,14 +24,19 @@ import ImpactCard from '../components/actions/ImpactCard'
 
 // ── Utils
 import SectionODD from '../components/ui/SectionODD'
-import { FILTERS_ACTION_TAGS, buildCountryOptions, getFilterConfigCountry } from '../utils/filters'
+import { FILTERS_ACTION_TAGS, buildCountryOptions, getFilterConfigCountry, translateFilters, translateFilterConfig } from '../utils/filters'
+import { countriesLabel, countryOption } from '../utils/countryLabel'
 
 // ── Référencement
 import useSEO from '../hooks/useSEO'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/impact.js
+import useTranslation from '../i18n/useTranslation'
+
 function NotreImpact() {
+  const { t, lang } = useTranslation()
   // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
-  useSEO({ title: 'Notre impact', description: "Puits, potagers, reforestation, éducation : découvrez les actions de terrain menées par Sens Solidaires dans le monde, filtrables par pays." })
+  useSEO({ title: t('nav.impact'), description: t('page.impact.seoDescription') })
 
   // ── État local — actions + chargement + filtre thématique (chips)
   const [actions, setActions] = useState([])
@@ -60,13 +65,17 @@ function NotreImpact() {
   // ── Filtre pays — construit à partir des pays des actions publiées (tâche 170)
   // useMemo : recalculé seulement quand la liste d'actions change, pas à chaque clic de filtre
   const countrySelects = useMemo(
-    () => getFilterConfigCountry(buildCountryOptions(actions.flatMap(a => a.countries.map(c => c.country)))),
-    [actions]
+    // translateFilterConfig : libellés dans la langue de la page (valeurs inchangées)
+    // countryOption : nom du pays affiché en anglais sur /en/…, valeur = nom français enregistré (?pays=Kenya)
+    () => translateFilterConfig(getFilterConfigCountry(buildCountryOptions(
+      actions.flatMap(a => a.countries.map(c => countryOption(c, lang))), { lang },
+    )), t),
+    [actions, t, lang]
   )
 
   // ── Filtrage combiné — par tag thématique ET par pays
   const filteredActions = actions.filter(a => {
-    if (activeFilter && !a.tags.some(t => t.tag === activeFilter)) return false
+    if (activeFilter && !a.tags.some(tag => tag.tag === activeFilter)) return false
     if (filters.country && !a.countries.some(c => c.country === filters.country)) return false
     return true
   })
@@ -77,12 +86,12 @@ function NotreImpact() {
       {/* ── Hero immersif ── */}
       <HeroPage
         image="/images/design/hero/hero-missions.webp"
-        title="Notre impact"
-        subtitle="Depuis plus de 15 ans, nous agissons aux côtés des communautés locales pour un impact concret et durable."
+        title={t('nav.impact')}
+        subtitle={t('page.impact.heroSubtitle')}
       />
 
       {/* ── Section ODD (composant partagé) ── */}
-      <SectionODD subtitle="Les Objectifs de Développement Durable (ODD) sont 17 grands objectifs définis par l'ONU pour relever les défis sociaux, environnementaux et économiques de notre époque. À notre échelle, chacun de nos projets s'inscrit dans cette dynamique." />
+      <SectionODD subtitle={t('page.impact.oddSubtitle')} />
 
       {/* ── Barre de filtres — select pays + chips thématiques ── */}
       <div className="bg-primary padding-x filter-py">
@@ -91,7 +100,7 @@ function NotreImpact() {
           selectValues={filters}
           onSelectChange={handleCountryFilter}
           chips={{
-            filters: FILTERS_ACTION_TAGS,
+            filters: translateFilters(FILTERS_ACTION_TAGS, t),
             active: activeFilter,
             onChange: setActiveFilter,
             variant: 'dark',
@@ -101,13 +110,13 @@ function NotreImpact() {
 
       {/* ── Grille des actions ── */}
       <Section
-        title="Nos actions terrain"
-        subtitle="Sens Solidaires s'investit sur tous les continents afin de collaborer sur des projets tournés vers la sauvegarde de la biodiversité, le bien-être des populations locales et un développement durable."
+        title={t('page.impact.actionsTitle')}
+        subtitle={t('page.impact.actionsSubtitle')}
       >
         {loading ? (
-          <p className="text-body text-primary/50 italic">Chargement...</p>
+          <p className="text-body text-primary/50 italic">{t('page.impact.loading')}</p>
         ) : filteredActions.length === 0 ? (
-          <p className="text-body text-primary/50 italic">Aucune action pour ce filtre.</p>
+          <p className="text-body text-primary/50 italic">{t('page.impact.empty')}</p>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-md">
             {filteredActions.map(action => (
@@ -117,9 +126,9 @@ function NotreImpact() {
                 title={action.title}
                 description={action.description}
                 image={action.image_url}
-                tags={action.tags.map(t => t.tag)}
+                tags={action.tags.map(tag => tag.tag)}
                 odds={action.odds.map(o => o.odd_number)}
-                country={action.countries.map(c => c.country).join(', ')}
+                country={countriesLabel(action.countries, lang)}
               />
             ))}
           </div>

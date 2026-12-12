@@ -90,3 +90,51 @@ it("rattachement : enregistré, refusé s'il est inconnu, conservé si non envoy
 
   await cleanup()
 })
+
+// ── Version anglaise (tâche 135) : titre et texte, valeurs calculées (résumé, chapô, temps de lecture) ──
+it("version anglaise : enregistrée, chapô / résumé / temps de lecture anglais avec ?lang=en, vidée → français", async () => {
+  const token = await loginAsAdmin()
+  const auth = { Authorization: `Bearer ${token}` }
+  const created = await request(app).post("/api/admin/media-posts").set(auth).send({
+    title: `${TITLE} anglais`, theme: THEME, date: "2026-01-15",
+    content: "Chapô français.---Corps français de l'article.",
+    title_en: "English article", content_en: "English lead.---English body of the article.",
+  })
+  expect(created.status).toBe(201)
+  expect(created.body.post.title_en).toBe("English article")
+  expect(created.body.post.translated).toBe(true)
+  const { id, slug } = created.body.post
+
+  const en = await request(app).get(`/api/media-posts/${slug}?lang=en`)
+  expect(en.status).toBe(200)
+  expect(en.body.title).toBe("English article")
+  expect(en.body.lead).toBe("English lead.")
+  expect(en.body.content).toBe("English body of the article.")
+  expect(en.body.short_description).toBe("English lead.")
+  expect(en.body.read_time).toBe(1)
+  expect(en.body.translated).toBe(true)
+
+  const fr = await request(app).get(`/api/media-posts/${slug}`)
+  expect(fr.body.title).toBe(`${TITLE} anglais`)
+  expect(fr.body.lead).toBe("Chapô français.")
+  expect(fr.body.content).toBe("Corps français de l'article.")
+
+  // Carte de la liste publique : résumé anglais
+  const list = await request(app).get("/api/media-posts?lang=en")
+  expect(list.body.find(p => p.id === id).short_description).toBe("English lead.")
+
+  // Modification partielle : le texte anglais non envoyé est conservé
+  const partial = await request(app).patch(`/api/admin/media-posts/${id}`).set(auth).send({ author: "Équipe test" })
+  expect(partial.body.post.content_en).toBe("English lead.---English body of the article.")
+
+  // Texte anglais vidé → null, repli sur le français
+  const emptied = await request(app).patch(`/api/admin/media-posts/${id}`).set(auth).send({ content_en: "" })
+  expect(emptied.body.post.content_en).toBeNull()
+  expect(emptied.body.post.translated).toBe(false)
+  const back = await request(app).get(`/api/media-posts/${slug}?lang=en`)
+  expect(back.body.lead).toBe("Chapô français.")
+  expect(back.body.short_description).toBe("Chapô français.")
+  expect(back.body.translated).toBe(false)
+
+  await cleanup()
+})

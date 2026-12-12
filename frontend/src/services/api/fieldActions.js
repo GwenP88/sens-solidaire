@@ -1,7 +1,7 @@
 // services/api/fieldActions.js
 // Actions sur le terrain (page Notre Impact) — lecture publique + CRUD admin.
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -15,14 +15,14 @@ export const fetchFieldActions = async (country = null, rattachement = null) => 
   if (country) params.set('country', country)
   if (rattachement) params.set('rattachement', rattachement)
   const query = params.toString() ? `?${params}` : ''
-  const response = await fetch(`${API_URL}/field-actions${query}`)
+  const response = await publicFetch(`${API_URL}/field-actions${query}`)
   if (!response.ok) throw new Error("Impossible de charger les actions terrain. Vérifiez votre connexion ou réessayez.")
   return await response.json()
 }
 
 // Récupère une action terrain complète par son slug
 export const fetchFieldActionBySlug = async (slug) => {
-  const response = await fetch(`${API_URL}/field-actions/${slug}`)
+  const response = await publicFetch(`${API_URL}/field-actions/${slug}`)
   if (!response.ok) throw new Error(`Action terrain introuvable (slug : ${slug})`)
   return await response.json()
 }

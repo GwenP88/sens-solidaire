@@ -7,12 +7,17 @@
 //   annee       : année
 //   destination : destination optionnelle (rapports de mission)
 //   pdf_url     : lien vers le PDF
+//   noteKey     : clé de la mention de langue du PDF (« PDF in French »…), ou null (tâche 135)
 //   image       : image optionnelle (fallback si absente)
 
 // ── Composants UI
 import Button from '../ui/Button'
 
-function RapportCard({ auteur, annee, destination, type, pdf_url, image, bg = 'bg-accent-2' }) {
+// ── Langue (tâche 135) : textes fixes dans i18n/pages/reports.js ; auteur, destination et type viennent de la base
+import useTranslation from '../../i18n/useTranslation'
+
+function RapportCard({ auteur, annee, destination, type, pdf_url, image, noteKey = null, bg = 'bg-accent-2' }) {
+  const { t } = useTranslation()
   return (
     <article className={`flex flex-col ${bg} rounded-2xl overflow-hidden `}>
 
@@ -21,7 +26,7 @@ function RapportCard({ auteur, annee, destination, type, pdf_url, image, bg = 'b
         <img
           loading="lazy"
           src={image || '/images/placeholders/placeholder-rapport-mission.webp'}
-          alt={`Rapport ${auteur}`}
+          alt={t('page.reports.cardAlt', { name: auteur ?? annee })}
           className="w-full h-full object-cover"
         />
       </div>
@@ -38,7 +43,7 @@ function RapportCard({ auteur, annee, destination, type, pdf_url, image, bg = 'b
         </div>
 
         {/* ── Zone basse — bouton télécharger ── */}
-        <Button href={pdf_url} label="Télécharger le rapport ↓" variant="light" fullWidth />
+        <Button href={pdf_url} label={noteKey ? `${t('page.reports.download')} (${t(noteKey)})` : t('page.reports.download')} variant="light" fullWidth />
 
       </div>
     </article>

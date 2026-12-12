@@ -24,6 +24,7 @@ import { isYouTubeUrl } from '../../utils/youtube'
 import { FormErrorBanner, FormSection, Field, FormActionBar, MonthYearField } from '../../components/admin/FormElements'
 import { currentFirstOfMonth } from '../../utils/dates'
 import RattachementField from '../../components/admin/RattachementField'
+import EnglishVersionSection from '../../components/admin/EnglishVersionSection'
 
 const CARD_SUMMARY_LENGTH = 300 // même valeur que le backend (mediaPostService.js)
 const MAX_VIDEOS = 5            // même valeur que le backend (mediaPostController.js)
@@ -44,11 +45,21 @@ const EMPTY_FORM = {
   videos: [],  // [{ file_url, label }] — vidéos YouTube du carrousel de l'article (tâche 123)
   url: '',     // lien vers un autre site
   file: [],    // [{ file_url, label }] — 1 fichier max (PDF, audio, vidéo)
+  file_en: [], // même fichier en anglais, facultatif (tâche 135) — seulement à côté d'un fichier français
   author: '',
   source: '',
   show_homepage: false,
   rattachement: null, // FRANCE | SUISSE | COMMUN — mise en avant auprès des financeurs (172D)
+  // Version anglaise (tâche 135)
+  title_en: '',
+  content_en: '',
 }
+
+// Champs du bloc « Version anglaise » : le texte seulement pour un article qui en a un
+const englishFields = ({ withContent }) => [
+  { name: 'title_en', source: 'title', label: 'Titre (anglais)' },
+  ...(withContent ? [{ name: 'content_en', source: 'content', label: 'Texte (anglais)', multiline: true, rows: 8 }] : []),
+]
 
 function MediaPostFormPage() {
   const { id } = useParams()
@@ -84,15 +95,18 @@ function MediaPostFormPage() {
           // Photo principale en 1er (marquée is_hero), puis les photos du carrousel
           photos: [
             ...(post.image_url ? [{ file_url: post.image_url, label: '', is_hero: true }] : []),
-            ...(post.images || []).map(m => ({ file_url: m.file_url, label: m.label || '', is_hero: false })),
+            ...(post.images || []).map(m => ({ file_url: m.file_url, label: m.label || '', label_en: m.label_en || '', is_hero: false })),
           ],
           videos: (post.videos || []).map(m => ({ file_url: m.file_url, label: m.label || '' })),
           url: link && !isFile ? link : '',
           file: isFile ? [{ file_url: link, label: '' }] : [],
+          file_en: isFile && post.external_url_en ? [{ file_url: post.external_url_en, label: '' }] : [],
           author: post.author || '',
           source: post.source || '',
           show_homepage: Boolean(post.show_homepage),
           rattachement: post.rattachement,
+          title_en: post.title_en || '',
+          content_en: post.content_en || '',
         })
       } catch (err) {
         console.error('Erreur chargement :', err)
@@ -161,7 +175,7 @@ function MediaPostFormPage() {
       const hero = formData.photos.find(p => p.is_hero) || formData.photos[0]
       const gallery = hasLink
         ? []
-        : formData.photos.filter(p => p !== hero).map(({ file_url, label }) => ({ file_url, label }))
+        : formData.photos.filter(p => p !== hero).map(({ file_url, label, label_en }) => ({ file_url, label, label_en: label_en || null }))
 
       const payload = {
         title: formData.title,
@@ -170,10 +184,14 @@ function MediaPostFormPage() {
         content: formData.content,
         image_url: hero?.file_url || null,
         external_url: formData.url.trim() || formData.file[0]?.file_url || null,
+        // Fichier anglais : seulement avec un fichier français (vide → le site anglais propose le français)
+        external_url_en: (!formData.url.trim() && formData.file.length > 0 && formData.file_en[0]?.file_url) || '',
         author: formData.author,
         source: formData.source,
         show_homepage: formData.show_homepage,
         rattachement: formData.rattachement,
+        title_en: formData.title_en,
+        content_en: formData.content_en,
       }
 
       // On a besoin de l'id pour rattacher les photos : en création, c'est le serveur qui le donne
@@ -295,6 +313,19 @@ function MediaPostFormPage() {
               helperText="PDF, audio (mp3, m4a) ou vidéo courte (mp4) — 20 Mo maximum. Pour une vidéo plus longue, publiez-la sur YouTube et collez le lien ci-dessus."
             />
           </div>
+          {formData.file.length > 0 && !formData.url.trim() && (
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-medium text-dash-text">Le même fichier en anglais (facultatif)</p>
+              <AdminFileUpload
+                value={formData.file_en}
+                onChange={(file_en) => setField('file_en', file_en)}
+                accept="application/pdf,audio/mpeg,audio/mp4,audio/x-m4a,video/mp4,video/webm,.pdf,.mp3,.m4a,.mp4,.webm"
+                maxFiles={1}
+                showLabel={false}
+                helperText="Sans fichier anglais, le site anglais propose le fichier français (avec la mention « PDF in French » pour un PDF)."
+              />
+            </div>
+          )}
         </FormSection>
 
         {/* ── BLOC : Photos — une seule zone, adaptée selon où mène la carte ── */}
@@ -311,6 +342,7 @@ function MediaPostFormPage() {
             maxFiles={hasLink ? 1 : 10}
             imageType="hero"
             showLabel={true}
+            showLabelEn={!hasLink}
             layout="grid"
             allowReorder={false}
             showHeroSelector={!hasLink && formData.photos.length > 1}
@@ -359,6 +391,13 @@ function MediaPostFormPage() {
             Afficher sur la page d'accueil
           </label>
         </FormSection>
+
+        {/* ── Version anglaise (tâche 135) ── */}
+        <EnglishVersionSection
+          fields={englishFields({ withContent: !hasLink || Boolean(formData.content.trim()) })}
+          values={formData}
+          onChange={handleChange}
+        />
 
         {/* ── Actions — barre collante en bas de l'écran ── */}
         <FormActionBar

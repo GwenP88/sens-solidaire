@@ -4,7 +4,11 @@
 // ── Composants UI
 import Button from '../ui/Button'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/missions.js
+import useTranslation from '../../i18n/useTranslation'
+
 function MissionCTA({ primaryAction, secondaryAction, contactUrl = '/contact' }) {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-col sm:flex-row gap-sm w-full">
 
@@ -24,7 +28,7 @@ function MissionCTA({ primaryAction, secondaryAction, contactUrl = '/contact' })
         )
       )}
 
-      <Button to={contactUrl} className="flex-1" label="Nous contacter →" variant="secondary" fullWidth />
+      <Button to={contactUrl} className="flex-1" label={t('page.missions.common.contactUs')} variant="secondary" fullWidth />
 
     </div>
   )

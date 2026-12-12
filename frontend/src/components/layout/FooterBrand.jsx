@@ -4,8 +4,10 @@
 //   logoSize : taille du logo (classe Tailwind, ex: 'h-10', 'h-12', 'h-14')
 
 import { SOCIAL_LINKS } from '../../utils/footerData'
+import useTranslation from '../../i18n/useTranslation'
 
 function FooterBrand({ logoSize = 'h-12' }) {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-col gap-sm">
       <div className="flex items-start gap-md">
@@ -14,12 +16,12 @@ function FooterBrand({ logoSize = 'h-12' }) {
         </div>
         <span className="text-brand text-surface">Sens Solidaires</span>
       </div>
-      <p className="text-body text-surface">Une association engagée pour un monde plus solidaire et durable.</p>
-      <p className="text-body text-surface/80">Sur le terrain, nous agissons aux côtés des communautés locales pour un impact positif et durable.</p>
+      <p className="text-body text-surface">{t('footer.brand.tagline')}</p>
+      <p className="text-body text-surface/80">{t('footer.brand.text')}</p>
       <div className="flex gap-md">
         {SOCIAL_LINKS.map(({ name, icon: Icon, href }) => (
           // Lien externe : nouvel onglet ; aria-label = texte lu à la place de l'icône (tâche 173)
-          <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} (nouvel onglet)`}>
+          <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} (${t('common.newTab')})`}>
             <Icon aria-hidden="true" className="text-surface text-2xl hover:text-accent-green cursor-pointer transition-colors" />
           </a>
         ))}

@@ -7,6 +7,8 @@ import useRefreshOnFocus from '../hooks/useRefreshOnFocus'
 
 // ── Router
 import { useParams, useSearchParams } from 'react-router-dom'
+// Lien interne : « /en » ajouté sur les pages anglaises (tâche 135)
+import Link from '../i18n/LocalizedLink'
 
 // ── API
 import { fetchLocationBySlug } from '../services/api'
@@ -24,6 +26,12 @@ import { IconPin, IconGlobe, IconPerson } from '../utils/icons'
 
 // ── Référencement
 import useSEO from '../hooks/useSEO'
+
+// ── Page introuvable (lieu supprimé, en pause, ou adresse fausse)
+import { NotFoundContent } from './NotFound'
+import useTranslation from '../i18n/useTranslation'
+import { contentLangAttr } from '../i18n/contentLanguage'
+import { countryLabel } from '../utils/countryLabel'
 
 // Construit l'URL d'intégration à partir de ce que la cliente a collé.
 // Accepte : un lien Google Maps normal (@lat,lng extrait automatiquement)
@@ -50,6 +58,9 @@ function LocationDetail() {
   const [error, setError] = useState(null)
   const [showDelegationModal, setShowDelegationModal] = useState(false)
   const [searchParams] = useSearchParams()
+  const { t, lang } = useTranslation()
+  // Raccourci : textes de la page (i18n/pages/location.js)
+  const tp = (key, vars) => t(`page.location.${key}`, vars)
 
   const fromSlug = searchParams.get('from')
   const originMission = location?.missions?.find(
@@ -67,33 +78,23 @@ function LocationDetail() {
   }, [slug, refreshKey])
 
   // ── États de chargement et d'erreur
-  // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
-  useSEO({ title: location?.name, description: location?.description, image: location?.image_url })
+  const notFound = !loading && (error || !location)
+
+  // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174) ; introuvable = non référencée
+  // translated : envoyé par le serveur quand la fiche aura sa version anglaise (tâche 135) ; absent = non traduite
+  useSEO(notFound
+    ? { title: t('notFound.title'), noindex: true }
+    : { title: location?.name, description: location?.description, image: location?.image_url, translated: Boolean(location?.translated) })
 
   if (loading) {
     return (
       <p className="text-body text-primary/50 italic p-12">
-        Chargement...
+        {tp('loading')}
       </p>
     )
   }
 
-  if (error || !location) {
-    return (
-      <div className="p-12 text-center">
-        <p className="text-body text-primary/50 italic">
-          Lieu introuvable.
-        </p>
-
-        <a
-          href="/missions"
-          className="link-inline text-accent"
-        >
-          ← Retour aux missions
-        </a>
-      </div>
-    )
-  }
+  if (notFound) return <NotFoundContent back={{ to: '/missions', labelKey: 'notFound.backMissions' }} />
 
   // ── Médias — galerie sans la première image utilisée dans le hero
   const extraImages = location.gallery || []
@@ -108,7 +109,7 @@ function LocationDetail() {
           '/images/placeholders/placeholder-action-1.webp'
         }
         title={location.name}
-        country={location.country || null}
+        country={countryLabel(location, lang) || null}
       />
 
       {/* ── Contenu principal ── */}
@@ -118,19 +119,19 @@ function LocationDetail() {
 
           {/* ── Lien retour ── */}
           {originMission ? (
-            <a
-              href={`/missions/${originMission.slug}`}
+            <Link
+              to={`/missions/${originMission.slug}`}
               className="link-nav text-primary/50 hover:text-primary"
             >
-              ← Retour à la mission {originMission.title}
-            </a>
+              {tp('backToMission', { title: originMission.title })}
+            </Link>
           ) : (
-            <a
-              href="/missions"
+            <Link
+              to="/missions"
               className="link-nav text-primary/50 hover:text-primary"
             >
-              ← Retour aux missions
-            </a>
+              {tp('backToMissions')}
+            </Link>
           )}
 
           {/* ── Contenu en deux colonnes sur desktop ── */}
@@ -143,11 +144,11 @@ function LocationDetail() {
               <div className="flex flex-col gap-md">
 
                 <h2 className="h2-style text-primary">
-                  À propos de ce lieu
+                  {tp('aboutTitle')}
                 </h2>
 
-                {/* Description — découpage par double saut de ligne */}
-                <div className="flex flex-col gap-sm">
+                {/* Description — découpage par double saut de ligne ; en français si le lieu n'est pas traduit */}
+                <div lang={contentLangAttr(lang, location)} className="flex flex-col gap-sm">
                   {location.description.split('\n\n').map((para, i) => (
                     <p
                       key={i}
@@ -166,7 +167,7 @@ function LocationDetail() {
                 <div className="rounded-2xl p-6 flex flex-col gap-sm">
 
                   <h3 className="h3-style text-accent mb-0">
-                    La mission de Sens Solidaires
+                    {tp('missionTitle')}
                   </h3>
 
                   <p className="text-body text-primary/70 border-l-4 border-accent pl-4">
@@ -184,7 +185,7 @@ function LocationDetail() {
               <div className="bg-surface-mid rounded-2xl p-6 flex flex-col gap-md">
 
                 <h3 className="h3-style text-primary mb-0">
-                  Informations pratiques
+                  {tp('practicalTitle')}
                 </h3>
 
                 {/* ── Contacts sur place ── */}
@@ -192,7 +193,7 @@ function LocationDetail() {
                   <div className="flex flex-col gap-xs">
 
                     <span className="text-eyebrow text-primary/40">
-                      Contact sur place
+                      {tp('contactOnSite')}
                     </span>
 
                     <div className="flex items-start gap-xs">
@@ -206,7 +207,7 @@ function LocationDetail() {
                       className="flex items-center gap-xs link-cta text-accent hover:text-accent/80"
                     >
                       <IconPerson className="shrink-0" />
-                      Voir la délégation →
+                      {tp('seeDelegation')}
                     </button>
 
                   </div>
@@ -217,7 +218,7 @@ function LocationDetail() {
                   <div className="flex flex-col gap-xs">
 
                     <span className="text-eyebrow text-primary/40">
-                      Site web
+                      {tp('website')}
                     </span>
 
                     <a
@@ -227,7 +228,7 @@ function LocationDetail() {
                       className="flex items-center gap-xs link-cta text-accent hover:text-accent/80"
                     >
                       <IconGlobe className="shrink-0" />
-                      Visiter le site →
+                      {tp('visitWebsite')}
                     </a>
 
                   </div>
@@ -237,12 +238,13 @@ function LocationDetail() {
                 <div className="flex flex-col gap-xs">
 
                   <span className="text-eyebrow text-primary/40">
-                    Localisation
+                    {tp('location')}
                   </span>
 
                   {buildMapEmbedUrl(location.map_url) ? (
                     <iframe
                       src={buildMapEmbedUrl(location.map_url)}
+                      title={tp('mapTitle', { name: location.name })}
                       width="100%"
                       height="200"
                       style={{ border: 0 }}
@@ -257,7 +259,7 @@ function LocationDetail() {
                       <IconPin className="text-primary/20 text-2xl mx-auto mb-1" />
 
                       <p className="text-caption text-primary/40 italic">
-                        Localisation à renseigner
+                        {tp('locationMissing')}
                       </p>
 
                     </div>
@@ -281,7 +283,7 @@ function LocationDetail() {
         <section className="padding-y padding-x bg-surface-mid">
 
           <h2 className="h2-style text-primary">
-            Galerie photos
+            {tp('galleryTitle')}
           </h2>
 
           {extraImages.length <= 2 ? (

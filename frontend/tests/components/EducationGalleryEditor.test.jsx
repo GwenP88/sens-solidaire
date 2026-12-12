@@ -48,7 +48,8 @@ describe('EducationGalleryEditor', () => {
     // Délai large : la suite complète charge la machine
     expect(await screen.findByText('Photos enregistrées.', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(updateEducationSectionPhotos).toHaveBeenCalledWith(11, [
-      { file_url: '/uploads/images/atelier.webp', label: 'Atelier en classe' },
+      // label_en : légende anglaise (tâche 135), vide ici
+      { file_url: '/uploads/images/atelier.webp', label: 'Atelier en classe', label_en: null },
     ])
   })
 

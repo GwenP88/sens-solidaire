@@ -30,12 +30,14 @@ function ConfirmModal({ title, message, confirmLabel = 'Confirmer', onConfirm, o
       </div>
       <div className="flex justify-end gap-2">
         <button
+          type="button"
           onClick={onCancel}
           className="px-4 py-2 text-sm text-dash-legend hover:bg-gray-100 rounded-lg"
         >
           Annuler
         </button>
         <button
+          type="button"
           onClick={onConfirm}
           className={`px-4 py-2 text-sm text-white rounded-lg ${styles.button}`}
         >

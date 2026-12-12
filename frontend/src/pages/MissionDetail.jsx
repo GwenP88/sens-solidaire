@@ -41,6 +41,12 @@ import { getDuration } from '../utils/missions'
 // ── Référencement
 import useSEO from '../hooks/useSEO'
 
+// ── Page introuvable (mission, lieu ou action supprimé, en pause, ou adresse fausse)
+import { NotFoundContent } from './NotFound'
+import useTranslation from '../i18n/useTranslation'
+import { contentLangAttr } from '../i18n/contentLanguage'
+import { countriesLabel } from '../utils/countryLabel'
+
 function MissionDetail() {
   const { slug } = useParams()
   const [mission, setMission]   = useState(null)
@@ -48,6 +54,9 @@ function MissionDetail() {
   const [error, setError]       = useState(null)
   const [actions, setActions]   = useState([])
   const [modalOpen, setModalOpen] = useState(false)
+  const { t, lang } = useTranslation()
+  // Raccourci : textes de la page (i18n/pages/missionDetail.js)
+  const tp = key => t(`page.missionDetail.${key}`)
 
   const refreshKey = useRefreshOnFocus()
   useEffect(() => {
@@ -65,16 +74,17 @@ function MissionDetail() {
     loadMission()
   }, [slug, refreshKey])
 
-  // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
-  useSEO({ title: mission?.title, description: mission?.short_description || mission?.description, image: mission?.image_url })
+  // Seules les missions de volontariat individuel ont une page détail
+  const notFound = !loading && (error || !mission || mission.type !== 'volontariat_individuel')
 
-  if (loading) return <p className="text-body text-primary/50 italic p-12">Chargement...</p>
-  if (error || !mission || mission.type !== 'volontariat_individuel') return (
-    <div className="p-12 text-center">
-      <p className="text-body text-primary/50 italic">Mission introuvable.</p>
-      <a href="/missions" className="link-inline text-accent">← Retour aux missions</a>
-    </div>
-  )
+  // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174) ; introuvable = non référencée
+  // translated : envoyé par le serveur quand la fiche aura sa version anglaise (tâche 135) ; absent = non traduite
+  useSEO(notFound
+    ? { title: t('notFound.title'), noindex: true }
+    : { title: mission?.title, description: mission?.short_description || mission?.description, image: mission?.image_url, translated: Boolean(mission?.translated) })
+
+  if (loading) return <p className="text-body text-primary/50 italic p-12">{tp('loading')}</p>
+  if (notFound) return <NotFoundContent back={{ to: '/missions', labelKey: 'notFound.backMissions' }} />
 
   // ── Parsing des champs JSON ──
   // how_to_go : JSON array de strings ["étape 1", "étape 2"...]
@@ -100,15 +110,15 @@ function MissionDetail() {
   // mise en avant), mais la section compte quand même dans le rythme
   // d'alternance des sections voisines.
   const SECTIONS = [
-    { label: "La mission",        id: "description",     show: !!mission.description },
-    { label: "Rôle & Programme",  id: "role-programme",  show: !!mission.volunteer_role || programmeSteps.length > 0 },
-    { label: "Lieux partenaires", id: "lieux",           show: mission.locations?.length > 0 },
-    { label: "Impact terrain",    id: "impact",          show: actions.length > 0 },
-    { label: "Coût & durée",      id: "cout",            show: mission.pricing?.length > 0 },
-    { label: "Comment partir",    id: "comment-partir",  show: howToGoSteps.length > 0 },
-    { label: "Infos pratiques",   id: "infos-pratiques", show: !!mission.health_info || !!mission.admin_info },
-    { label: "Témoignages",       id: "temoignages",     show: mission.testimonials?.length > 0, fixedBg: 'bg-accent-2' },
-    { label: "Galerie",           id: "galerie",         show: galleryImages.length > 0 },
+    { label: tp('anchors.description'),   id: "description",     show: !!mission.description },
+    { label: tp('anchors.roleProgramme'), id: "role-programme",  show: !!mission.volunteer_role || programmeSteps.length > 0 },
+    { label: tp('anchors.locations'),     id: "lieux",           show: mission.locations?.length > 0 },
+    { label: tp('anchors.impact'),        id: "impact",          show: actions.length > 0 },
+    { label: tp('anchors.cost'),          id: "cout",            show: mission.pricing?.length > 0 },
+    { label: tp('anchors.howToGo'),       id: "comment-partir",  show: howToGoSteps.length > 0 },
+    { label: tp('anchors.practical'),     id: "infos-pratiques", show: !!mission.health_info || !!mission.admin_info },
+    { label: tp('anchors.testimonials'),  id: "temoignages",     show: mission.testimonials?.length > 0, fixedBg: 'bg-accent-2' },
+    { label: tp('anchors.gallery'),       id: "galerie",         show: galleryImages.length > 0 },
   ]
 
   const anchorSections = SECTIONS.filter(s => s.show)
@@ -125,6 +135,9 @@ function MissionDetail() {
   })
 
   // Type au format court attendu par le filtre (mission.type = "volontariat_individuel" en base)
+  // Fiche pas encore traduite : son texte est en français sur le site anglais (lecteurs d'écran)
+  const contentLang = contentLangAttr(lang, mission)
+
   const testimonialFilterType = mission.type === 'volontariat_individuel' ? 'individuel' : mission.type
   const testimonialsLink = `/temoignages?type=${testimonialFilterType}&destination=${mission.country?.toLowerCase()}`
 
@@ -136,6 +149,7 @@ function MissionDetail() {
         image={mission.photo_hero_url}
         title={mission.title}
         subtitle={mission.short_description}
+        contentLang={contentLang}
         duration={getDuration(mission.pricing)}
         price={mission.pricing?.sort((a, b) => a.display_order - b.display_order)[0]?.price || null}
       />
@@ -145,13 +159,13 @@ function MissionDetail() {
       {/* ── Description ── */}
       {mission.description && (
         <section id="description" className={`padding-y padding-x ${sectionBg['description']}`}>
-          <h2 className="h2-style text-primary">{mission.title}</h2>
+          <h2 lang={contentLang} className="h2-style text-primary">{mission.title}</h2>
           <div className="flex flex-col lg:flex-row gap-lg items-start">
             <div className="flex flex-col gap-md w-full lg:w-2/3">
-              <p className="text-body text-primary/80">{mission.description?.replace('---', '').trim()}</p>
-              <h3 className="h3-style text-primary mb-0">De nombreux volontaires ont déjà sauté le pas…</h3>
+              <p lang={contentLang} className="text-body text-primary/80">{mission.description?.replace('---', '').trim()}</p>
+              <h3 className="h3-style text-primary mb-0">{tp('volunteersTitle')}</h3>
               <p className="text-body text-primary/80">
-                Découvrez la satisfaction de participer à des projets porteurs de sens. Que vous soyez étudiant, en activité ou retraité, aucun diplôme particulier n'est requis : nous recherchons avant tout des personnes motivées, ouvertes aux autres et désireuses de s'engager.
+                {tp('volunteersText')}
               </p>
             </div>
             <div className="w-full lg:w-1/3 shrink-0">
@@ -174,21 +188,21 @@ function MissionDetail() {
             {/* ── Rôle du volontaire ── */}
             {mission.volunteer_role && (
               <div className="w-full lg:w-2/5 flex flex-col gap-md">
-                <h2 className="h2-style text-primary">Votre rôle sur le terrain</h2>
+                <h2 className="h2-style text-primary">{tp('roleTitle')}</h2>
                 {/* Phrase fixe — introduction de la liste */}
                 <p className="text-body text-primary/80">
-                  Au cours de votre mission, vous pourrez participer à différentes actions selon les besoins du terrain :
+                  {tp('roleIntro')}
                 </p>
                 {/* Lignes saisies dans le dashboard → puces */}
-                <LignesToPuces texte={mission.volunteer_role} />
+                <div lang={contentLang}><LignesToPuces texte={mission.volunteer_role} /></div>
               </div>
             )}
 
             {/* ── Programme jour par jour ── */}
             {programmeSteps.length > 0 && (
               <div className="w-full lg:w-3/5 flex flex-col gap-md">
-                <h2 className="h2-style text-primary">Programme de volontariat</h2>
-                <div className="flex flex-col gap-xs">
+                <h2 className="h2-style text-primary">{tp('programmeTitle')}</h2>
+                <div lang={contentLang} className="flex flex-col gap-xs">
                   {programmeSteps.map((step, i) => (
                     <div key={i} className="flex items-stretch border-l-4 border-accent rounded-r-xl overflow-hidden">
                       <span className="text-body text-accent font-semibold bg-surface-dark px-4 py-3 shrink-0 w-32 flex items-center">
@@ -202,7 +216,7 @@ function MissionDetail() {
                 </div>
                 <div className="border border-surface-dark rounded-xl px-5 py-4">
                   <p className="text-mention text-primary/40">
-                    La nature exacte de la mission dépendra des priorités du moment sur le terrain.
+                    {tp('programmeNote')}
                   </p>
                 </div>
               </div>
@@ -217,9 +231,9 @@ function MissionDetail() {
         <section id="lieux" className={`padding-y padding-x ${sectionBg['lieux']}`}>
           <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-sm mb-6">
             <div>
-              <h2 className="h2-style text-primary">Nos lieux partenaires</h2>
+              <h2 className="h2-style text-primary">{tp('locationsTitle')}</h2>
               <p className="text-body text-primary/60">
-                Nos partenaires locaux sont au cœur de chaque mission. Engagés dans la protection de la biodiversité et le développement des communautés, ils accueillent les volontaires et les accompagnent tout au long de leur expérience.
+                {tp('locationsText')}
               </p>
             </div>
           </div>
@@ -237,12 +251,12 @@ function MissionDetail() {
       <section id="impact" className={`padding-y padding-x ${sectionBg['impact']}`}>
         <div className="flex flex-col xl:flex-row items-start justify-between gap-sm mb-8">
           <div className="flex flex-col gap-xs max-w-4xl">
-            <h2 className="h2-style text-primary">Votre impact sur le terrain</h2>
+            <h2 className="h2-style text-primary">{tp('impactTitle')}</h2>
             <p className="text-body text-primary/60">
-              Depuis plus de 20 ans, des centaines de volontaires mettent leur temps, leur énergie et leurs compétences au service de projets portés par nos partenaires locaux.
+              {tp('impactText')}
             </p>
           </div>
-          <Button to={`/notre-impact?pays=${mission.country}`} label="Voir toutes les actions →" variant="secondary" />
+          <Button to={`/notre-impact?pays=${mission.country}`} label={tp('impactButton')} variant="secondary" />
         </div>
         <Carousel
             items={actions.slice(0, 4)}
@@ -254,9 +268,9 @@ function MissionDetail() {
                 title={action.title}
                 description={action.description}
                 image={action.image_url}
-                tags={action.tags.map(t => t.tag)}
+                tags={action.tags.map(tag => tag.tag)}
                 odds={action.odds.map(o => o.odd_number)}
-                country={action.countries?.map(c => c.country).join(', ')}
+                country={countriesLabel(action.countries, lang)}
               />
             )}
           />
@@ -291,30 +305,31 @@ function MissionDetail() {
             <>
               <div className="flex flex-col lg:flex-row items-start justify-between gap-sm mb-8">
                 <div>
-                  <h2 className="h2-style text-surface">Ils ont vécu l'aventure, découvrez leurs témoignages</h2>
+                  <h2 className="h2-style text-surface">{tp('testimonialsTitle')}</h2>
                   <p className="text-body text-surface/60">
-                    Chaque mission est une expérience unique. Découvrez les récits de volontaires partis avant vous.
+                    {tp('testimonialsText')}
                   </p>
                 </div>
-                <Button to={testimonialsLink} label="Voir tous les témoignages →" variant="primary" />
+                <Button to={testimonialsLink} label={tp('seeAllTestimonials')} variant="primary" />
               </div>
               <Carousel
                 items={mission.testimonials}
                 showPagination={true}
                 color="surface"
-                renderSlide={(t) => (
+                renderSlide={(item) => (
                   <TestimonialCard
-                    quote={t.content}
-                    name={t.author_name}
-                    mission={t.mission?.title || ''}
-                    avatar={t.avatar_url || undefined}
+                    quote={item.content}
+                    language={item.language}
+                    name={item.author_name}
+                    mission={item.mission?.title || ''}
+                    avatar={item.avatar_url || undefined}
                   />
                 )}
               />
               <div className="flex justify-center">
                 <Button
                   onClick={() => setModalOpen(true)}
-                  label="Vous êtes partis en mission ? Racontez-nous →"
+                  label={tp('shareTestimonial')}
                   variant="light"
                 />
               </div>
@@ -323,10 +338,10 @@ function MissionDetail() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-20 lg:gap-32">
               <Button
                 onClick={() => setModalOpen(true)}
-                label="Vous êtes partis en mission ? Racontez-nous →"
+                label={tp('shareTestimonial')}
                 variant="light"
               />
-              <Button to={testimonialsLink} label="Voir tous les témoignages →" variant="primary" />
+              <Button to={testimonialsLink} label={tp('seeAllTestimonials')} variant="primary" />
             </div>
           )}
         </section>
@@ -336,13 +351,13 @@ function MissionDetail() {
         <section id="galerie" className={`padding-y padding-x ${sectionBg['galerie']}`}>
           <GaleriePhotos
             images={galleryImages}
-            title="Plongez dans l'aventure"
-            subtitle="Explorez la mission à travers les images de nos volontaires et découvrez l'environnement, les projets et les expériences qui vous attendent sur le terrain."
+            title={tp('galleryTitle')}
+            subtitle={tp('gallerySubtitle')}
           />
         </section>
       )}
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Partager votre témoignage">
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={tp('shareModalTitle')}>
         <TestimonialForm onClose={() => setModalOpen(false)} />
       </Modal>
 

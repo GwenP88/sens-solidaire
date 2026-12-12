@@ -3,12 +3,17 @@
 
 import SubsectionEyebrow from './SubsectionEyebrow'
 
-function MissionSteps({ title = 'Comment ça fonctionne ?', steps, bgCard = 'bg-white' }) {
+// ── Langue (tâche 135) : textes dans i18n/pages/missions.js
+import useTranslation from '../../i18n/useTranslation'
+
+// title : titre du bloc, « Comment ça fonctionne ? » (traduit) par défaut
+function MissionSteps({ title, steps, bgCard = 'bg-white' }) {
+  const { t } = useTranslation()
   return (
     <div>
 
       {/* Titre de la section — h3-style porte sa propre marge, pas de mb- en dur */}
-      <SubsectionEyebrow label={title} />
+      <SubsectionEyebrow label={title || t('page.missions.common.howItWorks')} />
 
       {/* Grille 3 colonnes desktop — 1 colonne autres */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-md items-stretch mt-8">

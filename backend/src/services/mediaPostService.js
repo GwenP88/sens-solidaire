@@ -5,14 +5,23 @@ import prisma from '../config/db.js'
 import { slugify } from '../utils/slugify.js'
 import { toRattachement, rattachementWhere } from '../utils/rattachement.js'
 import { deriveShortDescription } from '../utils/shortDescription.js'
+import { englishFields } from '../utils/translation.js'
+
+// Version anglaise (tâche 135) : champs facultatifs, absents = inchangés, vides = repli sur le français
+const MEDIA_POST_EN_FIELDS = ['title_en', 'content_en']
+// external_url_en (document ou lien anglais) s'enregistre avec eux mais ne compte pas dans « traduite »
 
 // Résumé affiché sur les cartes : 300 caractères au plus (même longueur que les cartes Éducation)
 const CARD_SUMMARY_LENGTH = 300
 
-// Ajoute le résumé calculé, sans le stocker en base
+// Ajoute le résumé calculé, sans le stocker en base. Version anglaise tirée de content_en,
+// seulement si le texte anglais est rempli (sinon null : le site anglais garde le résumé français).
 const withSummary = (post) => ({
   ...post,
   short_description: deriveShortDescription(post.content || '', CARD_SUMMARY_LENGTH).shortDescription,
+  short_description_en: post.content_en
+    ? deriveShortDescription(post.content_en, CARD_SUMMARY_LENGTH).shortDescription || null
+    : null,
 })
 
 // Découpe le texte en chapô (= résumé de la carte) + suite de l'article
@@ -109,7 +118,14 @@ export const getMediaPostBySlug = async (slug) => {
 
   // Le marqueur --- ne sert qu'à couper le résumé : on le retire de l'article
   const { lead, body } = splitLead(post.content)
-  return { ...post, lead, content: body, read_time: readTime(post.content), media }
+  // Même découpage pour le texte anglais, seulement s'il est rempli (sinon null : repli sur le français)
+  const english = post.content_en ? splitLead(post.content_en) : { lead: null, body: null }
+  return {
+    ...withSummary(post),
+    lead, content: body, read_time: readTime(post.content),
+    lead_en: english.lead, content_en: english.body, read_time_en: post.content_en ? readTime(post.content_en) : null,
+    media,
+  }
 }
 
 // Liste des thèmes déjà utilisés — suggestions du formulaire (et futurs filtres)
@@ -158,6 +174,7 @@ export const create = async (data) => {
       source: toNullable(data.source),
       show_homepage: Boolean(data.show_homepage),
       rattachement: toRattachement(data.rattachement),
+      ...englishFields(data, [...MEDIA_POST_EN_FIELDS, 'external_url_en']),
     },
   })
 }
@@ -180,6 +197,9 @@ export const update = async (id, data) => {
       show_homepage: data.show_homepage !== undefined ? Boolean(data.show_homepage) : undefined,
       // Absent de la requête → inchangé (undefined est ignoré par Prisma)
       rattachement: 'rattachement' in data ? toRattachement(data.rattachement) : undefined,
+      ...englishFields(data, [...MEDIA_POST_EN_FIELDS, 'external_url_en']),
+      // Document français retiré : sa version anglaise part avec lui (le français est la référence)
+      ...('external_url' in data && !toNullable(data.external_url) ? { external_url_en: null } : {}),
     },
   })
 }

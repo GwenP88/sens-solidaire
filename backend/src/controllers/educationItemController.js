@@ -33,6 +33,13 @@ const validateItem = (body, { partial = false } = {}) => {
   if (isFilled(body.external_url) && !isValidFileUrl(String(body.external_url).trim())) {
     return "La fiche est invalide. Envoyez un fichier PDF depuis votre ordinateur ou indiquez une adresse complète (https://…)."
   }
+  if (isFilled(body.external_url_en) && !isValidFileUrl(String(body.external_url_en).trim())) {
+    return "La fiche en anglais est invalide. Envoyez un fichier PDF depuis votre ordinateur ou indiquez une adresse complète (https://…)."
+  }
+  // Fiche anglaise : seulement à côté d'une fiche française (même règle que les publications)
+  if (isFilled(body.external_url_en) && ('external_url' in body ? !isFilled(body.external_url) : !partial)) {
+    return "Ajoutez d'abord la fiche en français, puis sa version anglaise."
+  }
   if (isFilled(body.section_id) && !(Number.isInteger(Number(body.section_id)) && Number(body.section_id) > 0)) {
     return "La section choisie est invalide."
   }

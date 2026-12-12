@@ -27,7 +27,11 @@ import 'swiper/css/pagination'
 // ── Icônes
 import { IconChevronLeft, IconChevronRight } from '../../utils/icons'
 
+// ── Langue (tâche 135) : libellés pour les lecteurs d'écran
+import useTranslation from '../../i18n/useTranslation'
+
 function Carousel({ items, renderSlide, showPagination = false, color = 'primary' }) {
+  const { t } = useTranslation()
   const swiperRef = useRef(null)
 
   const hasNavigation1024 = items.length > 2
@@ -45,7 +49,7 @@ function Carousel({ items, renderSlide, showPagination = false, color = 'primary
       <button
         type="button"
         onClick={() => swiperRef.current?.slidePrev()}
-        aria-label="Élément précédent"
+        aria-label={t('common.previous')}
         className={`${chevronVisibility} absolute -left-8 top-[45%] -translate-y-1/2 z-10 text-4xl transition-colors ${
           color === 'surface' ? 'text-surface/50 hover:text-surface' : 'text-primary/50 hover:text-primary'
         }`}
@@ -79,7 +83,7 @@ function Carousel({ items, renderSlide, showPagination = false, color = 'primary
       <button
         type="button"
         onClick={() => swiperRef.current?.slideNext()}
-        aria-label="Élément suivant"
+        aria-label={t('common.next')}
         className={`${chevronVisibility} absolute -right-8 top-[45%] -translate-y-1/2 z-10 text-4xl transition-colors ${
           color === 'surface' ? 'text-surface/50 hover:text-surface' : 'text-primary/50 hover:text-primary'
         }`}

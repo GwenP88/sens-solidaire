@@ -4,7 +4,8 @@
 // le contenu n'est plus dupliqué, seule la disposition (largeurs, gap, ordre) varie par breakpoint
 
 // ── Router
-import { Link } from 'react-router-dom'
+// Lien interne : « /en » ajouté sur les pages anglaises (tâche 135)
+import Link from '../../i18n/LocalizedLink'
 
 // ── Composants layout
 import FooterCta from './FooterCta'
@@ -15,7 +16,11 @@ import FooterContact from './FooterContact'
 // ── Données
 import { DECOUVRIR_LINKS, ENGAGER_LINKS } from '../../utils/footerData'
 
+// ── Traduction des textes fixes (tâche 135)
+import useTranslation from '../../i18n/useTranslation'
+
 function Footer({ hideCta = false }) {
+  const { t } = useTranslation()
   return (
     <footer>
 
@@ -34,11 +39,11 @@ function Footer({ hideCta = false }) {
         <div className="h-px bg-surface/20" />
         <div className="flex flex-row gap-0">
           <div className="flex-1">
-            <FooterLinksColumn title="Découvrir" links={DECOUVRIR_LINKS} />
+            <FooterLinksColumn title={t('footer.discover')} links={DECOUVRIR_LINKS} />
           </div>
           <div className="w-px bg-surface/20 mx-4" />
           <div className="flex-1">
-            <FooterLinksColumn title="S'engager" links={ENGAGER_LINKS} />
+            <FooterLinksColumn title={t('footer.engage')} links={ENGAGER_LINKS} />
           </div>
         </div>
         <div className="h-px bg-surface/20" />
@@ -53,13 +58,13 @@ function Footer({ hideCta = false }) {
           </div>
           <div className="w-px bg-surface/20 self-stretch" />
           <div className="w-1/3">
-            <FooterLinksColumn title="Découvrir" links={DECOUVRIR_LINKS} />
+            <FooterLinksColumn title={t('footer.discover')} links={DECOUVRIR_LINKS} />
           </div>
         </div>
         <div className="h-px bg-surface/20 my-8" />
         <div className="flex flex-row gap-lg">
           <div className="w-1/3">
-            <FooterLinksColumn title="S'engager" links={ENGAGER_LINKS} />
+            <FooterLinksColumn title={t('footer.engage')} links={ENGAGER_LINKS} />
           </div>
           <div className="w-px bg-surface/20 self-stretch" />
           <div className="w-2/3">
@@ -75,11 +80,11 @@ function Footer({ hideCta = false }) {
         </div>
         <div className="w-px bg-surface/20 mx-8 self-center h-64" />
         <div className="w-40">
-          <FooterLinksColumn title="Découvrir" links={DECOUVRIR_LINKS} />
+          <FooterLinksColumn title={t('footer.discover')} links={DECOUVRIR_LINKS} />
         </div>
         <div className="w-px bg-surface/20 mx-8 self-center h-64" />
         <div className="w-40">
-          <FooterLinksColumn title="S'engager" links={ENGAGER_LINKS} />
+          <FooterLinksColumn title={t('footer.engage')} links={ENGAGER_LINKS} />
         </div>
         <div className="w-px bg-surface/20 mx-8 self-center h-64" />
         <div className="w-84">
@@ -90,12 +95,12 @@ function Footer({ hideCta = false }) {
       {/* Zone 3 — Barre légale */}
       <div className="bg-dark padding-x py-4 flex flex-col md:flex-row gap-xs md:gap-0 justify-between items-center border-t border-surface/15">
         <p className="text-caption text-surface/50 italic">
-          © 2026 Sens Solidaires. Tous droits réservés.
+          {t('footer.legal.copyright')}
         </p>
         <div className="flex gap-md">
-          <Link to="/mentions-legales" className="link-footer text-surface/50 hover:text-surface">Mentions légales</Link>
-          <Link to="/confidentialite" className="link-footer text-surface/50 hover:text-surface">Confidentialité</Link>
-          <Link to="/cookies" className="link-footer text-surface/50 hover:text-surface">Cookies</Link>
+          <Link to="/mentions-legales" className="link-footer text-surface/50 hover:text-surface">{t('footer.legal.mentions')}</Link>
+          <Link to="/confidentialite" className="link-footer text-surface/50 hover:text-surface">{t('footer.legal.privacy')}</Link>
+          <Link to="/cookies" className="link-footer text-surface/50 hover:text-surface">{t('footer.legal.cookies')}</Link>
         </div>
       </div>
 

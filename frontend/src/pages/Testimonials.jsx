@@ -27,14 +27,20 @@ import TestimonialForm from '../components/testimonials/TestimonialForm'
 import RapportCard from '../components/ui/RapportCard'
 
 // ── Utils
-import { buildCountryOptions, getFilterConfigTemoignages } from '../utils/filters'
+import { buildCountryOptions, getFilterConfigTemoignages, translateFilterConfig } from '../utils/filters'
+import { countryLabel, countryOption } from '../utils/countryLabel'
 
 // ── Référencement
 import useSEO from '../hooks/useSEO'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/testimonials.js
+import useTranslation from '../i18n/useTranslation'
+import { documentLanguageKey } from '../i18n/contentLanguage'
+
 function Testimonials() {
+  const { t, lang } = useTranslation()
   // ── Référencement : titre d'onglet, description Google, aperçu réseaux sociaux (tâche 174)
-  useSEO({ title: 'Témoignages', description: "Ils sont partis en mission avec Sens Solidaires : lisez les témoignages et rapports de mission de nos volontaires, ou racontez votre expérience." })
+  useSEO({ title: t('page.testimonials.seoTitle'), description: t('page.testimonials.seoDescription') })
 
   const [searchParams] = useSearchParams()
   const [filters, setFilters] = useState({
@@ -76,11 +82,16 @@ function Testimonials() {
 
   // ── Destinations proposées — pays des témoignages ET des rapports réellement publiés (tâche 170)
   const filterSelects = useMemo(
-    () => getFilterConfigTemoignages(buildCountryOptions(
-      [...testimonials.map(t => t.mission?.country), ...rapports.map(r => r.destination)],
-      { lowercaseValue: true }
-    )),
-    [testimonials, rapports]
+    // translateFilterConfig : libellés dans la langue de la page (valeurs inchangées)
+    // countryOption : nom affiché en anglais sur /en/…, valeur = nom français enregistré (?destination=kenya)
+    () => translateFilterConfig(getFilterConfigTemoignages(buildCountryOptions(
+      [
+        ...testimonials.map(item => countryOption(item.mission, lang)),
+        ...rapports.map(r => countryOption(r, lang, 'destination')),
+      ],
+      { lowercaseValue: true, lang }
+    )), t),
+    [testimonials, rapports, t, lang]
   )
 
   const filteredTestimonials = testimonials.filter(filterFn)
@@ -93,8 +104,8 @@ function Testimonials() {
 
       <HeroPage
         image="/images/design/groupe-jeune-2.webp"
-        title="Paroles de volontaires"
-        subtitle="Ils sont partis, ils ont vécu l'aventure. Découvrez leurs récits et rapports de mission."
+        title={t('page.testimonials.heroTitle')}
+        subtitle={t('page.testimonials.heroSubtitle')}
       />
 
       {/* ── Barre de filtres ── */}
@@ -110,27 +121,28 @@ function Testimonials() {
       <div className="flex justify-center py-6 bg-surface">
         <Button
           onClick={() => setModalOpen(true)}
-          label="Vous êtes partis en mission ? Racontez-nous →"
+          label={t('page.testimonials.shareCta')}
           variant="secondary"
         />
       </div>
 
       {/* ── Section témoignages ── */}
       {showTemoignages && (
-        <Section title="Témoignages" bg="bg-surface-mid">
+        <Section title={t('page.testimonials.testimonialsTitle')} bg="bg-surface-mid">
           {loading ? (
-            <p className="text-body text-primary/50 italic">Chargement...</p>
+            <p className="text-body text-primary/50 italic">{t('page.testimonials.loading')}</p>
           ) : filteredTestimonials.length === 0 ? (
-            <p className="text-body text-primary/50 italic">Aucun témoignage pour ces critères.</p>
+            <p className="text-body text-primary/50 italic">{t('page.testimonials.emptyTestimonials')}</p>
           ) : (
             <div className="grid-cards-3">
-              {filteredTestimonials.map(t => (
+              {filteredTestimonials.map(item => (
                 <TestimonialCard
-                  key={t.id}
-                  quote={t.content}
-                  name={t.author_name}
-                  mission={t.mission?.title || ''}
-                  avatar={t.avatar_url || undefined}
+                  key={item.id}
+                  quote={item.content}
+                  language={item.language}
+                  name={item.author_name}
+                  mission={item.mission?.title || ''}
+                  avatar={item.avatar_url || undefined}
                 />
               ))}
             </div>
@@ -140,9 +152,9 @@ function Testimonials() {
 
       {/* ── Section rapports de mission ── */}
       {showRapports && (
-        <Section title="Rapports de mission" bg="bg-surface">
+        <Section title={t('page.testimonials.reportsTitle')} bg="bg-surface">
           {filteredRapports.length === 0 ? (
-            <p className="text-body text-primary/50 italic">Aucun rapport pour ces critères.</p>
+            <p className="text-body text-primary/50 italic">{t('page.testimonials.emptyReports')}</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-md">
               {filteredRapports.map(r => (
@@ -150,8 +162,9 @@ function Testimonials() {
                   key={r.id}
                   auteur={r.auteur}
                   annee={r.annee}
-                  destination={r.destination}
+                  destination={countryLabel(r, lang, 'destination')}
                   pdf_url={r.pdf_url}
+                  noteKey={documentLanguageKey(lang, r.language)}  // rapport de volontaire : jamais traduit, langue d'origine signalée
                   image={r.image_url}
                 />
               ))}
@@ -162,7 +175,7 @@ function Testimonials() {
 
       <ScrollToTop />
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Partager votre témoignage">
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={t('page.testimonials.modalTitle')}>
         <TestimonialForm onClose={() => setModalOpen(false)} />
       </Modal>
     </div>

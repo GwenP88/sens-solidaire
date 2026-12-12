@@ -15,6 +15,10 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import RouteScrollReset from './components/navigation/RouteScrollReset'
 import ProtectedRoute from './components/navigation/ProtectedRoute'
 
+// ── Langue (tâche 135) ───────────────────────────────────────────────────
+// Français sans préfixe (/missions), anglais sous /en (/en/missions) : la langue est lue dans l'adresse.
+import LanguageFromUrl from './i18n/LanguageFromUrl'
+
 // ── Layout global ────────────────────────────────────────────────────────
 // Wrapper Navbar + Footer, appliqué à toutes les pages publiques via <Outlet>.
 import Layout from './components/layout/Layout'
@@ -58,6 +62,9 @@ const Education = lazy(() => import('./pages/Education'))
 // Une seule page, réglée par le pays : contenus du pays + contenus communs. Pas dans le menu (lien envoyé aux financeurs).
 const PagePays = lazy(() => import('./pages/PagePays'))
 
+// ── Page introuvable (adresse inconnue) — non référencée par Google
+const NotFound = lazy(() => import('./pages/NotFound'))
+
 // ── Pages admin — sans Navbar ni Footer ──────────────────────────────────
 // Dashboard de gestion de contenu, protégé par ProtectedRoute (JWT requis).
 const LoginAdmin = lazy(() => import('./pages/admin/LoginAdmin'))
@@ -82,10 +89,65 @@ const EducationPage = lazy(() => import('./pages/admin/EducationPage'))
 const EducationSectionFormPage = lazy(() => import('./pages/admin/EducationSectionFormPage'))
 const EducationItemFormPage = lazy(() => import('./pages/admin/EducationItemFormPage'))
 
+// ── Routes publiques ────────────────────────────────────────────────────
+// Déclarées une seule fois, montées deux fois : à la racine (français) et sous /en (anglais).
+// Chemins relatifs (sans « / » au début) : ils s'ajoutent à l'adresse du parent (« missions » → /missions ou /en/missions).
+// Fonction plutôt que constante : chaque montage reçoit ses propres éléments.
+const publicRoutes = () => (
+  <>
+    {/* Page d'accueil */}
+    <Route index element={<Home />} />
+
+    {/* Missions & lieux */}
+    <Route path="missions" element={<Missions />} />
+    <Route path="missions/:slug" element={<MissionDetail />} />
+    <Route path="lieux/:slug" element={<LocationDetail />} />
+
+    {/* Témoignages & rapports */}
+    <Route path="temoignages" element={<Testimonials />} />
+
+    {/* Contact */}
+    <Route path="contact" element={<Contact />} />
+
+    {/* Soutenir & transparence */}
+    <Route path="soutenir" element={<Soutenir />} />
+    <Route path="rapports-activite" element={<RapportsActivite />} />
+
+    {/* À propos & équipe */}
+    <Route path="a-propos" element={<APropos />} />
+    <Route path="equipe" element={<Equipe />} />
+
+    {/* Notre Impact */}
+    <Route path="notre-impact" element={<Impact />} />
+    <Route path="notre-impact/:slug" element={<ImpactDetail />} />
+
+    {/* Médias & Actualités */}
+    {/* « :slug? » : adresse propre d'un article (slug, jamais modifié), même page avec l'article ouvert en modale.
+        Une seule route : ouvrir ou fermer un article ne recharge pas la liste */}
+    <Route path="medias-et-actualites/:slug?" element={<MediaEtActualites />} />
+
+    {/* Éducation & Sensibilisation */}
+    <Route path="education-sensibilisation" element={<Education />} />
+    {/* key : React repart de zéro en passant d'un pays à l'autre (listes non mélangées) */}
+    <Route path="france" element={<PagePays key="FRANCE" pays="FRANCE" />} />
+    <Route path="suisse" element={<PagePays key="SUISSE" pays="SUISSE" />} />
+
+    {/* Pages légales */}
+    <Route path="mentions-legales" element={<MentionsLegales />} />
+    <Route path="confidentialite" element={<Confidentialite />} />
+    <Route path="cookies" element={<Cookies />} />
+
+    {/* Toute autre adresse : page introuvable (le serveur renvoie en plus le code 404) */}
+    <Route path="*" element={<NotFound />} />
+  </>
+)
+
 function App() {
   return (
     // ── BrowserRouter — active la gestion des URLs dans toute l'application
     <BrowserRouter>
+    {/* LanguageFromUrl : langue lue dans l'adresse, fournie à toutes les pages (dashboard : toujours français) */}
+    <LanguageFromUrl>
 
       <RouteScrollReset />
 
@@ -95,49 +157,12 @@ function App() {
 
         {/* ── Routes publiques — avec Navbar + Footer via Layout ── */}
         {/* Toutes les routes ici passent par <Layout>, qui affiche Navbar + Footer autour du contenu */}
-        <Route element={<Layout />}>
-
-          {/* Page d'accueil */}
-          <Route path="/" element={<Home />} />
-
-          {/* Missions & lieux */}
-          <Route path="/missions" element={<Missions />} />
-          <Route path="/missions/:slug" element={<MissionDetail />} />
-          <Route path="/lieux/:slug" element={<LocationDetail />} />
-
-          {/* Témoignages & rapports */}
-          <Route path="/temoignages" element={<Testimonials />} />
-
-          {/* Contact */}
-          <Route path="/contact" element={<Contact />} />
-
-          {/* Soutenir & transparence */}
-          <Route path="/soutenir" element={<Soutenir />} />
-          <Route path="/rapports-activite" element={<RapportsActivite />} />
-
-          {/* À propos & équipe */}
-          <Route path="/a-propos" element={<APropos />} />
-          <Route path="/equipe" element={<Equipe />} />
-
-          {/* Notre Impact */}
-          <Route path="/notre-impact" element={<Impact />} />
-          <Route path="/notre-impact/:slug" element={<ImpactDetail />} />
-
-          {/* Médias & Actualités */}
-          <Route path="/medias-et-actualites" element={<MediaEtActualites />} />
-
-          {/* Éducation & Sensibilisation */}
-          <Route path="/education-sensibilisation" element={<Education />} />
-          {/* key : React repart de zéro en passant d'un pays à l'autre (listes non mélangées) */}
-          <Route path="/france" element={<PagePays key="FRANCE" pays="FRANCE" />} />
-          <Route path="/suisse" element={<PagePays key="SUISSE" pays="SUISSE" />} />
-
-          {/* Pages légales */}
-          <Route path="/mentions-legales" element={<MentionsLegales />} />
-          <Route path="/confidentialite" element={<Confidentialite />} />
-          <Route path="/cookies" element={<Cookies />} />
-
-        </Route>
+        {/* Français : /missions… */}
+        {/* key par langue : au clic sur FR / EN, la page est recréée et relit ses contenus dans la nouvelle langue
+            (sans elle, React garde la page affichée et ses données restent dans l'ancienne langue, tâche 135) */}
+        <Route path="/" element={<Layout key="fr" />}>{publicRoutes()}</Route>
+        {/* Anglais : mêmes pages sous /en (/en, /en/missions…) */}
+        <Route path="/en" element={<Layout key="en" />}>{publicRoutes()}</Route>
 
         {/* ── Routes admin — sans Navbar ni Footer ── */}
         {/* /admin/login reste libre d'accès ; tout le reste passe par ProtectedRoute (JWT requis) */}
@@ -205,6 +230,7 @@ function App() {
       </Routes>
       </Suspense>
 
+    </LanguageFromUrl>
     </BrowserRouter>
   )
 }

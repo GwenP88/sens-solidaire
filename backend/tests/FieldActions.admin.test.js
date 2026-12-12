@@ -92,3 +92,44 @@ it("rattachement : enregistré, refusé s'il est inconnu, conservé si non envoy
 
   await cleanup()
 })
+
+// ── Version anglaise (tâche 135) : titre, résumé et texte en anglais, légende des photos ──
+it("version anglaise : enregistrée, utilisée avec ?lang=en, conservée si non envoyée, vidée → français", async () => {
+  const token = await loginAsAdmin()
+  const auth = { Authorization: `Bearer ${token}` }
+  const body = fullBody(`Action ${TEST_MARKER} anglais`)
+  const english = { title_en: "English action", description_en: "English summary", content_en: "English content." }
+
+  const created = await request(app).post("/api/admin/field-actions").set(auth).send({ ...body, ...english })
+  expect(created.status).toBe(201)
+  expect(created.body.action.title_en).toBe("English action")
+  expect(created.body.action.translated).toBe(true)
+  const id = created.body.action.id
+
+  const en = await request(app).get(`/api/field-actions/${SLUG}?lang=en`)
+  expect(en.body.title).toBe("English action")
+  expect(en.body.content).toBe("English content.")
+  expect(en.body.translated).toBe(true)
+  const fr = await request(app).get(`/api/field-actions/${SLUG}`)
+  expect(fr.body.title).toBe(body.title)
+
+  // Le formulaire renvoie l'action complète mais sans les champs anglais : ils restent
+  const partial = await request(app).patch(`/api/admin/field-actions/${id}`).set(auth).send(body)
+  expect(partial.body.action.content_en).toBe("English content.")
+
+  const emptied = await request(app).patch(`/api/admin/field-actions/${id}`).set(auth).send({ ...body, content_en: "" })
+  expect(emptied.body.action.content_en).toBeNull()
+  expect(emptied.body.action.translated).toBe(false)
+  const back = await request(app).get(`/api/field-actions/${SLUG}?lang=en`)
+  expect(back.body.content).toBe(body.content)
+  expect(back.body.translated).toBe(false)
+
+  // Photos : légende anglaise
+  const gallery = await request(app).put(`/api/admin/field-actions/${id}/media`).set(auth)
+    .send({ images: [{ file_url: `/uploads/images/${TEST_MARKER}.webp`, label: "Puits", label_en: "Well" }] })
+  expect(gallery.status).toBe(200)
+  const withPhoto = await request(app).get(`/api/field-actions/${SLUG}?lang=en`)
+  expect(withPhoto.body.gallery[0].label).toBe("Well")
+
+  await cleanup()
+})

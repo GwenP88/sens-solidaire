@@ -8,6 +8,7 @@
 //   accept          : types de fichiers acceptés (ex: "image/*" ou "application/pdf")
 //   maxFiles        : nombre maximum de fichiers (défaut : 10)
 //   showLabel       : true = affiche un champ légende/alt sous chaque fichier (défaut : true)
+//   showLabelEn     : true = ajoute la légende anglaise (label_en) sous la légende française, en grille seulement (tâche 135, défaut : false)
 //   helperText      : texte d'aide affiché sous la zone d'upload
 //   imageType       : 'hero' | 'gallery' | 'card' | 'avatar' — tiers Sharp (voir storageService.js)
 //   showForceDisplay: true = affiche une case "Toujours afficher" par fichier (défaut : false)
@@ -27,6 +28,7 @@ function AdminFileUpload({
   accept = 'image/*',
   maxFiles = 10,
   showLabel = true,
+  showLabelEn = false,
   helperText,
   imageType,
   showForceDisplay = false,
@@ -122,10 +124,10 @@ function AdminFileUpload({
     onChange(value.filter((_, i) => i !== index))
   }
 
-  // ── Modification de la légende d'un fichier ──
-  const handleLabelChange = (index, newLabel) => {
+  // ── Modification de la légende d'un fichier (field : 'label' ou 'label_en') ──
+  const handleLabelChange = (index, newLabel, field = 'label') => {
     const updated = [...value]
-    updated[index] = { ...updated[index], label: newLabel }
+    updated[index] = { ...updated[index], [field]: newLabel }
     onChange(updated)
   }
 
@@ -189,13 +191,26 @@ function AdminFileUpload({
             {/* Champ légende/alt — optionnel selon showLabel, textarea en grille pour plus de place */}
             {showLabel ? (
               layout === 'grid' ? (
-                <textarea
-                  value={item.label || ''}
-                  onChange={e => handleLabelChange(i, e.target.value)}
-                  placeholder="Légende / texte alternatif"
-                  rows={2}
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-dash-text resize-none focus:outline-none focus:ring-2 focus:ring-dash-action/30"
-                />
+                <>
+                  <textarea
+                    value={item.label || ''}
+                    onChange={e => handleLabelChange(i, e.target.value)}
+                    placeholder="Légende / texte alternatif"
+                    aria-label={showLabelEn ? 'Légende / texte alternatif (français)' : undefined}
+                    rows={2}
+                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-dash-text resize-none focus:outline-none focus:ring-2 focus:ring-dash-action/30"
+                  />
+                  {showLabelEn && (
+                    <textarea
+                      value={item.label_en || ''}
+                      onChange={e => handleLabelChange(i, e.target.value, 'label_en')}
+                      placeholder="Légende en anglais (facultatif)"
+                      aria-label="Légende / texte alternatif (anglais)"
+                      rows={2}
+                      className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-dash-text resize-none bg-dash-editorial/5 focus:outline-none focus:ring-2 focus:ring-dash-action/30"
+                    />
+                  )}
+                </>
               ) : (
                 <input
                   type="text"

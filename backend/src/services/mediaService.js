@@ -3,6 +3,12 @@
 // Pattern : remplacement complet par type — deleteMany + createMany
 
 import prisma from '../config/db.js'
+import { englishFields, contentLanguage } from '../utils/translation.js'
+
+// ── VERSION ANGLAISE (tâche 135) ──────────────────────────────
+// label_en : légende ou texte de bouton anglais (vide → repli sur le français).
+// lang : langue d'un document, 'fr' par défaut, 'en' = document anglais (PDF).
+const englishLabel = (item) => englishFields(item, ['label_en']).label_en ?? null
 
 // ── UPSERT MEDIA ──────────────────────────────────────────────
 // Remplace tous les médias d'un type donné pour une entité.
@@ -10,10 +16,14 @@ import prisma from '../config/db.js'
 //   entityType (string) — ex: 'mission'
 //   entityId   (number) — id de l'entité parente
 //   fileType   (string) — 'image' | 'pdf'
-//   urls       (array)  — [{ file_url, label? }]
-export const upsertMedia = async (entityType, entityId, fileType, urls) => {
+//   urls       (array)  — [{ file_url, label?, label_en?, file_url_en? }] — file_url_en : document anglais
+//                         d'un bouton Éducation (vide → document français)
+//   lang       (string) — 'fr' (défaut) | 'en' : seuls les médias de cette langue sont remplacés,
+//                         le PDF anglais et le PDF français s'enregistrent indépendamment
+export const upsertMedia = async (entityType, entityId, fileType, urls, lang = 'fr') => {
+  const language = contentLanguage(lang)
   await prisma.media.deleteMany({
-    where: { entity_type: entityType, entity_id: entityId, file_type: fileType }
+    where: { entity_type: entityType, entity_id: entityId, file_type: fileType, lang: language }
   })
 
   if (urls.length === 0) return
@@ -25,11 +35,22 @@ export const upsertMedia = async (entityType, entityId, fileType, urls) => {
       file_url:      item.file_url,
       file_type:     fileType,
       label:         item.label || null,
+      label_en:      englishLabel(item),
+      file_url_en:   englishFields(item, ['file_url_en']).file_url_en ?? null,
+      lang:          language,
       display_order: index + 1,
       force_display: item.force_display || false,
     }))
   })
 }
+
+// ── DOCUMENT PRÉSENT ? ──────────────────────────────────────────────────────
+// Un document anglais ne s'ajoute qu'à un document français existant (tâche 135) :
+// vrai si l'entité a déjà un média de ce type dans cette langue.
+export const hasMedia = async (entityType, entityId, fileType, lang = 'fr') =>
+  (await prisma.media.count({
+    where: { entity_type: entityType, entity_id: entityId, file_type: fileType, lang: contentLanguage(lang) },
+  })) > 0
 
 // ── SYNC GALLERY IMAGES ─────────────────────────────────────────────────────
 // Contrairement à upsertMedia (tout supprimer/recréer), celle-ci PRÉSERVE les
@@ -61,6 +82,9 @@ export const syncGalleryImages = async (entityType, entityId, items, fileType = 
         where: { id: match.id },
         data: {
           label: item.label || null,
+          // Légende anglaise et langue : modifiées seulement si envoyées (ancien formulaire → inchangées)
+          ...englishFields(item, ['label_en']),
+          ...('lang' in item ? { lang: contentLanguage(item.lang) } : {}),
           force_display: item.force_display || false,
         },
       })
@@ -72,6 +96,8 @@ export const syncGalleryImages = async (entityType, entityId, items, fileType = 
           file_url: item.file_url,
           file_type: fileType,
           label: item.label || null,
+          label_en: englishLabel(item),
+          lang: contentLanguage(item.lang),
           force_display: item.force_display || false,
           display_order: 0, // plus utilisé pour le tri galerie — voir created_at
         },

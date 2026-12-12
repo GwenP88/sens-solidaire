@@ -9,6 +9,9 @@ import MissionCTA from './MissionCTA'
 import MissionSteps from './MissionSteps'
 import SubsectionEyebrow from './SubsectionEyebrow'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/missions.js
+import useTranslation from '../../i18n/useTranslation'
+
 function MissionSection({
   // ── Identité de la section
   id,
@@ -42,6 +45,7 @@ function MissionSection({
   // ── Bloc additionnel optionnel
   children,
 }) {
+  const { t } = useTranslation()
   return (
     <section id={id} className={`padding-y padding-x ${bg}`}>
 
@@ -99,7 +103,7 @@ function MissionSection({
         <div className="mt-8">
           {carouselTitle && (
             <>
-              <SubsectionEyebrow label="Où partir en mission ?" />
+              <SubsectionEyebrow label={t('page.missions.common.whereToGo')} />
             </>
           )}
           {carouselSubtitle && (

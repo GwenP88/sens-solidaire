@@ -1,5 +1,7 @@
 // missionReportService.js
+// Rapports de volontaires : jamais traduits, enregistrés avec leur langue d'origine (language 'fr' | 'en').
 import prisma from '../config/db.js'
+import { contentLanguage } from '../utils/translation.js'
 
 // ── GET (PUBLIC) ────────────────────────────────────────────────────────
 export const getMissionReports = async (filters = {}) => {
@@ -35,6 +37,7 @@ export const create = async (data) => {
       destination: data.destination || null,
       annee: data.annee,
       pdf_url: data.pdf_url,
+      language: contentLanguage(data.language),
     },
   })
 }
@@ -49,6 +52,8 @@ export const update = async (id, data) => {
       destination: data.destination,
       annee: data.annee,
       pdf_url: data.pdf_url,
+      // Absente de la requête → inchangée
+      language: 'language' in data ? contentLanguage(data.language) : undefined,
     },
   })
 }

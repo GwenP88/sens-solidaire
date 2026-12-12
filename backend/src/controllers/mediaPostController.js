@@ -32,6 +32,11 @@ const validateMediaPost = (body, { partial = false } = {}) => {
       && !isFilled(body.external_url) && !isFilled(body.content)) {
     return "Ajoutez un texte, ou un lien / fichier à consulter."
   }
+  // Version anglaise du document : seulement à côté d'un document français (même publication)
+  if ('external_url_en' in body && isFilled(body.external_url_en)
+      && ('external_url' in body ? !isFilled(body.external_url) : !partial)) {
+    return "Ajoutez d'abord le document ou le lien en français, puis sa version anglaise."
+  }
   if (!isValidRattachement(body.rattachement)) return "Le pays concerné est invalide. Cochez France, Suisse ou les deux."
   return null
 }

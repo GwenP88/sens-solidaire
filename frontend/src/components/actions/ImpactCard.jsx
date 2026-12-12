@@ -8,7 +8,11 @@ import Button from '../ui/Button'
 import BaseContentCard from '../ui/BaseContentCard'
 import { IconPin } from '../../utils/icons'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/impact.js
+import useTranslation from '../../i18n/useTranslation'
+
 function ImpactCard({ title, description, tags, slug, country, image, odds }) {
+  const { t } = useTranslation()
   return (
     <BaseContentCard
       image={image}
@@ -35,7 +39,7 @@ function ImpactCard({ title, description, tags, slug, country, image, odds }) {
 
       {/* ── Zone basse — CTA + pays ── */}
       <div className="flex items-center justify-between">
-        <Button to={`/notre-impact/${slug}`} variant="light" label="Découvrir →" />
+        <Button to={`/notre-impact/${slug}`} variant="light" label={t('page.impact.discover')} />
         <span className="text-caption text-surface/70 flex items-center gap-xs">
           <IconPin /> {country}
         </span>

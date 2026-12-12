@@ -22,6 +22,7 @@ import DashboardTable from '../../components/admin/DashboardTable'
 import PauseConfirmModal from '../../components/admin/PauseConfirmModal'
 import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal'
 import ErrorModal from '../../components/admin/ErrorModal'
+import { ENGLISH_VERSION_COLUMN } from '../../components/admin/englishVersionColumn'
 import { ADMIN_ERRORS } from '../../utils/adminErrors'
 
 
@@ -53,6 +54,7 @@ const COLUMNS = [
       </span>
     ),
   },
+  ENGLISH_VERSION_COLUMN,   // « Complète » / « À traduire » d'après translated (tâche 135)
 ]
 
 

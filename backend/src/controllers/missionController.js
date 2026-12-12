@@ -7,6 +7,8 @@
 // Import des fonctions du service missions
 import { findAll, findAllForAdmin, findById, findBySlug, create, update, softDelete, hardDelete, findServiceCiviqueGallery } from "../services/missionService.js"
 import { isValidSlug } from '../utils/validation.js'
+import { englishFields } from '../utils/translation.js'
+import { MISSION_EN_FIELDS } from '../services/missionService.js'
 
 // ── CONSTANTES DE VALIDATION ──────────────────────────────────────────────────
 // ⚠️ TODO (à valider avec la cliente le [date]) : figer la taxonomie définitive.
@@ -240,6 +242,8 @@ export const createMission = async (req, res, next) => {
       admin_info, ministry_url, health_info, helloasso_url,
       photo_hero_url, photo_hero_alt, photo_section_url, photo_section_alt, how_to_go,
       age_min, age_max, duration_label, role_france, role_etranger, competences, candidater_url, info_service_civique_url,
+      // Version anglaise (tâche 135) : facultative, seuls les champs envoyés sont repris
+      ...englishFields(req.body, MISSION_EN_FIELDS),
     })
 
     // 5. Réponse 201 Created (ressource créée, pas un simple 200)
@@ -282,6 +286,8 @@ export const updateMission = async (req, res, next) => {
         data[champ] = req.body[champ]
       }
     }
+    // Version anglaise (tâche 135) : champ absent = inchangé, texte vide = retour au français
+    Object.assign(data, englishFields(req.body, MISSION_EN_FIELDS))
 
     // 3. Refuser une requête vide (aucun champ à modifier)
     if (Object.keys(data).length === 0) {

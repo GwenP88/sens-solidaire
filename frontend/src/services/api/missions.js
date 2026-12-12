@@ -1,7 +1,7 @@
 // services/api/missions.js
 // Missions (volontariat individuel, Service Civique) — lecture publique + CRUD admin.
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -12,7 +12,7 @@ import { API_URL, authFetch } from './client.js'
 // Paramètres optionnels : filters = { type, country }
 export const fetchMissions = async (filters = {}) => {
   const params = new URLSearchParams(filters)
-  const response = await fetch(`${API_URL}/missions?${params}`)
+  const response = await publicFetch(`${API_URL}/missions?${params}`)
   if (!response.ok) throw new Error("Impossible de charger les missions. Vérifiez votre connexion ou réessayez.")
   const data = await response.json()
   return data.missions
@@ -20,7 +20,7 @@ export const fetchMissions = async (filters = {}) => {
 
 // Récupère une mission complète par son slug
 export const fetchMissionBySlug = async (slug) => {
-  const response = await fetch(`${API_URL}/missions/${slug}`)
+  const response = await publicFetch(`${API_URL}/missions/${slug}`)
   if (!response.ok) throw new Error(`Mission introuvable (slug : ${slug})`)
   const data = await response.json()
   return data.mission
@@ -29,7 +29,7 @@ export const fetchMissionBySlug = async (slug) => {
 // GET /api/missions/service-civique/gallery — galerie combinée de tous les
 // pays Service Civique (photos forcées + plus récentes, plafonné à 10)
 export const fetchServiceCiviqueGallery = async () => {
-  const response = await fetch(`${API_URL}/missions/service-civique/gallery`)
+  const response = await publicFetch(`${API_URL}/missions/service-civique/gallery`)
   if (!response.ok) throw new Error("Impossible de charger la galerie Service Civique.")
   const data = await response.json()
   return data.media
@@ -133,11 +133,13 @@ export const updateMissionPricing = async (id, lines) => {
 }
 
 // Remplace les médias (images galerie + PDF) d'une mission
-export const updateMissionMedia = async (id, images, pdf) => {
+// pdf / pdfEn : { file_url, label, label_en, lang } | null — pdfEn = guide anglais facultatif (lang 'en', tâche 135),
+// non envoyé s'il est undefined (le guide anglais enregistré n'est alors pas touché)
+export const updateMissionMedia = async (id, images, pdf, pdfEn) => {
   const response = await authFetch(`${API_URL}/admin/missions/${id}/media`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ images, pdf }),
+    body: JSON.stringify({ images, pdf, pdf_en: pdfEn }),
   })
   if (!response.ok) {
     const data = await response.json()

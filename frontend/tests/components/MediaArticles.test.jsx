@@ -3,6 +3,7 @@
 
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 import MediaCard from '../../src/components/media/MediaCard'
 import MediaPostModal from '../../src/components/media/MediaPostModal'
 import { fetchMediaPostBySlug } from '../../src/services/api'
@@ -24,27 +25,39 @@ const POST = {
 
 beforeEach(() => vi.clearAllMocks())
 
+// La carte contient un lien interne (adresse propre de l'article) : il lui faut un routeur
+const renderCard = (props) => render(<MemoryRouter><MediaCard {...CARD} {...props} /></MemoryRouter>)
+
 // ── Carte ──────────────────────────────────────────────────────────────────
 describe('MediaCard', () => {
-  it('article du site : « Lire la suite » ouvre la modale avec l’adresse de l’article', () => {
+  it('article du site : « Lire la suite » est un lien vers l’adresse propre de l’article, le clic ouvre la modale', () => {
     const onOpen = vi.fn()
-    render(<MediaCard {...CARD} onOpen={onOpen} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Lire la suite : Atelier à Genève' }))
+    renderCard({ onOpen })
+    const link = screen.getByRole('link', { name: 'Lire la suite : Atelier à Genève' })
+    expect(link).toHaveAttribute('href', '/medias-et-actualites/atelier-geneve')
+    fireEvent.click(link)
     expect(onOpen).toHaveBeenCalledWith('atelier-geneve')
   })
 
-  it('toute la carte est cliquable (zone du bouton étendue à la carte)', () => {
-    render(<MediaCard {...CARD} onOpen={() => {}} />)
-    expect(screen.getByRole('button', { name: /Lire la suite/ }).className).toContain('after:inset-0')
+  it('Ctrl + clic : le navigateur ouvre l’adresse (nouvel onglet), la modale ne s’ouvre pas', () => {
+    const onOpen = vi.fn()
+    renderCard({ onOpen })
+    fireEvent.click(screen.getByRole('link', { name: /Lire la suite/ }), { ctrlKey: true })
+    expect(onOpen).not.toHaveBeenCalled()
+  })
+
+  it('toute la carte est cliquable (zone du lien étendue à la carte)', () => {
+    renderCard({ onOpen: () => {} })
+    expect(screen.getByRole('link', { name: /Lire la suite/ }).className).toContain('after:inset-0')
     expect(screen.getByRole('article').className).toContain('relative')
   })
 
   it('lien externe : « Consulter » ouvre le site dans un nouvel onglet, sans modale', () => {
-    render(<MediaCard {...CARD} external_url="https://exemple.org" onOpen={() => {}} />)
+    renderCard({ external_url: 'https://exemple.org', onOpen: () => {} })
     const link = screen.getByRole('link', { name: /Consulter : Atelier à Genève/ })
     expect(link).toHaveAttribute('href', 'https://exemple.org')
     expect(link).toHaveAttribute('target', '_blank')
-    expect(screen.queryByRole('button', { name: /Lire la suite/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Lire la suite/ })).toBeNull()
   })
 })
 

@@ -9,15 +9,21 @@ import Button from '../ui/Button'
 import BaseOverlayCard from '../ui/BaseOverlayCard'
 import { IconClock } from '../../utils/icons'
 
-function MissionCard({ image, badge, title, description, duration, slug, ctaLabel, ctaUrl, onClick }) {
+// ── Langue (tâche 135) : lien vers la mission avec « /en » sur les pages anglaises
+import useTranslation from '../../i18n/useTranslation'
 
-  // ── Couleurs des badges par type de mission — inline car dynamiques
-  const badgeColors = {
-    'Volontariat individuel': '#2F8A3A',
-    'Service civique': '#1D6FA4',
-    'Groupe jeunes': '#8B5E3C',
-    'Congé de solidarité': '#8B6914',
-  }
+// ── Couleurs des badges par type de mission (code en base) — inline car dynamiques
+// Clé = type et non libellé : le libellé change avec la langue.
+const BADGE_COLORS = {
+  volontariat_individuel: '#2F8A3A',
+  service_civique: '#1D6FA4',
+  groupe_jeunes: '#8B5E3C',
+  conge_solidaire: '#8B6914',
+}
+
+// type : code du type de mission en base (couleur du badge) ; badge : libellé affiché, déjà traduit
+function MissionCard({ image, type, badge, title, description, duration, slug, ctaLabel, ctaUrl, onClick }) {
+  const { localize } = useTranslation()
 
   const content = (
     <BaseOverlayCard image={image} overlayClassName="bg-black/45" className="cursor-pointer">
@@ -27,7 +33,7 @@ function MissionCard({ image, badge, title, description, duration, slug, ctaLabe
 
         {/* Badge — haut */}
         <div className="w-fit">
-          <span className="text-badge text-surface px-2 py-0.5 rounded uppercase tracking-wider" style={{ backgroundColor: badgeColors[badge] }}>
+          <span className="text-badge text-surface px-2 py-0.5 rounded uppercase tracking-wider" style={{ backgroundColor: BADGE_COLORS[type] }}>
             {badge}
           </span>
         </div>
@@ -62,7 +68,7 @@ function MissionCard({ image, badge, title, description, duration, slug, ctaLabe
   }
 
   // Comportement par défaut — navigation classique
-  const href = ctaUrl || `/missions/${slug}`
+  const href = localize(ctaUrl || `/missions/${slug}`)
   return <a href={href}>{content}</a>
 }
 

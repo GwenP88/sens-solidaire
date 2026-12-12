@@ -152,3 +152,39 @@ describe("Mass assignment via le corps de la requête", () => {
     expect(row.status).toBe("approved")
   })
 })
+// ============================================================
+// LANGUE D'ORIGINE (tâche 135) — jamais traduite
+// ============================================================
+describe("Langue d'origine d'un témoignage (tâche 135)", () => {
+  it("soumission publique depuis le site anglais → language 'en', statut toujours 'pending'", async () => {
+    const res = await request(app).post("/api/testimonials").send({
+      author_name: `${NAME_PREFIX} EN`, content: "Great mission.", consent_given: true, language: "en", status: "approved",
+    })
+    expect(res.status).toBe(201)
+    const row = await prisma.testimonial.findUnique({ where: { id: res.body.id } })
+    expect(row.language).toBe("en")
+    expect(row.status).toBe("pending")
+  })
+
+  it("langue absente ou inconnue → 'fr'", async () => {
+    const none = await request(app).post("/api/testimonials").send({ author_name: `${NAME_PREFIX} FR`, content: "Super.", consent_given: true })
+    const odd = await request(app).post("/api/testimonials").send({ author_name: `${NAME_PREFIX} XX`, content: "Super.", consent_given: true, language: "de" })
+    expect((await prisma.testimonial.findUnique({ where: { id: none.body.id } })).language).toBe("fr")
+    expect((await prisma.testimonial.findUnique({ where: { id: odd.body.id } })).language).toBe("fr")
+  })
+
+  it("dashboard : langue enregistrée à la création, modifiée seulement si envoyée", async () => {
+    const auth = { Authorization: `Bearer ${token}` }
+    const created = await request(app).post("/api/admin/testimonials").set(auth)
+      .send({ author_name: `${NAME_PREFIX} admin EN`, content: "Amazing.", language: "en" })
+    expect(created.status).toBe(201)
+    const id = created.body.testimonial?.id ?? created.body.id
+    expect((await prisma.testimonial.findUnique({ where: { id } })).language).toBe("en")
+
+    await request(app).patch(`/api/admin/testimonials/${id}`).set(auth).send({ content: "Amazing!" })
+    expect((await prisma.testimonial.findUnique({ where: { id } })).language).toBe("en")
+
+    await request(app).patch(`/api/admin/testimonials/${id}`).set(auth).send({ language: "fr" })
+    expect((await prisma.testimonial.findUnique({ where: { id } })).language).toBe("fr")
+  })
+})

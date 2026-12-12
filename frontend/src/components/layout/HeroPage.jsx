@@ -2,11 +2,16 @@
 // Hero secondaire réutilisable pour toutes les pages intérieures
 // Plus compact que le Hero home — pas de CTA, juste titre + sous-titre
 // Props optionnelles : duration, price — affichées uniquement sur les pages mission détail
+// contentLang : « fr » quand le titre est resté en français sur le site anglais (fiche non traduite, tâche 135)
 
 // ── Composants UI
 import { IconClock, IconMoney, IconPin, IconPerson } from '../../utils/icons'
 
-function HeroPage({ image, title, subtitle, duration, price, age, country, tags }) {
+// ── Langue (tâche 135) : « À partir de … € » dans i18n/pages/home.js (heroPage)
+import useTranslation from '../../i18n/useTranslation'
+
+function HeroPage({ image, title, subtitle, duration, price, age, country, tags, contentLang }) {
+  const { t } = useTranslation()
   return (
     <div className="relative w-full h-80 md:h-96 lg:h-120 flex items-end padding-x hero-page-py">
 
@@ -18,9 +23,9 @@ function HeroPage({ image, title, subtitle, duration, price, age, country, tags 
       <div className="relative flex flex-col gap-xs">
 
         <span className="text-eyebrow text-surface">Sens Solidaires</span>
-        <h1 className="h1-style text-surface max-w-5xl">{title}</h1>
+        <h1 lang={contentLang} className="h1-style text-surface max-w-5xl">{title}</h1>
 
-        {subtitle && <p className="text-lead text-surface max-w-4xl">{subtitle}</p>}
+        {subtitle && <p lang={contentLang} className="text-lead text-surface max-w-4xl">{subtitle}</p>}
 
         {/* Infos rapides — durée + prix + age — missions détail */}
         {(duration || price || age) && (
@@ -32,7 +37,7 @@ function HeroPage({ image, title, subtitle, duration, price, age, country, tags 
             )}
             {price && (
               <span className="text-body text-surface/80 flex items-center gap-xs">
-                <IconMoney className="text-surface text-base" />À partir de {price} €
+                <IconMoney className="text-surface text-base" />{t('page.home.heroPage.priceFrom', { price })}
               </span>
             )}
             {age && (

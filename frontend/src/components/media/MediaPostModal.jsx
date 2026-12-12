@@ -17,15 +17,21 @@ import Carousel from '../ui/Carousel'
 import TexteMisEnForme from '../ui/TexteMisEnForme'
 import YouTubeSlide from './YouTubeSlide'
 import YouTubePlayer from './YouTubePlayer'
+import Button from '../ui/Button'
 
 // ── Utils
 import { formatMonthYear } from '../../utils/dates'
+import useTranslation from '../../i18n/useTranslation'
+import { contentLangAttr, isFrenchDocument, isFrenchFile } from '../../i18n/contentLanguage'
 
 // Médias de l'article, rangés par type
 const byType = (post, type) => post.media?.filter(m => m.file_type === type) || []
 
 // ── Contenu de l'article (une fois chargé)
 function ArticleContent({ post }) {
+  const { t, lang, locale } = useTranslation()
+  // Article pas encore traduit : texte en français sur le site anglais
+  const contentLang = contentLangAttr(lang, post)
   // Vidéo YouTube en cours de lecture, affichée au-dessus du carrousel (null = aucune)
   const [playingVideo, setPlayingVideo] = useState(null)
 
@@ -42,11 +48,11 @@ function ArticleContent({ post }) {
 
   // Date, thème, source, auteur, temps de lecture : seulement ce qui est renseigné
   const meta = [
-    formatMonthYear(post.date),
+    formatMonthYear(post.date, locale),
     post.theme,
-    post.source && `Source : ${post.source}`,
-    post.author && `Auteur : ${post.author}`,
-    post.read_time && `${post.read_time} min de lecture`,
+    post.source && t('media.source', { value: post.source }),
+    post.author && t('media.author', { value: post.author }),
+    post.read_time && t('media.readTime', { count: post.read_time }),
   ].filter(Boolean)
 
   return (
@@ -55,8 +61,17 @@ function ArticleContent({ post }) {
       <p className="text-caption text-primary/90 text-center mb-0">{meta.join(' — ')}</p>
 
       {/* Chapô (début du texte, avant le repère ---) puis texte complet */}
-      {post.lead && <p className="text-lg font-semibold text-primary leading-relaxed mb-0">{post.lead}</p>}
-      {post.content && <TexteMisEnForme texte={post.content} />}
+      {post.lead && <p lang={contentLang} className="text-lg font-semibold text-primary leading-relaxed mb-0">{post.lead}</p>}
+      {post.content && <div lang={contentLang}><TexteMisEnForme texte={post.content} /></div>}
+
+      {/* Lien vers un autre site (article de presse, PDF, audio) : utile quand l'article est ouvert par son adresse */}
+      {post.external_url && (
+        <Button
+          href={post.external_url}
+          label={isFrenchFile(lang, post, 'external_url') ? `${t('media.consult')} (${t('common.inFrench')})` : t('media.consult')}
+          className="self-center"
+        />
+      )}
 
       {/* Fichiers vidéo et audio envoyés depuis le dashboard */}
       {(videoFiles.length > 0 || audios.length > 0) && (
@@ -65,7 +80,7 @@ function ArticleContent({ post }) {
             <video key={`v${i}`} src={m.file_url} controls className="w-full rounded-xl" />
           ))}
           {audios.map((m, i) => (
-            <audio key={`a${i}`} controls className="w-full" aria-label={m.label || 'Extrait audio'}>
+            <audio key={`a${i}`} controls className="w-full" aria-label={m.label || t('media.audio')}>
               <source src={m.file_url} />
             </audio>
           ))}
@@ -75,7 +90,7 @@ function ArticleContent({ post }) {
       {/* Documents (PDF) et liens, ouverts dans un nouvel onglet */}
       {documents.length > 0 && (
         <div className="flex flex-col gap-xs">
-          <h3 className="h3-style text-primary mb-0">Documents</h3>
+          <h3 className="h3-style text-primary mb-0">{t('media.documents')}</h3>
           {documents.map((m, i) => {
             const Icon = m.file_type === 'pdf' ? FiFileText : FiExternalLink
             return (
@@ -88,7 +103,8 @@ function ArticleContent({ post }) {
               >
                 <Icon aria-hidden="true" className="text-accent text-lg shrink-0" />
                 <span className="text-body text-primary/90 line-clamp-2">
-                  {m.label || (m.file_type === 'pdf' ? 'Télécharger le PDF' : 'Voir le lien')}
+                  {m.label || (m.file_type === 'pdf' ? t('media.downloadPdf') : t('media.viewLink'))}
+                  {m.file_type === 'pdf' && isFrenchDocument(lang, m) && ` (${t('common.inFrench')})`}
                 </span>
               </a>
             )
@@ -100,7 +116,7 @@ function ArticleContent({ post }) {
       {carouselItems.length > 0 && (
         <div className="flex flex-col gap-sm">
           <h3 className="h3-style text-primary mb-0">
-            {youtube.length > 0 ? 'En images et en vidéos' : 'En images'}
+            {youtube.length > 0 ? t('media.imagesAndVideos') : t('media.images')}
           </h3>
           {playingVideo && (
             <div className="flex flex-col gap-xs">
@@ -110,7 +126,7 @@ function ArticleContent({ post }) {
                 onClick={() => setPlayingVideo(null)}
                 className="self-end link-cta text-accent hover:text-accent/80 cursor-pointer"
               >
-                Fermer la vidéo
+                {t('media.closeVideo')}
               </button>
             </div>
           )}
@@ -133,27 +149,30 @@ function ArticleContent({ post }) {
 //   slug    : adresse de l'article à afficher, ou null (modale fermée)
 //   onClose : ferme la modale
 function MediaPostModal({ slug, onClose }) {
+  const { t } = useTranslation()
+
   // Article chargé, avec l'adresse demandée : tant qu'elle diffère de slug, on affiche « Chargement… »
-  const [loaded, setLoaded] = useState({ slug: null, post: null, error: null })
+  // error : simple indicateur ; le texte affiché suit la langue du site au moment de l'affichage
+  const [loaded, setLoaded] = useState({ slug: null, post: null, error: false })
 
   useEffect(() => {
     if (!slug) return
     let cancelled = false
     fetchMediaPostBySlug(slug)
-      .then(post => { if (!cancelled) setLoaded({ slug, post, error: null }) })
+      .then(post => { if (!cancelled) setLoaded({ slug, post, error: false }) })
       .catch(() => {
-        if (!cancelled) setLoaded({ slug, post: null, error: "Impossible d'afficher cet article. Vérifiez votre connexion et réessayez." })
+        if (!cancelled) setLoaded({ slug, post: null, error: true })
       })
     return () => { cancelled = true }
   }, [slug])
 
   const ready = loaded.slug === slug
-  const title = ready && loaded.post ? loaded.post.title : 'Article'
+  const title = ready && loaded.post ? loaded.post.title : t('media.article')
 
   return (
     <Modal isOpen={Boolean(slug)} onClose={onClose} title={title}>
-      {!ready && <p className="text-body text-primary/90 italic text-center">Chargement...</p>}
-      {ready && loaded.error && <p className="text-body text-primary/90 text-center">{loaded.error}</p>}
+      {!ready && <p className="text-body text-primary/90 italic text-center">{t('media.loading')}</p>}
+      {ready && loaded.error && <p className="text-body text-primary/90 text-center">{t('media.loadError')}</p>}
       {ready && loaded.post && <ArticleContent key={slug} post={loaded.post} />}
     </Modal>
   )

@@ -8,7 +8,12 @@
 //   avatar      : URL de la photo
 //   bg          : classe de fond (défaut : bg-surface-mid)
 
+// ── Langue (tâche 135) : texte de la photo dans i18n/pages/team.js ; nom, poste et description viennent de la base
+import useTranslation from '../../i18n/useTranslation'
+
 function TeamMemberCard({ variant = 'large', nom, role, description, avatar, bg = 'bg-surface-mid' }) {
+  const { t } = useTranslation()
+  const portraitAlt = t('page.team.portraitAlt', { name: nom })
 
   if (variant === 'large') {
     return (
@@ -16,7 +21,7 @@ function TeamMemberCard({ variant = 'large', nom, role, description, avatar, bg 
         <img
           loading="lazy"
           src={avatar || '/images/placeholders/placeholder-avatar.webp'}
-          alt={`Portrait de ${nom}`}
+          alt={portraitAlt}
           className="w-20 h-20 rounded-full object-cover shrink-0"
         />
         <div className="flex flex-col gap-xs">
@@ -33,7 +38,7 @@ function TeamMemberCard({ variant = 'large', nom, role, description, avatar, bg 
       <img
         loading="lazy"
         src={avatar || '/images/placeholders/placeholder-avatar.webp'}
-        alt={`Portrait de ${nom}`}
+        alt={portraitAlt}
         className="w-16 h-16 rounded-full object-cover"
       />
       <p className="h3-style text-primary">{nom}</p>

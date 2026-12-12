@@ -8,6 +8,25 @@
 
 import prisma from "../config/db.js"
 import { deriveShortDescription } from '../utils/shortDescription.js'
+import { englishFields } from '../utils/translation.js'
+
+// ── VERSION ANGLAISE (tâche 135) ─────────────────────────────────────────────
+// Champs anglais acceptés depuis le dashboard, tous facultatifs (vide = repli sur le français).
+// short_description_en est déduit de description_en (même repère « --- » qu'en français).
+export const MISSION_EN_FIELDS = [
+  'title_en', 'short_description_en', 'description_en', 'volunteer_role_en', 'programme_en',
+  'included_en', 'not_include_en', 'how_to_go_en', 'admin_info_en', 'health_info_en',
+  'role_france_en', 'role_etranger_en', 'competences_en', 'duration_label_en',
+  'photo_hero_alt_en', 'photo_section_alt_en',
+]
+
+// Description anglaise envoyée → résumé anglais recalculé ; vidée → résumé anglais vidé aussi.
+// Un résumé anglais envoyé explicitement (rempli) est gardé tel quel.
+const withEnglishSummary = (data) => {
+  if (!('description_en' in data) || data.short_description_en) return data
+  const short = data.description_en ? deriveShortDescription(data.description_en).shortDescription : null
+  return { ...data, short_description_en: short || null }
+}
 
 // ── FIND ALL ─────────────────────────────────────────────────────────────────
 // Récupère toutes les missions actives avec filtres optionnels
@@ -187,6 +206,9 @@ export const create = async (data) => {
         competences:       data.competences,
         candidater_url:    data.candidater_url,
         info_service_civique_url: data.info_service_civique_url,
+
+        // — Version anglaise (facultative) —
+        ...withEnglishSummary(englishFields(data, MISSION_EN_FIELDS)),
       },
     })
 
@@ -214,6 +236,7 @@ export const update = async (id, data) => {
     const { shortDescription } = deriveShortDescription(data.description)
     data = { ...data, short_description: shortDescription }
   }
+  data = withEnglishSummary(data)
   try {
     const mission = await prisma.mission.update({
       where: { id },   // on cible par l'id (stable), pas le slug

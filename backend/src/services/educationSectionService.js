@@ -5,6 +5,10 @@ import prisma from '../config/db.js'
 import { slugify } from '../utils/slugify.js'
 import { toRattachement, rattachementWhere } from '../utils/rattachement.js'
 import { syncGalleryImages, upsertMedia } from './mediaService.js'
+import { englishFields } from '../utils/translation.js'
+
+// Version anglaise (tâche 135) : champs facultatifs, absents = inchangés, vides = repli sur le français
+const SECTION_EN_FIELDS = ['eyebrow_en', 'title_en', 'content_en', 'price_eur_en', 'price_chf_en', 'price_detail_en']
 
 // Type d'entité dans la table Media (polymorphe) : photos (file_type 'image') et boutons (file_type 'link')
 const ENTITY_TYPE = 'education_section'
@@ -19,7 +23,10 @@ export const SECTION_AUDIENCES = ['maternelle', 'elementaire', 'college', 'lycee
 const pickFields = (data) => {
   const fields = allFields(data)
   // Modification partielle (PATCH) : un champ absent de la requête n'est pas vidé en base
-  return Object.fromEntries(Object.entries(fields).filter(([key]) => key in data))
+  return {
+    ...Object.fromEntries(Object.entries(fields).filter(([key]) => key in data)),
+    ...englishFields(data, SECTION_EN_FIELDS),
+  }
 }
 
 const allFields = (data) => ({
@@ -126,7 +133,7 @@ export const update = async (id, data) => {
 export const updateMedia = async (id, { images, buttons }) => {
   if (images !== undefined) await syncGalleryImages(ENTITY_TYPE, id, images, 'image')
   if (buttons !== undefined) {
-    await upsertMedia(ENTITY_TYPE, id, 'link', buttons.map(b => ({ file_url: b.url, label: b.label })))
+    await upsertMedia(ENTITY_TYPE, id, 'link', buttons.map(b => ({ file_url: b.url, label: b.label, label_en: b.label_en, file_url_en: b.url_en })))
   }
 }
 

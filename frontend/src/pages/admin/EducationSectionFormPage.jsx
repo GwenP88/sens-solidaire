@@ -12,6 +12,7 @@ import {
 import useAdminForm from '../../hooks/useAdminForm'
 import ButtonLinksField from '../../components/admin/ButtonLinksField'
 import RattachementField from '../../components/admin/RattachementField'
+import EnglishVersionSection from '../../components/admin/EnglishVersionSection'
 import { FormErrorBanner, FormSection, Field, TextareaField, FormActionBar } from '../../components/admin/FormElements'
 import AnchorNav from '../../components/navigation/AnchorNav'
 import { isValidButtonUrl } from '../../utils/validation'
@@ -27,7 +28,28 @@ const EMPTY_FORM = {
   price_detail: '',
   buttons: [],      // « Nous contacter » est affiché d'office à côté du titre : pas besoin de l'ajouter ici
   rattachement: null,
+  // Version anglaise (tâche 135)
+  eyebrow_en: '',
+  title_en: '',
+  content_en: '',
+  price_eur_en: '',
+  price_chf_en: '',
+  price_detail_en: '',
 }
+
+// Champs du bloc « Version anglaise » (les textes des boutons se traduisent dans « Informations pratiques »)
+const ENGLISH_FIELDS = [
+  { name: 'eyebrow_en', source: 'eyebrow', label: 'Petit titre au-dessus (anglais)' },
+  { name: 'title_en', source: 'title', label: 'Titre de la section (anglais)' },
+  {
+    name: 'content_en', source: 'content', label: 'Texte de présentation (anglais)', multiline: true, rows: 12,
+    hint: 'Même mise en page que le français : ligne vide pour un nouveau paragraphe, « - » en début de ligne pour une puce.',
+  },
+  { name: 'price_eur_en', source: 'price_eur', label: 'Tarif en euros (anglais)', hint: 'ex. : Free, On request' },
+  { name: 'price_chf_en', source: 'price_chf', label: 'Tarif en francs suisses (anglais)' },
+  { name: 'price_detail_en', source: 'price_detail', label: 'Précision sur le tarif (anglais)' },
+]
+const ENGLISH_KEYS = ENGLISH_FIELDS.map(f => f.name)
 
 // Bouton chargé depuis la base : un document envoyé depuis l'ordinateur est rangé dans /uploads/
 const buttonKind = (url) => (String(url).startsWith('/uploads/') ? 'document' : 'link')
@@ -57,8 +79,9 @@ function EducationSectionFormPage() {
           price_eur: section.price_eur || '',
           price_chf: section.price_chf || '',
           price_detail: section.price_detail || '',
-          buttons: (section.buttons || []).map(b => ({ label: b.label || '', url: b.file_url, kind: buttonKind(b.file_url) })),
+          buttons: (section.buttons || []).map(b => ({ label: b.label || '', label_en: b.label_en || '', url: b.file_url, url_en: b.file_url_en || '', kind: buttonKind(b.file_url) })),
           rattachement: section.rattachement,
+          ...Object.fromEntries(ENGLISH_KEYS.map(key => [key, section[key] || ''])),
         })
       } catch (err) {
         console.error('Erreur chargement :', err)
@@ -118,6 +141,7 @@ function EducationSectionFormPage() {
         price_chf: formData.price_chf,
         price_detail: formData.price_detail,
         rattachement: formData.rattachement,
+        ...Object.fromEntries(ENGLISH_KEYS.map(key => [key, formData[key]])),
       }
 
       let sectionId
@@ -132,7 +156,8 @@ function EducationSectionFormPage() {
       // Boutons seuls : les photos (page Galerie) ne sont pas touchées
       await updateEducationSectionButtons(
         sectionId,
-        formData.buttons.map(b => ({ label: b.label.trim(), url: b.url.trim() })),
+        // url_en : document anglais facultatif, seulement pour un bouton « document » (tâche 135)
+        formData.buttons.map(b => ({ label: b.label.trim(), label_en: (b.label_en || '').trim(), url: b.url.trim(), url_en: b.kind === 'document' ? (b.url_en || '') : '' })),
       )
 
       navigate(BACK)
@@ -150,6 +175,7 @@ function EducationSectionFormPage() {
     { label: 'Présentation',    id: 'presentation' },
     { label: 'Infos pratiques', id: 'infos-pratiques' },
     { label: 'Pays concerné',   id: 'pays-concerne' },
+    { label: 'Version anglaise', id: 'version-anglaise' },
   ]
 
   return (
@@ -266,6 +292,8 @@ function EducationSectionFormPage() {
             error={fieldErrors.rattachement}
           />
         </FormSection>
+
+        <EnglishVersionSection fields={ENGLISH_FIELDS} values={formData} onChange={handleChange} />
 
         <FormActionBar
           onCancel={() => navigate(BACK)}

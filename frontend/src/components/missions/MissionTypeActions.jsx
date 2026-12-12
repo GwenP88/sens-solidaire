@@ -5,14 +5,19 @@ import Carousel from '../ui/Carousel'
 import ImpactCard from '../actions/ImpactCard'
 import SubsectionEyebrow from './SubsectionEyebrow'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/missions.js
+import useTranslation from '../../i18n/useTranslation'
+import { countriesLabel } from '../../utils/countryLabel'
+
 function MissionTypeActions({ actions }) {
+  const { t, lang } = useTranslation()
   if (actions.length === 0) return null
 
   return (
     <div className="mt-12">
-      <SubsectionEyebrow label="Notre impact sur le terrain" />
+      <SubsectionEyebrow label={t('page.missions.common.actionsTitle')} />
       <p className="text-body text-primary/60 mb-8">
-        Découvrez quelques-unes des actions menées avec nos partenaires locaux.
+        {t('page.missions.common.actionsSubtitle')}
       </p>
       <Carousel
         items={actions.slice(0, 6)}
@@ -24,9 +29,9 @@ function MissionTypeActions({ actions }) {
             title={action.title}
             description={action.description}
             image={action.image_url}
-            tags={action.tags.map(t => t.tag)}
+            tags={action.tags.map(tag => tag.tag)}
             odds={action.odds.map(o => o.odd_number)}
-            country={action.countries?.map(c => c.country).join(', ')}
+            country={countriesLabel(action.countries, lang)}
           />
         )}
       />

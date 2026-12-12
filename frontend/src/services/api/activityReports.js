@@ -1,7 +1,7 @@
 // services/api/activityReports.js
 // Rapports d'activité annuels — lecture publique + CRUD admin.
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -10,7 +10,7 @@ import { API_URL, authFetch } from './client.js'
 
 // Récupère tous les rapports d'activité
 export const fetchActivityReports = async () => {
-  const response = await fetch(`${API_URL}/activity-reports`)
+  const response = await publicFetch(`${API_URL}/activity-reports`)
   if (!response.ok) throw new Error("Impossible de charger les rapports d'activité. Vérifiez votre connexion ou réessayez.")
   return await response.json()
 }

@@ -4,6 +4,18 @@
 // URL relative : le proxy Vite (vite.config.js) redirige /api vers le backend
 export const API_URL = "/api"
 
+// ── LANGUE DES CONTENUS (tâche 135) ─────────────────────────────────────
+// Langue du site public, donnée par LanguageProvider : sur /en/…, chaque lecture publique ajoute
+// ?lang=en et le serveur renvoie la version anglaise des contenus (repli sur le français).
+let apiLang = "fr"
+export const setApiLanguage = (lang) => { apiLang = lang === "en" ? "en" : "fr" }
+
+// Lecture publique (GET, sans authentification) dans la langue du site.
+export const publicFetch = (url, options) => {
+  const localized = apiLang === "en" ? `${url}${url.includes("?") ? "&" : "?"}lang=en` : url
+  return fetch(localized, options)
+}
+
 // authFetch — ajoute le token à chaque requête protégée du dashboard.
 // Au 1er 401 (access token expiré, 15 min), tente un refresh SILENCIEUX via
 // le cookie HTTP-Only avant de déconnecter.

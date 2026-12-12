@@ -33,7 +33,7 @@ describe('useSEO', () => {
 
   it('image de partage convertie en adresse complète', () => {
     renderHook(() => useSEO({ title: 'Photo', image: '/uploads/images/photo.webp' }))
-    expect(meta('meta[property="og:image"]')).toBe(`${window.location.origin}/uploads/images/photo.webp`)
+    expect(meta('meta[property="og:image"]')).toBe(`https://www.sensolidaire.org/uploads/images/photo.webp`)
   })
 
   it('page du dashboard : exclue des moteurs de recherche', () => {

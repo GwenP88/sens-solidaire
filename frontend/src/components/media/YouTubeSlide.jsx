@@ -4,12 +4,16 @@
 import { IconVideoPlay } from '../../utils/icons'
 import { getYouTubeId, getYouTubeThumbnail } from '../../utils/youtube'
 
+// ── Langue (tâche 135) : textes dans i18n/pages/mediaPage.js
+import useTranslation from '../../i18n/useTranslation'
+
 // Props :
 //   url       : lien YouTube collé dans le dashboard
 //   label     : légende facultative (sert aussi de texte alternatif)
 //   onPlay    : appelé au clic — la page ouvre alors le lecteur dans une modale
 //   className : hauteur / arrondi, pour s'aligner sur les photos du même carrousel
 function YouTubeSlide({ url, label, onPlay, className = 'w-full h-56 rounded-xl' }) {
+  const { t } = useTranslation()
   const id = getYouTubeId(url)
   if (!id) return null
 
@@ -18,7 +22,7 @@ function YouTubeSlide({ url, label, onPlay, className = 'w-full h-56 rounded-xl'
       type="button"
       onClick={onPlay}
       className={`group relative block overflow-hidden bg-dark ${className}`}
-      aria-label={`Lire la vidéo${label ? ` : ${label}` : ''}`}
+      aria-label={label ? t('page.mediaPage.video.playWithLabel', { label }) : t('page.mediaPage.video.play')}
     >
       {/* loading="lazy" : la miniature n'est téléchargée que lorsqu'elle approche de l'écran */}
       <img src={getYouTubeThumbnail(id)} alt="" loading="lazy" className="w-full h-full object-cover" />

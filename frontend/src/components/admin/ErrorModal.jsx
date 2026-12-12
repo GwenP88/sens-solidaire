@@ -11,6 +11,7 @@ function ErrorModal({ title = 'Une erreur est survenue', message, onClose }) {
       </p>
       <div className="flex justify-end">
         <button
+          type="button"
           onClick={onClose}
           autoFocus
           className="px-4 py-2 text-sm text-white rounded-lg bg-dash-action hover:bg-dash-action/90"

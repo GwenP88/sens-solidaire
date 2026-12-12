@@ -15,74 +15,71 @@ import {
   IconFrance, IconAbroad, IconGrow,
 } from '../../utils/icons'
 
-const STEPS = [
-  {
-    icon: IconFrance,
-    title: 'Une première partie en France',
-    description: 'À Nice ou Annemasse, vous animez des actions de sensibilisation au développement durable et découvrez le fonctionnement de l\'association avant votre mission à l\'international.',
-  },
-  {
-    icon: IconAbroad,
-    title: 'Puis une immersion à l\'étranger',
-    description: 'Vous rejoignez l\'une de nos délégations au Kenya, au Sénégal ou en Côte d\'Ivoire pour participer à des projets concrets de préservation de la biodiversité et d\'éducation.',
-  },
-  {
-    icon: IconGrow,
-    title: 'Développer de nouvelles compétences',
-    description: 'Cette expérience vous permet de gagner en autonomie, de travailler en équipe et de développer des compétences valorisées dans votre parcours personnel et professionnel.',
-  },
-]
+// ── Langue (tâche 135) : textes dans i18n/pages/missions.js
+import useTranslation from '../../i18n/useTranslation'
+
+// Icônes des 3 étapes, dans l'ordre (textes : civicService.step1Title… dans i18n/pages/missions.js)
+const STEP_ICONS = [IconFrance, IconAbroad, IconGrow]
 
 function MissionServiceCiviqueSection({ missions, testimonials, actions, gallery }) {
   // Pays dont la fenêtre de détail est ouverte (null = fenêtre fermée)
   const [selectedCountryCard, setSelectedCountryCard] = useState(null)
+  const { t } = useTranslation()
+  // Raccourci : textes de la section (i18n/pages/missions.js)
+  const tp = key => t(`page.missions.${key}`)
+
+  const steps = STEP_ICONS.map((icon, i) => ({
+    icon,
+    title: tp(`civicService.step${i + 1}Title`),
+    description: tp(`civicService.step${i + 1}Text`),
+  }))
 
   return (
     <MissionSection
       id="service-civique"
       bg="bg-surface-mid"
-      title="Je m'engage en Service Civique à l'international"
-      audience="Pour les 16 à 25 ans"
-      description="Vivez une expérience de plusieurs mois en France et à l'international tout en développant vos compétences et votre engagement."
+      title={tp('civicService.title')}
+      audience={tp('civicService.audience')}
+      description={tp('civicService.description')}
       decorImage="/images/design/ui/one-line-2.webp"
       image="/images/placeholders/placeholder-photo.webp"
-      imageAlt="Service civique"
+      imageAlt={tp('civicService.imageAlt')}
       introSlot={
         <>
           <p className="text-body text-primary/80">
-            Vous avez entre 16 et 25 ans (jusqu'à 30 ans en situation de handicap) et souhaitez vous engager dans une mission utile, enrichissante et porteuse de sens ? Le Service Civique vous permet de consacrer 6 à 12 mois à une mission d'intérêt général tout en bénéficiant d'une indemnité mensuelle.
+            {tp('civicService.intro1')}
           </p>
           <p className="text-body text-primary/80">
-            Avec Sens Solidaires, vous participez à des projets d'éducation au développement durable, de solidarité internationale et de préservation de l'environnement. Selon la mission, votre engagement se déroule en France, puis à l'international (Kenya, Sénégal ou Côte d'Ivoire) aux côtés de nos partenaires locaux.
+            {tp('civicService.intro2')}
           </p>
           <p className="text-body text-primary/80">
-            Au-delà des actions menées sur le terrain, cette expérience vous permet de développer de nouvelles compétences, de gagner en autonomie, de vivre une immersion culturelle et de contribuer concrètement à des projets porteurs de sens.
+            {tp('civicService.intro3')}
           </p>
         </>
       }
       infoBarItems={[
-        { icon: IconPerson, label: '16-25 ans' },
-        { icon: IconClock,  label: '6 à 12 mois' },
-        { icon: IconPin,    label: 'France & étranger' },
-        { icon: IconMoney,  label: 'Indemnité mensuelle' },
+        { icon: IconPerson, label: tp('civicService.infoAge') },
+        { icon: IconClock,  label: tp('civicService.infoDuration') },
+        { icon: IconPin,    label: tp('civicService.infoPlace') },
+        { icon: IconMoney,  label: tp('civicService.infoAllowance') },
       ]}
-      primaryAction={{ label: 'Candidater →', href: 'https://www.service-civique.gouv.fr/', external: true }}
+      primaryAction={{ label: tp('civicService.apply'), href: 'https://www.service-civique.gouv.fr/', external: true }}
       secondaryAction={{
-        label: "En savoir plus sur le Service Civique →",
+        label: tp('civicService.learnMore'),
         href: "https://www.service-civique.gouv.fr/comprendre-le-service-civique",
         external: true,
       }}
-      stepsTitle="Comment ça fonctionne ?"
-      steps={STEPS}
+      stepsTitle={tp('common.howItWorks')}
+      steps={steps}
       bgCard="bg-white"
     >
 
       {/* Destinations — une carte par pays réellement créé dans le dashboard */}
       {missions.length > 0 && (
         <div className="mt-12">
-          <SubsectionEyebrow label="Où partir en mission ?" />
+          <SubsectionEyebrow label={tp('common.whereToGo')} />
           <p className="text-body text-primary/60 mb-8">
-            Découvrez les missions à l'international proposées selon les destinations.
+            {tp('civicService.destinationsSubtitle')}
           </p>
           <Carousel
             items={missions}
@@ -91,10 +88,11 @@ function MissionServiceCiviqueSection({ missions, testimonials, actions, gallery
             renderSlide={(mission) => (
               <MissionCard
                 image={mission.photo_hero_url}
-                badge="Service civique"
+                type="service_civique"
+                badge={tp('typeLabels.civicService')}
                 title={mission.title}
                 description={mission.short_description}
-                ctaLabel="En savoir plus →"
+                ctaLabel={tp('common.learnMore')}
                 onClick={() => setSelectedCountryCard(mission)}
               />
             )}
@@ -107,7 +105,7 @@ function MissionServiceCiviqueSection({ missions, testimonials, actions, gallery
       <MissionTypeTestimonials
         testimonials={testimonials}
         type="service_civique"
-        subtitle="Découvrez les retours de nos volontaires en service civique."
+        subtitle={tp('civicService.testimonialsSubtitle')}
       />
       <MissionTypeActions actions={actions} />
       <MissionTypeGallery items={gallery} />
@@ -126,7 +124,7 @@ function MissionServiceCiviqueSection({ missions, testimonials, actions, gallery
               className="w-full lg:w-[280px] h-64 object-cover rounded-xl shrink-0"
             />
             <div className="flex flex-col gap-xs lg:w-2/3">
-              <h3 className="h3-style text-primary mb-0">Votre rôle pour cette mission</h3>
+              <h3 className="h3-style text-primary mb-0">{tp('civicService.roleTitle')}</h3>
               <p className="text-body text-primary/80 whitespace-pre-line">
                 {selectedCountryCard.description?.replace('---', '').trim()}
               </p>

@@ -10,7 +10,9 @@ import { useState, useRef, useEffect } from 'react'
 import useRefreshOnFocus from '../../hooks/useRefreshOnFocus'
 
 // ── Router
-import { useLocation, Link } from 'react-router-dom'
+// Link : liens internes avec « /en » ajouté sur les pages anglaises ; RouterLink : sélecteur de langue (adresse déjà calculée)
+import { useLocation, Link as RouterLink } from 'react-router-dom'
+import Link from '../../i18n/LocalizedLink'
 
 // ── API
 import { fetchMissions } from '../../services/api'
@@ -21,22 +23,27 @@ import Button from '../ui/Button'
 // ── Icônes
 import { IconChevronDown, IconClose, IconHome, IconMenu } from '../../utils/icons'
 
+// ── Traduction des textes fixes et adresses bilingues (tâche 135)
+import useTranslation from '../../i18n/useTranslation'
+import { stripLangPrefix, switchLangPath } from '../../i18n/paths'
+import { countryLabel } from '../../utils/countryLabel'
+
 
 // ════════════════════════════════════════════════════════════════
 // DONNÉES STATIQUES
 // ════════════════════════════════════════════════════════════════
 
-// Liens du dropdown "À propos"
+// Liens du dropdown "À propos" — labelKey : clé du texte dans i18n/fr.js et en.js
 const APROPOS = [
-  { label: "Notre association", href: "/a-propos" },
-  { label: "Notre équipe", href: "/equipe" },
+  { labelKey: 'nav.association', href: "/a-propos" },
+  { labelKey: 'nav.team', href: "/equipe" },
 ]
 
 // Liens statiques "S'engager autrement" — colonne droite du dropdown missions
 const ENGAGEMENTS = [
-  { label: "Service Civique",  filter: "service_civique" },
-  { label: "Groupe jeunes",    filter: "groupe_jeunes"   },
-  { label: "Congé de solidarité",  filter: "conge_solidaire" },
+  { labelKey: 'nav.serviceCivique', filter: "service_civique" },
+  { labelKey: 'nav.groupeJeunes',   filter: "groupe_jeunes"   },
+  { labelKey: 'nav.congeSolidaire', filter: "conge_solidaire" },
 ]
 
 
@@ -46,6 +53,15 @@ const ENGAGEMENTS = [
 
 function Navbar() {
   const location = useLocation()
+  const { t, lang } = useTranslation()
+
+  // ── Adresse sans /en : la page active est reconnue dans les deux langues
+  const path = stripLangPrefix(location.pathname)
+
+  // ── Sélecteur de langue : même page dans l'autre langue (filtres et ancre conservés)
+  const otherLang = lang === 'fr' ? 'en' : 'fr'
+  const switchHref = switchLangPath(location, otherLang)
+  const switchLabel = t(otherLang === 'en' ? 'common.switchToEn' : 'common.switchToFr')
 
   // ── États UI ──
   const [mobileOpen,        setMobileOpen]        = useState(false)
@@ -62,16 +78,17 @@ function Navbar() {
   const closeTimerApropos = useRef(null)
 
   // ── Détection de la route active ──
-  const isOnMissions = location.pathname.startsWith('/missions')
-  const isOnApropos  = location.pathname.startsWith('/a-propos') || location.pathname.startsWith('/equipe')
+  const isOnMissions = path.startsWith('/missions')
+  const isOnApropos  = path.startsWith('/a-propos') || path.startsWith('/equipe')
 
   // ── Fetch des missions volontariat individuel au montage ──
+  // lang : rechargées au passage FR / EN (la Navbar reste montée, les noms de pays changent de langue)
   const refreshKey = useRefreshOnFocus()
   useEffect(() => {
     fetchMissions({ type: 'volontariat_individuel' })
       .then(data => setMissionsNav(data ?? []))
       .catch(() => {}) // silencieux — la navbar ne doit jamais planter
-  }, [refreshKey])
+  }, [refreshKey, lang])
 
   // ── Fermeture complète du menu mobile ──
   const handleMobileNav = () => {
@@ -106,8 +123,8 @@ function Navbar() {
           {/* ── Accueil ── */}
           <Link
             to="/"
-            aria-label="Accueil"
-            className={`link-nav text-surface hover:text-accent font-bold ${location.pathname === '/' ? 'underline underline-offset-4' : ''}`}
+            aria-label={t('nav.home')}
+            className={`link-nav text-surface hover:text-accent font-bold ${path === '/' ? 'underline underline-offset-4' : ''}`}
           >
             <IconHome aria-hidden="true" />
           </Link>
@@ -122,7 +139,7 @@ function Navbar() {
               to="/missions"
               className={`link-nav text-surface hover:text-accent font-bold inline-flex items-center gap-xs ${isOnMissions ? 'underline underline-offset-4' : ''}`}
             >
-              Nos missions <IconChevronDown className="text-xs" />
+              {t('nav.missions')} <IconChevronDown className="text-xs" />
             </Link>
 
             {missionsOpen && (
@@ -131,23 +148,23 @@ function Navbar() {
                 {/* Colonne gauche — destinations dynamiques */}
                 <div className="flex flex-col flex-1 border-r border-surface/10 pr-2">
                   <p className="px-5 py-1 text-surface/40 text-xs uppercase tracking-wider mb-1">
-                    Destinations
+                    {t('nav.destinations')}
                   </p>
                   <Link
                     to="/missions"
                     onClick={() => setMissionsOpen(false)}
                     className="block px-5 py-2 link-nav text-surface hover:text-accent"
                   >
-                    Toutes les missions
+                    {t('nav.allMissions')}
                   </Link>
                   {missionsNav.map(m => (
                     <Link
                       key={m.slug}
                       to={`/missions/${m.slug}`}
                       onClick={() => setMissionsOpen(false)}
-                      className={`block px-5 py-2 link-nav text-surface hover:text-accent ${location.pathname === `/missions/${m.slug}` ? 'text-accent' : ''}`}
+                      className={`block px-5 py-2 link-nav text-surface hover:text-accent ${path === `/missions/${m.slug}` ? 'text-accent' : ''}`}
                     >
-                      {m.country}
+                      {countryLabel(m, lang)}
                     </Link>
                   ))}
                 </div>
@@ -155,7 +172,7 @@ function Navbar() {
                 {/* Colonne droite — s'engager autrement (statique) */}
                 <div className="flex flex-col flex-1 pl-2">
                   <p className="px-5 py-1 text-surface/40 text-xs uppercase tracking-wider mb-1">
-                    S'engager autrement
+                    {t('nav.otherWays')}
                   </p>
                   {ENGAGEMENTS.map(e => (
                     <Link
@@ -164,7 +181,7 @@ function Navbar() {
                       onClick={() => setMissionsOpen(false)}
                       className="block px-5 py-2 link-nav text-surface hover:text-accent"
                     >
-                      {e.label}
+                      {t(e.labelKey)}
                     </Link>
                   ))}
                 </div>
@@ -183,7 +200,7 @@ function Navbar() {
               to="/a-propos"
               className={`link-nav text-surface hover:text-accent font-bold inline-flex items-center gap-xs ${isOnApropos ? 'underline underline-offset-4' : ''}`}
             >
-              À propos <IconChevronDown className="text-xs" />
+              {t('nav.about')} <IconChevronDown className="text-xs" />
             </Link>
 
             {aproposOpen && (
@@ -193,9 +210,9 @@ function Navbar() {
                     key={item.href}
                     to={item.href}
                     onClick={() => setAproposOpen(false)}
-                    className={`block px-5 py-2 link-nav text-surface hover:text-accent ${location.pathname === item.href ? 'text-accent' : ''}`}
+                    className={`block px-5 py-2 link-nav text-surface hover:text-accent ${path === item.href ? 'text-accent' : ''}`}
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                   </Link>
                 ))}
               </div>
@@ -203,29 +220,33 @@ function Navbar() {
           </div>
 
           {/* ── Liens directs ── */}
-          <Link to="/notre-impact"              className={`link-nav text-surface hover:text-accent font-bold ${location.pathname === '/notre-impact' ? 'underline underline-offset-4' : ''}`}>Notre impact</Link>
-          <Link to="/education-sensibilisation" className={`link-nav text-surface hover:text-accent font-bold ${location.pathname === '/education-sensibilisation' ? 'underline underline-offset-4' : ''}`}>Éducation & sensibilisation</Link>
-          <Link to="/medias-et-actualites"      className={`link-nav text-surface hover:text-accent font-bold ${location.pathname === '/medias-et-actualites' ? 'underline underline-offset-4' : ''}`}>Médias & actualités</Link>
-          <Link to="/contact"                   className={`link-nav text-surface hover:text-accent font-bold ${location.pathname === '/contact' ? 'underline underline-offset-4' : ''}`}>Contact</Link>
+          <Link to="/notre-impact"              className={`link-nav text-surface hover:text-accent font-bold ${path === '/notre-impact' ? 'underline underline-offset-4' : ''}`}>{t('nav.impact')}</Link>
+          <Link to="/education-sensibilisation" className={`link-nav text-surface hover:text-accent font-bold ${path === '/education-sensibilisation' ? 'underline underline-offset-4' : ''}`}>{t('nav.education')}</Link>
+          <Link to="/medias-et-actualites"      className={`link-nav text-surface hover:text-accent font-bold ${path === '/medias-et-actualites' ? 'underline underline-offset-4' : ''}`}>{t('nav.media')}</Link>
+          <Link to="/contact"                   className={`link-nav text-surface hover:text-accent font-bold ${path === '/contact' ? 'underline underline-offset-4' : ''}`}>{t('nav.contact')}</Link>
 
         </div>
 
         {/* ── Actions droite ── */}
         <div className="flex items-center gap-sm">
-          {/* FR/EN — masqué : traduction pas encore implémentée (bilingue FR/EN prévu en Phase 3, cf. planning) */}
-          {/*
-          <button className="hidden lg:inline-flex link-nav text-surface hover:text-accent font-bold items-center gap-xs">
-            FR <IconChevronDown className="text-xs" />
-          </button>
-          */}
-          <Button to="/soutenir" label="Faire un don" variant="primary" />
+          {/* FR / EN — lien vers la même page dans l'autre langue (texte court visible, nom complet pour les lecteurs d'écran) */}
+          <RouterLink
+            to={switchHref}
+            hrefLang={otherLang}
+            lang={otherLang}
+            aria-label={switchLabel}
+            className="hidden lg:inline-flex link-nav text-surface hover:text-accent font-bold"
+          >
+            {otherLang.toUpperCase()}
+          </RouterLink>
+          <Button to="/soutenir" label={t('nav.donate')} variant="primary" />
           <button
             className="lg:hidden text-surface text-2xl"
             onClick={() => {
               if (mobileOpen) { setMobileMissionsOpen(false); setMobileAproposOpen(false) }
               setMobileOpen(!mobileOpen)
             }}
-            aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')}
           >
             {mobileOpen ? <IconClose /> : <IconMenu />}
           </button>
@@ -241,7 +262,7 @@ function Navbar() {
         <div className="fixed top-20 left-0 w-screen overflow-x-hidden bg-primary z-40 flex flex-col py-6 padding-x gap-xs lg:hidden overflow-y-auto max-h-[calc(100vh-5rem)]">
 
           <Link to="/" onClick={handleMobileNav} className="link-nav text-surface font-bold py-3 border-b border-surface/10">
-            Accueil
+            {t('nav.home')}
           </Link>
 
           {/* ── Accordéon "Nos missions" ── */}
@@ -250,7 +271,7 @@ function Navbar() {
               onClick={() => setMobileMissionsOpen(!mobileMissionsOpen)}
               className="w-full flex items-center justify-between link-nav text-surface font-bold py-3 border-b border-surface/10"
             >
-              Nos missions
+              {t('nav.missions')}
               <IconChevronDown className={`transition-transform ${mobileMissionsOpen ? 'rotate-180' : ''}`} />
             </button>
 
@@ -258,9 +279,9 @@ function Navbar() {
               <div className="flex flex-col pl-4 py-2 gap-xs">
 
                 {/* Destinations dynamiques */}
-                <p className="text-surface/40 text-xs uppercase tracking-wider pt-2 pb-1">Destinations</p>
+                <p className="text-surface/40 text-xs uppercase tracking-wider pt-2 pb-1">{t('nav.destinations')}</p>
                 <Link to="/missions" onClick={handleMobileNav} className="link-nav text-surface/80 hover:text-accent py-2">
-                  Toutes les missions
+                  {t('nav.allMissions')}
                 </Link>
                 {missionsNav.map(m => (
                   <Link
@@ -269,12 +290,12 @@ function Navbar() {
                     onClick={handleMobileNav}
                     className="link-nav text-surface/80 hover:text-accent py-2"
                   >
-                    {m.country}
+                    {countryLabel(m, lang)}
                   </Link>
                 ))}
 
                 {/* S'engager autrement */}
-                <p className="text-surface/40 text-xs uppercase tracking-wider pt-3 pb-1">S'engager autrement</p>
+                <p className="text-surface/40 text-xs uppercase tracking-wider pt-3 pb-1">{t('nav.otherWays')}</p>
                 {ENGAGEMENTS.map(e => (
                   <Link
                     key={e.filter}
@@ -282,7 +303,7 @@ function Navbar() {
                     onClick={handleMobileNav}
                     className="link-nav text-surface/80 hover:text-accent py-2"
                   >
-                    {e.label}
+                    {t(e.labelKey)}
                   </Link>
                 ))}
 
@@ -296,7 +317,7 @@ function Navbar() {
               onClick={() => setMobileAproposOpen(!mobileAproposOpen)}
               className="w-full flex items-center justify-between link-nav text-surface font-bold py-3 border-b border-surface/10"
             >
-              À propos
+              {t('nav.about')}
               <IconChevronDown className={`transition-transform ${mobileAproposOpen ? 'rotate-180' : ''}`} />
             </button>
 
@@ -309,7 +330,7 @@ function Navbar() {
                     onClick={handleMobileNav}
                     className="link-nav text-surface/80 hover:text-accent py-2"
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                   </Link>
                 ))}
               </div>
@@ -317,13 +338,21 @@ function Navbar() {
           </div>
 
           {/* ── Liens directs ── */}
-          <Link to="/notre-impact"              onClick={handleMobileNav} className="link-nav text-surface font-bold py-3 border-b border-surface/10">Notre impact</Link>
-          <Link to="/education-sensibilisation" onClick={handleMobileNav} className="link-nav text-surface font-bold py-3 border-b border-surface/10">Éducation & sensibilisation</Link>
-          <Link to="/medias-et-actualites"      onClick={handleMobileNav} className="link-nav text-surface font-bold py-3 border-b border-surface/10">Médias & actualités</Link>
-          <Link to="/contact"                   onClick={handleMobileNav} className="link-nav text-surface font-bold py-3 border-b border-surface/10">Contact</Link>
+          <Link to="/notre-impact"              onClick={handleMobileNav} className="link-nav text-surface font-bold py-3 border-b border-surface/10">{t('nav.impact')}</Link>
+          <Link to="/education-sensibilisation" onClick={handleMobileNav} className="link-nav text-surface font-bold py-3 border-b border-surface/10">{t('nav.education')}</Link>
+          <Link to="/medias-et-actualites"      onClick={handleMobileNav} className="link-nav text-surface font-bold py-3 border-b border-surface/10">{t('nav.media')}</Link>
+          <Link to="/contact"                   onClick={handleMobileNav} className="link-nav text-surface font-bold py-3 border-b border-surface/10">{t('nav.contact')}</Link>
 
-          {/* FR/EN — masqué : traduction pas encore implémentée */}
-          {/* <button className="link-nav text-surface font-bold py-3 text-left">FR / EN</button> */}
+          {/* FR / EN — même page dans l'autre langue */}
+          <RouterLink
+            to={switchHref}
+            hrefLang={otherLang}
+            lang={otherLang}
+            onClick={handleMobileNav}
+            className="link-nav text-surface font-bold py-3"
+          >
+            {switchLabel}
+          </RouterLink>
 
         </div>
       )}

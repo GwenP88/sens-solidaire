@@ -3,7 +3,8 @@
 
 // ── React
 import { useState, useId } from 'react'
-import { Link } from 'react-router-dom'
+// Lien interne : « /en » ajouté sur les pages anglaises (tâche 135)
+import Link from '../../i18n/LocalizedLink'
 
 // ── Composants UI
 import Button from '../ui/Button'
@@ -11,7 +12,23 @@ import Button from '../ui/Button'
 // ── API
 import { sendContactMessage } from '../../services/api'
 
+// ── Traduction des textes fixes (tâche 135)
+import useTranslation from '../../i18n/useTranslation'
+
+// Sujets proposés : value = texte envoyé dans l'e-mail de l'association (reste en français), labelKey = libellé affiché
+const SUBJECTS = [
+  { value: 'Mission volontariat', labelKey: 'contactForm.subjects.mission' },
+  { value: 'Service civique', labelKey: 'contactForm.subjects.serviceCivique' },
+  { value: 'Voyage groupe jeune', labelKey: 'contactForm.subjects.groupeJeunes' },
+  { value: 'Congé de solidarité', labelKey: 'contactForm.subjects.congeSolidaire' },
+  { value: 'Don', labelKey: 'contactForm.subjects.don' },
+  { value: 'Partenariat', labelKey: 'contactForm.subjects.partenariat' },
+  { value: 'Autre', labelKey: 'contactForm.subjects.autre' },
+]
+
 function ContactForm() {
+  const { t, lang } = useTranslation()
+
   // Préfixe unique pour relier chaque libellé à son champ (htmlFor ↔ id) : un lecteur d'écran annonce
   // ainsi « Prénom, champ de saisie » au lieu de « champ de saisie » (accessibilité, tâche 134)
   const uid = useId()
@@ -47,18 +64,18 @@ function ContactForm() {
   const validate = () => {
     const newErrors = {}
 
-    if (!form.prenom.trim()) newErrors.prenom = "Le prénom est obligatoire."
-    if (!form.nom.trim())    newErrors.nom    = "Le nom est obligatoire."
+    if (!form.prenom.trim()) newErrors.prenom = t('forms.firstNameRequired')
+    if (!form.nom.trim())    newErrors.nom    = t('forms.lastNameRequired')
 
     if (!form.email.trim()) {
-      newErrors.email = "L'email est obligatoire."
+      newErrors.email = t('contactForm.emailRequired')
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = "Le format de l'email n'est pas valide."
+      newErrors.email = t('contactForm.emailInvalid')
     }
 
-    if (!form.sujet)             newErrors.sujet   = "Sélectionnez un sujet."
-    if (!form.message.trim())    newErrors.message = "Le message est obligatoire."
-    if (!form.rgpd)              newErrors.rgpd    = "Le consentement RGPD est obligatoire pour envoyer votre message."
+    if (!form.sujet)             newErrors.sujet   = t('contactForm.subjectRequired')
+    if (!form.message.trim())    newErrors.message = t('contactForm.messageRequired')
+    if (!form.rgpd)              newErrors.rgpd    = t('contactForm.rgpdRequired')
 
     return newErrors
   }
@@ -80,8 +97,9 @@ function ContactForm() {
       setStatus('success')
       setForm({ prenom: '', nom: '', email: '', sujet: '', message: '', rgpd: false })
     } catch (err) {
-      // Message préparé par services/api (serveur injoignable, champ trop long...)
-      setSubmitError(err.message)
+      // Message préparé par services/api (serveur injoignable, champ trop long...), rédigé en français :
+      // affiché tel quel en français, remplacé par le message générique dans les autres langues
+      setSubmitError(lang === 'fr' ? err.message : '')
       setStatus('error')
     }
   }
@@ -95,10 +113,10 @@ function ContactForm() {
   // donc mb-2 reste nécessaire en dur pour espacer le titre du texte suivant
   if (status === 'success') return (
     <div className="bg-accent-2/10 rounded-xl p-8 text-center">
-      <p className="h3-style text-primary mb-2">Message envoyé ✓</p>
-      <p className="text-body text-primary/90">Nous vous répondrons dans les plus brefs délais.</p>
+      <p className="h3-style text-primary mb-2">{t('contactForm.successTitle')}</p>
+      <p className="text-body text-primary/90">{t('contactForm.successText')}</p>
       <div className="mt-4">
-        <Button label="Envoyer un autre message" variant="secondary" onClick={() => setStatus(null)} />
+        <Button label={t('contactForm.sendAnother')} variant="secondary" onClick={() => setStatus(null)} />
       </div>
     </div>
   )
@@ -110,7 +128,7 @@ function ContactForm() {
       <div className="flex flex-col sm:flex-row gap-sm">
         <div className="flex flex-col gap-xs flex-1">
           {/* text-eyebrow mb-0 : gap-xs du parent gère déjà l'espacement avec l'input */}
-          <label htmlFor={`${uid}-prenom`} className="text-eyebrow text-primary/90 mb-0">Prénom *</label>
+          <label htmlFor={`${uid}-prenom`} className="text-eyebrow text-primary/90 mb-0">{t('forms.firstName')} *</label>
           <input
             id={`${uid}-prenom`} name="prenom" value={form.prenom} onChange={handleChange}
             className={errors.prenom ? errorInputClass : inputClass}
@@ -118,7 +136,7 @@ function ContactForm() {
           {errors.prenom && <span className="text-caption text-red-500">{errors.prenom}</span>}
         </div>
         <div className="flex flex-col gap-xs flex-1">
-          <label htmlFor={`${uid}-nom`} className="text-eyebrow text-primary/90 mb-0">Nom *</label>
+          <label htmlFor={`${uid}-nom`} className="text-eyebrow text-primary/90 mb-0">{t('forms.lastName')} *</label>
           <input
             id={`${uid}-nom`} name="nom" value={form.nom} onChange={handleChange}
             className={errors.nom ? errorInputClass : inputClass}
@@ -129,7 +147,7 @@ function ContactForm() {
 
       {/* Champ email */}
       <div className="flex flex-col gap-xs">
-        <label htmlFor={`${uid}-email`} className="text-eyebrow text-primary/90 mb-0">Email *</label>
+        <label htmlFor={`${uid}-email`} className="text-eyebrow text-primary/90 mb-0">{t('contactForm.email')} *</label>
         <input
           id={`${uid}-email`} name="email" type="email" value={form.email} onChange={handleChange}
           className={errors.email ? errorInputClass : inputClass}
@@ -139,26 +157,22 @@ function ContactForm() {
 
       {/* Menu déroulant sujet */}
       <div className="flex flex-col gap-xs">
-        <label htmlFor={`${uid}-sujet`} className="text-eyebrow text-primary/90 mb-0">Sujet *</label>
+        <label htmlFor={`${uid}-sujet`} className="text-eyebrow text-primary/90 mb-0">{t('contactForm.subject')} *</label>
         <select
           id={`${uid}-sujet`} name="sujet" value={form.sujet} onChange={handleChange}
           className={errors.sujet ? errorInputClass : inputClass}
         >
-          <option value="">Sélectionnez un sujet</option>
-          <option value="Mission volontariat">Mission de volontariat</option>
-          <option value="Service civique">Service civique</option>
-          <option value="Voyage groupe jeune">Voyage groupe jeune</option>
-          <option value="Congé de solidarité">Congé de solidarité</option>
-          <option value="Don">Faire un don</option>
-          <option value="Partenariat">Partenariat</option>
-          <option value="Autre">Autre</option>
+          <option value="">{t('contactForm.subjectPlaceholder')}</option>
+          {SUBJECTS.map(subject => (
+            <option key={subject.value} value={subject.value}>{t(subject.labelKey)}</option>
+          ))}
         </select>
         {errors.sujet && <span className="text-caption text-red-500">{errors.sujet}</span>}
       </div>
 
       {/* Zone de message libre */}
       <div className="flex flex-col gap-xs">
-        <label htmlFor={`${uid}-message`} className="text-eyebrow text-primary/90 mb-0">Message *</label>
+        <label htmlFor={`${uid}-message`} className="text-eyebrow text-primary/90 mb-0">{t('contactForm.message')} *</label>
         <textarea
           id={`${uid}-message`} name="message" value={form.message} onChange={handleChange} rows={6}
           className={`${errors.message ? errorInputClass : inputClass} resize-none`}
@@ -177,23 +191,23 @@ function ContactForm() {
             className="mt-1 shrink-0 accent-accent"
           />
           <span className="text-caption text-primary/90 leading-relaxed">
-            J'accepte que mes données soient utilisées pour traiter ma demande conformément à la {' '}
-                <Link to="/confidentialite" className="link-inline text-accent-2">politique de confidentialité</Link>.
+            {t('contactForm.rgpdBefore')}
+            <Link to="/confidentialite" className="link-inline text-accent-2">{t('forms.privacyPolicy')}</Link>.
           </span>
         </label>
         {errors.rgpd && <span className="text-caption text-red-500">{errors.rgpd}</span>}
       </div>
 
-      <span className="text-caption text-primary/90 leading-relaxed">* Champs obligatoires</span>
+      <span className="text-caption text-primary/90 leading-relaxed">{t('forms.requiredFields')}</span>
 
       {/* Message d'erreur si l'envoi échoue */}
       {status === 'error' && (
-        <p className="text-body text-accent">{submitError || "Une erreur est survenue. Veuillez réessayer."}</p>
+        <p className="text-body text-accent">{submitError || t('contactForm.genericError')}</p>
       )}
 
       {/* Bouton de soumission — désactivé uniquement pendant l'envoi */}
       <Button
-        label={status === 'loading' ? 'Envoi en cours...' : 'Envoyer le message →'}
+        label={status === 'loading' ? t('contactForm.sending') : t('contactForm.submit')}
         variant="primary"
         type="submit"
         disabled={status === 'loading'}

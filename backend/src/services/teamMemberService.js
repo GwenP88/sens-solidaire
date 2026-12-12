@@ -1,5 +1,9 @@
 // teamMemberService.js
 import prisma from '../config/db.js'
+import { englishFields } from '../utils/translation.js'
+
+// Version anglaise (tâche 135) : champs facultatifs, absents = inchangés, vides = repli sur le français
+const TEAM_EN_FIELDS = ['role_en', 'description_en']
 
 export const getTeamMembers = async (category = null, limit = null) => {
   const where = { is_active: true }
@@ -33,6 +37,7 @@ export const create = async (data) => {
       avatar_url: data.avatar_url || null,
       category: data.category,
       display_order: data.display_order || 0,
+      ...englishFields(data, TEAM_EN_FIELDS),
     },
   })
 }
@@ -47,6 +52,7 @@ export const update = async (id, data) => {
       avatar_url: data.avatar_url,
       category: data.category,
       display_order: data.display_order,
+      ...englishFields(data, TEAM_EN_FIELDS),
     },
   })
 }

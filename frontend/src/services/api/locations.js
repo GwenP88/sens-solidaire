@@ -1,7 +1,7 @@
 // services/api/locations.js
 // Lieux partenaires — lecture publique + CRUD admin.
 
-import { API_URL, authFetch } from './client.js'
+import { API_URL, authFetch, publicFetch } from './client.js'
 
 // ═══ PUBLIC — sans authentification (site vitrine) ═══════════════════════
 
@@ -10,7 +10,7 @@ import { API_URL, authFetch } from './client.js'
 
 // Récupère un lieu complet par son slug
 export const fetchLocationBySlug = async (slug) => {
-  const response = await fetch(`${API_URL}/locations/${slug}`)
+  const response = await publicFetch(`${API_URL}/locations/${slug}`)
   if (!response.ok) throw new Error(`Lieu introuvable (slug : ${slug})`)
   return await response.json()
 }
