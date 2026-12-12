@@ -32,6 +32,7 @@ Actif uniquement dans une session où Gwen donne le feu vert pour un lot précis
 
 - **Claude A — application et base** : commencer par le diagnostic 211 en lecture seule. Remettre à Gwen la cause, la méthode sans perte, le plan de vérification et le retour arrière. Après arbitrage, cette session est seule responsable du schéma et des migrations. Continuer avec les fondations et corrections applicatives du planning.
 - **Claude B — préproduction** : préparer 138–140, 209–210, 142 et 219 dans des fichiers distincts. Préparer les procédures et une répétition isolée du transfert 141. Coordonner la version Node avec A (201) et la vérification de la base (216) avant de toucher aux dépendances ou aux fichiers applicatifs.
+- **Traduction (135)** : travail en parallèle sur les textes fixes et l'inventaire des contenus, puis mise en œuvre coordonnée avec A après 211 pour les champs et fichiers anglais. Prévoir la relecture de Delphine avant la recette.
 - **Gwen** tient la liste des lots actifs et tranche les chevauchements. **ChatGPT** relit les changements poussés et les preuves, puis indique les écarts à corriger et les points à faire valider. Gwen décide de la fusion et du GO.
 - Au départ, noter le SHA de `origin/dev`, l'état Git local, les fichiers attribués, les ressources partagées et les dépendances. Une branche ou un worktree distinct par lot si Gwen l'autorise. En dossier partagé, une seule session écrit à la fois sur un périmètre donné, ne change pas de branche et laisse l'index libre. Un seul responsable intègre et met à jour planning et suivi.
 - Coordonner à l'avance tout Docker partagé, installation de dépendances ou changement de schéma. Les tests d'intégration respectent A16. Si les fichiers se recoupent, si le verrou est pris ou si le socle change, continuer les travaux indépendants et signaler le reste.
@@ -111,8 +112,8 @@ Gwen peut faire travailler deux sessions Claude en même temps : même dossier, 
 
 - **Site public** : accueil, missions (liste + détail), lieux, témoignages, notre impact (actions terrain), éducation & sensibilisation, médias & actualités, à propos, équipe, rapports d'activité, soutenir / dons, contact, pages légales.
 - **Dashboard admin** : authentification JWT, CRUD des contenus (missions, Service Civique, lieux, délégations, équipe, partenaires, rapports, témoignages, actions terrain, médias/articles, galerie), modération des témoignages.
-- **Bilingue français / anglais** (tâche 135, `questions-cliente.md` section 8, décision 75 de `docs/decisions.md`) : **traduction assistée par DeepL décidée le 10 décembre**, réalisation à faire. Textes fixes dans les fichiers de traduction du frontend ; contenus éditoriaux avec champs anglais dans le dashboard, bouton « Traduire en anglais » (proposition DeepL en anglais britannique, appel via Express, clé côté serveur) et « Enregistrer » (seul ce qui est enregistré est public) ; aucun appel à DeepL pendant la navigation publique ; saisie manuelle toujours possible (quota gratuit d'un million de caractères, offre payante seulement sur décision de Delphine). Bouton FR / EN pour tous les visiteurs, dashboard en français, contenu non traduit affiché en français, PDF anglais facultatif (sinon PDF français). Modèle de données défini à l'implémentation. **Calendrier : V1 mise en ligne en français, version anglaise ajoutée ensuite** (ne bloque pas le GO) ; d'ici là, ne rien figer dans la base qui gênerait l'ajout des champs anglais.
-- **Comptes du dashboard** (arbitrage A6, 9 décembre) : un compte Administrateur et un compte Service civique (volontaires), mêmes droits sur les contenus au départ, gestion des comptes réservée à l'administrateur, plusieurs sessions simultanées (tâches 203, 217). Restrictions éventuelles : `questions-cliente.md`, section 9.
+- **Bilingue français / anglais** (tâche 135, `questions-cliente.md` section 8, décision 75 de `docs/decisions.md`) : **traduction assistée par DeepL décidée le 10 décembre**, réalisation à faire. Textes fixes dans les fichiers de traduction du frontend ; contenus éditoriaux avec champs anglais dans le dashboard, bouton « Traduire en anglais » (proposition DeepL en anglais britannique, appel via Express, clé côté serveur) et « Enregistrer » (seul ce qui est enregistré est public) ; aucun appel à DeepL pendant la navigation publique ; saisie manuelle toujours possible (quota gratuit d'un million de caractères, offre payante seulement sur décision de Delphine). Bouton FR / EN pour tous les visiteurs, dashboard en français, contenu non traduit affiché en français, PDF anglais facultatif (sinon PDF français). Modèle de données défini à l'implémentation. **Calendrier : V1 publique bilingue dès la mise en ligne**, à vérifier dans la recette et au GO.
+- **Comptes du dashboard** : V1 avec le compte administrateur de Delphine et fiabilisation des sessions (203, 207). V2 : création et désactivation de comptes, notamment Service civique, et droits réglables par Delphine (217).
 
 ### Échéances
 
@@ -552,7 +553,7 @@ Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts l�
 | 1 | Consolidation documentaire des arbitrages (terminée le 9 décembre) | 222 |
 | 2 | Isolation de l'environnement de test (terminée le 11 décembre : A15, A16, CI verte, contre-expertise GO) | 214 |
 | 3 | Fondations : version de Node.js, dérive des migrations (211 avancée, validé par Gwen) | 201, 211 |
-| 4 | Authentification, comptes Administrateur / Service civique, sessions multiples, seed | 203, 217, 207, 218 |
+| 4 | Authentification du compte administrateur, sessions multiples, seed | 203, 207, 218 |
 | 5 | Routes publiques, témoignages, envois de photos | 202, 205 |
 | 6 | Validation des URL, CORS | 213, 204 |
 | 7 | Intégrité, transactions, opérations concurrentes | 212 |
@@ -568,7 +569,7 @@ Référence : **`docs/planning.md`, Phase 4** (toujours vérifier les statuts l�
 | 17 | Recette : audits, recette avec Delphine, corrections | 192, 134, 136, 193, 194, 220, 146 |
 | 18 à 20 | Décision GO / NO GO, mise en production, vérifications | 221, 147, 143 |
 
-Après la mise en ligne : version anglaise avec traduction assistée par DeepL (135, décision 75).
+Avant le GO : version bilingue FR / EN avec traduction assistée par DeepL et recette dédiée (135, décision 75). Après la mise en ligne : comptes et droits configurables (217) et édition des blocs actuellement fixes (149).
 
 En parallèle : revue de code 191 (suspension levée le 11 décembre, reprise seulement sur décision de Gwen) et Bloc F (vraies données : 119A, 121C, 122A, 124A, 172B, 164, 195-200), à terminer avant l'étape 16.
 
