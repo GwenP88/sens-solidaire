@@ -180,7 +180,7 @@ Ce qui a été fait (✅), semaine par semaine, puis ce qui reste à faire, dans
 
 ---
 
-### 7 › 13 décembre (semaine en cours)
+### 7 › 13 décembre
 - ✅ 179 · Documents de formation retirés, README réécrits, documentation nettoyée
 - ✅ 180 · Journal de bord des 21 › 23 novembre
 - ✅ 181 · Fusion `dev` → `main` (pull request n° 2)
@@ -195,13 +195,25 @@ Ce qui a été fait (✅), semaine par semaine, puis ce qui reste à faire, dans
 - ✅ Version anglaise décidée : traduction assistée par DeepL, après la V1 (135)
 - ✅ 214 · Tests d'intégration isolés : base `sensolidaire_test`, isolation stricte des connexions (A15), verrou commun de l'environnement de test (A16) ; CI distante verte, contre-expertise de ChatGPT : GO, validée par Gwen le 11 décembre
 
+- ✅ 172E · Pages `/france` et `/suisse`, filtres pays et bloc de liens livrés dans `dev`. Textes définitifs et validation cliente via 200 et 220.
+- ✅ 185 · Accueil du dashboard (`/admin`) livré dans `dev`. La fréquentation reste un aperçu.
+
 ---
 
 ## Reste à faire
 
 ### Avant la mise en ligne
 
-Les tâches qui attendent Delphine ne bloquent pas les autres.
+**Objectif proposé** : mise en ligne le 23 décembre 2026, avec les jours ouvrés du 28 au 30 décembre en réserve selon les disponibilités.
+
+| Quand | Livrable attendu |
+|---|---|
+| 14–16 décembre | Diagnostic 211 et méthode validée par Gwen ; lancement de la configuration de préproduction et inventaire WordPress. |
+| 16–18 décembre | Corrections prioritaires et demandes confirmées ; démarrer la répétition du transfert et de la restauration dès que la préproduction est utilisable. |
+| 21–23 décembre | Recette de Delphine, corrections, preuves de restauration et de retour arrière, GO/NO GO, bascule puis vérifications. |
+| 28–30 décembre | Réserve pour corriger les écarts et refaire la recette si les prérequis sont satisfaits. |
+
+Les tâches qui attendent Delphine ne bloquent pas les autres. Si le délai se resserre, Gwen arbitre les finitions reportables. Les prérequis de sécurité, d'intégrité, de restauration et de recette sont vérifiés dans la [checklist de mise en production](./suivi-mise-en-production.md).
 
 **Migrations et photos**
 - 211 · Dérive des migrations : migration et table `ServiceCiviqueDestination` absentes du dépôt, à régler sans destruction, méthode validée par Gwen avant exécution. Avant toute nouvelle migration
@@ -241,11 +253,14 @@ Les tâches qui attendent Delphine ne bloquent pas les autres.
 - 188 · Mentions légales (RNA, domaine, e-mail) et politique de confidentialité (sous-traitants, durées, droits)
 
 **Besoins fonctionnels**
-- 172E · Pages `/france` et `/suisse`, filtre par pays, encart « Liens financeurs » dans le dashboard
+
 - 184 · Délégations : liste, pause et suppression dans le dashboard ; 2 délégations orphelines à régler avec Delphine
-- 185 · Vue d'ensemble du dashboard (`/admin`)
+
 - 187 · Case « Se souvenir de moi » : la retirer ou la faire fonctionner (avec 203)
 - 132 · `maxLength` sur le formulaire de contact
+- 224 · Google Maps sur les fiches mission : réutiliser les données de lieu disponibles, confirmer le rendu des missions à plusieurs lieux et obtenir les destinations manquantes. Carte chargée au clic selon 208, avec lien de secours. Toute migration attend 211.
+- 225 · Durées et tarifs : permettre de déplacer chaque couple sur le formulaire d'une mission, notamment après ajout d'une durée plus courte. Vérifier la persistance et le même ordre sur la fiche publique ; conserver l'ordre par défaut des fiches existantes.
+- 226 · Équipe : confirmer que « Direction » doit devenir « Direction opérationnelle ». Si confirmé, repérer les libellés concernés et conserver les membres et leurs rattachements.
 
 **Configuration de production**
 - 138 · Docker Compose de production : Nginx, frontend compilé, backend, PostgreSQL sur réseau privé, volumes, rotation des logs
@@ -295,13 +310,13 @@ Tout se saisit dans le dashboard. À terminer avant le transfert des données (1
 - 195 · Les 5 PDF des rapports d'activité : les télécharger depuis l'ancien site, puis les renvoyer via le dashboard
 - 196 · Fiches PDF des 4 cartes Éducation : même chose
 - 197 · 1 article dont la photo ou le lien pointe vers l'ancien site : même chose
-- 198 · « Pays concerné » à renseigner sur 6 actions terrain et 6 articles
+- 198 · « Pays concerné » à renseigner selon les indications de Delphine, après relevé du nombre actuel de contenus publiés sans pays
 - 199 · Les 4 cartes Éducation : ouvrir et enregistrer chacune une fois, pour recalculer leur résumé
 - 200 · Contenus à fournir par Delphine : chiffres clés de l'accueil, page Soutenir, page À propos, pages `/france` et `/suisse`
 
 ### Après la mise en ligne de la V1
 
-- 135 · Version anglaise avec traduction assistée par DeepL (décision 75 de `decisions.md`, `questions-cliente.md` § 8) : textes fixes dans les fichiers de traduction ; champs anglais dans les formulaires, boutons « Traduire en anglais » (proposition DeepL relue) et « Enregistrer » ; aucun appel à DeepL pendant la visite ; contenu non traduit affiché en français ; PDF anglais facultatif ; saisie manuelle toujours possible si le quota gratuit est épuisé. Recette dédiée
+- 135 · Version anglaise avec traduction assistée par DeepL (décision 75 de `decisions.md`, `questions-cliente.md` § 8) : textes fixes dans les fichiers de traduction ; champs anglais dans les formulaires, boutons « Traduire en anglais » (proposition DeepL relue) et « Enregistrer » ; aucun appel à DeepL pendant la visite ; contenu non traduit affiché en français ; PDF anglais facultatif fourni par l'association et envoyé via le dashboard ; conserver les deux fichiers sur le même document, servir le PDF anglais en mode EN quand il existe et indiquer « PDF en français » en cas de repli ; aucun PDF envoyé à DeepL ; saisie manuelle toujours possible si le quota gratuit est épuisé. Recette dédiée
 
 ### V2
 
@@ -312,7 +327,7 @@ Tout se saisit dans le dashboard. À terminer avant le transfert des données (1
 - 150 · Brouillon pour les réseaux sociaux à la publication d'un article (Buffer)
 - 151 · Publications Instagram intégrées
 - 152 · Latitude et longitude des lieux
-- 153 · Carte Google Maps intégrée proprement
+- 153 · Carte Google Maps des pages Lieu, à coordonner avec 208 et les fiches mission (224)
 - 154 · `location_id` sur les délégations
 - 155 · Choix manuel des actions terrain de l'accueil
 - 156 · Éditeur de texte riche (TipTap)
