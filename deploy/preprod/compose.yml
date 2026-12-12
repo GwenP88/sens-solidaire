@@ -1,0 +1,100 @@
+# deploy/preprod/compose.yml
+# Préproduction sur le poste : même architecture que la production (Nginx + backend + PostgreSQL), isolée du développement.
+# Lancement et arrêt : docs/preproduction.md (toujours avec --env-file deploy/preprod/.env).
+
+# Nom du projet : préfixe des conteneurs, volumes et réseaux. Une autre valeur (ex. restauration) crée une instance vide distincte.
+name: ${PREPROD_PROJECT:-sensolidaire-preprod}
+
+# Rotation des journaux : 3 fichiers de 10 Mo au plus par conteneur (tâche 138)
+x-logging: &journaux
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+
+  # ── Base de données : aucun port ouvert sur le poste, réseau privé seulement ──
+  db:
+    image: postgres:16-alpine
+    restart: ${PREPROD_RESTART:-no}
+    environment:
+      POSTGRES_DB: sensolidaire
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans le fichier de configuration}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [base]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sensolidaire"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *journaux
+
+  # ── API Express en mode production ──
+  backend:
+    build:
+      context: ${PREPROD_SRC:?PREPROD_SRC manquant, lancer deploy/scripts/preprod-snapshot.sh}/backend
+      dockerfile: ${PREPROD_DEPLOY_DIR:?PREPROD_DEPLOY_DIR manquant}/docker/backend.Dockerfile
+      args:
+        NODE_VERSION: ${NODE_VERSION:-20}
+    image: ${PREPROD_PROJECT:-sensolidaire-preprod}-backend:${PREPROD_TAG:-local}
+    restart: ${PREPROD_RESTART:-no}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://sensolidaire_app:${DB_APP_PASSWORD:?DB_APP_PASSWORD manquant}@db:5432/sensolidaire
+      MIGRATE_DATABASE_URL: postgresql://sensolidaire_owner:${DB_OWNER_PASSWORD:?DB_OWNER_PASSWORD manquant}@db:5432/sensolidaire
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET manquant}
+      JWT_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 7d
+      # Adresse publique du site : seule origine acceptée par CORS en dehors du développement (204)
+      FRONTEND_URL: ${PUBLIC_URL:?PUBLIC_URL manquant}
+      # Vides en préproduction : aucun e-mail réel envoyé, aucune traduction DeepL appelée
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      CONTACT_EMAIL_TO: ${CONTACT_EMAIL_TO:-}
+      # Nom proposé, non validé par Gwen (tâche 135) : sans valeur, le site doit fonctionner
+      DEEPL_API_KEY: ${DEEPL_API_KEY:-}
+    volumes:
+      - uploads:/app/public/uploads
+    networks: [base, web]
+    logging: *journaux
+
+  # ── Nginx : site compilé + transmission de /api et /uploads ──
+  web:
+    build:
+      context: ${PREPROD_SRC}/frontend
+      dockerfile: ${PREPROD_DEPLOY_DIR}/docker/frontend.Dockerfile
+      args:
+        NODE_VERSION: ${NODE_VERSION:-20}
+    image: ${PREPROD_PROJECT:-sensolidaire-preprod}-web:${PREPROD_TAG:-local}
+    restart: ${PREPROD_RESTART:-no}
+    depends_on:
+      - backend
+    volumes:
+      - ${PREPROD_DEPLOY_DIR}/nginx/site.conf:/etc/nginx/conf.d/site.conf:ro
+      # En-têtes communs des réponses index.html (inclus par site.conf)
+      - ${PREPROD_DEPLOY_DIR}/nginx/sans-cache.conf:/etc/nginx/snippets/sans-cache.conf:ro
+      # Chargé avant site.conf (ordre alphabétique) : définit $redirection_wordpress
+      - ${PREPROD_DEPLOY_DIR}/nginx/redirections-wordpress.conf:/etc/nginx/conf.d/00-redirections-wordpress.conf:ro
+    # Écoute seulement sur le poste (127.0.0.1) : la préproduction n'est pas visible du réseau local
+    ports:
+      - "127.0.0.1:${PREPROD_HTTP_PORT:-8088}:80"
+    networks: [web]
+    logging: *journaux
+
+# Volumes propres à chaque projet (préfixés par son nom) : jamais partagés avec le développement
+volumes:
+  postgres_data:
+  uploads:
+
+networks:
+  # Réseau de la base : sans accès à Internet
+  base:
+    internal: true
+  web:
