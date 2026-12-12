@@ -2,7 +2,7 @@
 
 Document évolutif de référence pour le traitement des constats de l'[audit du 7 décembre 2026](./audit-production-2026-12-07.md) (rapport figé) : arbitrages, statut de chaque constat, preuves, décisions, ordre des travaux et checklist finale. Les tâches sont suivies dans [`planning.md`](./planning.md), Phase 4, par leur numéro.
 
-*Dernière mise à jour : 9 décembre 2026 (intégration des 14 arbitrages)*
+*Dernière mise à jour : 12 décembre 2026 (état des pages pays et objectif de mise en ligne)*
 
 ---
 
@@ -42,12 +42,12 @@ Principe commun : solutions minimales suffisantes, standards et éprouvées. La 
 | A3 | Hébergement | VPS OVH, Docker Compose, configuration dev / prod distinctes, 3 conteneurs (Nginx + front compilé, backend en production, PostgreSQL sur réseau privé), HTTPS renouvelé automatiquement, volumes persistants, sauvegardes externalisées, rotation des logs | DEP-01 | 138, 139 |
 | A4 | Maintenance après livraison | Association propriétaire de ses comptes et données ; maintenance fonctionnelle par Delphine et les utilisateurs du dashboard ; maintenance technique possible sans Gwen ; documentation de transmission ; transmission sécurisée des accès hors Git ; pas d'interface de maintenance dans le dashboard | — | 219, 145 |
 | A5 | Isolation des tests | Prérequis **avant toute correction applicative** : base de test dédiée, identifiants distincts, garde-fou, fichiers et services externes isolés | TEST-01 | 214 |
-| A6 | Comptes et sessions | Deux comptes (Administrateur, Service civique), mêmes droits sur les contenus au départ, rôles distincts techniquement ; gestion des comptes réservée à l'administrateur ; **sessions multiples simultanées** ; refresh concurrent corrigé ; révocation ciblée ; désactivation d'un accès | SEC-03, DEP-02 | 203, 217, 207, 218 |
+| A6 | Comptes et sessions | V1 : compte administrateur, sessions indépendantes et renouvellement fiable. V2 : création et désactivation de comptes, notamment Service civique, avec droits réglables par Delphine | SEC-03, DEP-02 | 203, 207, 218 ; 217 en V2 |
 | A7 | Transactions | DB-03 passe en P1 : transactions Prisma là où plusieurs écritures doivent réussir ensemble ; gestion des échecs pour les appels multiples et les fichiers ; modifications concurrentes | DB-03 | 212 |
 | A8 | Validation des URL | SEC-08 passe en P1 : recensement des champs, protocoles autorisés par usage, validation backend + frontend, contrôle sans modification des URL déjà en base | SEC-08 | 213 |
 | A9 | Conservation et fichiers | DB-02 entièrement en P1 ; règles de conservation définies avant la mise en ligne ; cycle de vie des fichiers sûr ; inventaire avant tout nettoyage | DB-02, RGPD-03 | 206, 215 |
 | A10 | Supervision | OPS-01 entièrement en P1 : disponibilité du site et de l'API, base dans `/api/health`, rotation des logs, échecs de sauvegarde, disque, certificat ; alertes reçues par Delphine aussi | OPS-01 | 142, 216 |
-| A11 | Traduction | Besoin exprimé ; **mode de traduction décidé le 10/12** : version anglaise avec traduction assistée par DeepL (tâche 135) ; modèle de données défini à l'implémentation ; **V1 en français, version anglaise après la mise en ligne** (L6) : ne bloque pas le GO, recette dédiée le moment venu | — | 135 |
+| A11 | Traduction | Site public bilingue FR / EN dès la V1 à la demande de Delphine ; traduction assistée par DeepL, relecture et recette avant le GO | — | 135 |
 | A12 | Uploads publics | SEC-02 et SEC-06 en P1 : limites de débit, IP réelle derrière Nginx, 5 Mo, contrôle du contenu et des dimensions des images, légitimité du fichier associé, photos non exposées avant modération, nettoyage des envois abandonnés | SEC-02, SEC-06 | 202, 205 |
 | A13 | Base et migrations | Modèle conservé (dont `Media` polymorphe) ; 183 n'est pas une refonte ; dérive locale résolue proprement et sans destruction ; transfert répété en environnement isolé ; procédure et retour arrière documentés | DB-01, DB-04 | 211, 183, 141 |
 | A14 | Sauvegardes | P0. Base + fichiers + configuration de production ; secrets conservés à part ; sessions exclues ; chiffrées, externes, rotation, alertes ; restauration testée avant production puis tous les 6 mois | BAK-01 | 210 |
@@ -64,7 +64,7 @@ Principe commun : solutions minimales suffisantes, standards et éprouvées. La 
 
 **A5 — Isolation des tests.** Base dédiée (une base séparée dans l'instance PostgreSQL locale suffit si l'isolation est réelle), identifiants distincts, protection contre une exécution sur une base de développement ou de production, fichiers envoyés pendant les tests isolés, aucun appel réel à un service externe, réutilisation des mécanismes de la CI, vérification que contenus et fichiers réels restent intacts. Distinct de l'augmentation facultative de la couverture de tests.
 
-**A6 — Comptes et sessions.** Droits initiaux identiques pour les deux rôles (consulter, créer, modifier, supprimer, publier, modérer) ; restrictions futures selon Delphine, sans moteur de permissions personnalisables. Exigences : plusieurs appareils et onglets, plusieurs sessions pour un même compte, deux comptes simultanés, fermeture d'une session sans fermer les autres, révocation pour raison de sécurité, désactivation d'un volontaire, nettoyage des sessions expirées. Vérifier toutes les routes protégées avec deux rôles. En attente de Delphine : restrictions (V2), validation avant publication (V3), comptes individuels (V4), nombre de volontaires (V5), changement de mot de passe (V7). Le socle se prépare sans attendre ces réponses.
+**A6 — Comptes et sessions.** V1 : fiabiliser le compte de Delphine sur plusieurs appareils et onglets. Préserver la révocation ciblée et le nettoyage des sessions expirées. V2 (217) : permettre à Delphine de créer et de désactiver des comptes, notamment Service civique, et d'ajuster leurs droits. Les réponses V2 à V7 restent utiles pour concevoir les permissions et le changement de mot de passe.
 
 **A7 — Transactions.** À examiner : galeries, suppression des actions terrain, médias associés, missions avec tarifs et PDF, autres écritures interdépendantes. Une transaction PostgreSQL ne protège pas les fichiers. Pas de généralisation des transactions, pas de refonte des services. Tests qui reproduisent les échecs et vérifient l'état final.
 
@@ -74,7 +74,7 @@ Principe commun : solutions minimales suffisantes, standards et éprouvées. La 
 
 **A10 — Supervision.** Outils standards et fonctions natives de l'hébergement, sans frais si possible. Réponse publique de `/api/health` sans détail technique. Gwen ne doit pas être la seule destinataire des alertes (M9). Modalités précises fixées pendant le déploiement. **À ne pas faire** : Grafana, Prometheus, Sentry, centralisation des logs.
 
-**A11 — Traduction.** Questions L1 à L6. Les autres chantiers continuent sans attendre. **Mise à jour du 10 décembre** : traduction assistée par DeepL décidée (décision 75 de `decisions.md`, tâche 135) : clé API côté serveur uniquement, proposition relue avant enregistrement, aucun appel pendant la navigation publique, saisie manuelle toujours possible quand le quota gratuit est épuisé. DeepL devient un service tiers : il reçoit les textes à traduire (contenus destinés à être publiés), à mentionner dans la politique de confidentialité (188) ; conditions d'utilisation des textes par l'offre gratuite à vérifier avant la mise en service ; clé ajoutée aux secrets de production (140). Réponses du même jour : bouton FR / EN pour tous les visiteurs, dashboard en français, fiche non traduite affichée en français, PDF anglais facultatif (sinon PDF français), **V1 en français et version anglaise ajoutée après la mise en ligne**. D'ici là, ne rien figer dans la base qui gênerait l'ajout des champs anglais (183).
+**A11 — Traduction.** Questions L1 à L6. Les autres chantiers continuent sans attendre. **Mise à jour du 10 décembre** : traduction assistée par DeepL décidée (décision 75 de `decisions.md`, tâche 135) : clé API côté serveur uniquement, proposition relue avant enregistrement, aucun appel pendant la navigation publique, saisie manuelle toujours possible quand le quota gratuit est épuisé. DeepL devient un service tiers : il reçoit les textes à traduire (contenus destinés à être publiés), à mentionner dans la politique de confidentialité (188) ; conditions d'utilisation des textes par l'offre gratuite à vérifier avant la mise en service ; clé ajoutée aux secrets de production (140). Réponses du même jour : bouton FR / EN pour tous les visiteurs, dashboard en français, fiche non traduite affichée en français, PDF anglais facultatif (sinon PDF français), **V1 bilingue FR / EN dès la mise en ligne**, périmètre confirmé le 12 décembre. La recette de traduction est requise pour le GO.
 
 **A12 — Uploads publics.** Limite de 5 Mo conservée. Réencodage WebP et protections existantes conservés. Un fichier ne peut pas être rattaché abusivement à un autre contenu. Tests des usages normaux et des tentatives d'abus. **À ne pas faire** : CAPTCHA systématique, analyse d'images externe, quotas complexes, nouvelle infrastructure de stockage temporaire sans besoin démontré.
 
@@ -92,7 +92,7 @@ Tous les identifiants du rapport initial sont présents (22 constats).
 |---|---|---|---|---|---|---|---|
 | SEC-01 | Anciens secrets dans l'historique Git public | **Clôturé** — traité avant l'audit (Resend, retrait du `.env`) + confirmé par Gwen (autres secrets) | Critique si réutilisés | P0 → clôturé | A1 | (140 : exigence de déploiement) | — |
 | SEC-02 | Aucune limite de débit | Décision validée, réalisation à faire | Élevée | P1 | A12 | 202 | 214 ; IP réelle : 139 |
-| SEC-03 | Session unique, refresh concurrents, saisie perdue | Décision validée, réalisation à faire + en attente de Delphine (V2 à V7) | Élevée | P1, **périmètre élargi** | A6 | 203, 217, 218 | 214, 211 |
+| SEC-03 | Session unique, refresh concurrents, saisie perdue | Décision validée, réalisation à faire + en attente de Delphine (V2 à V7) | Élevée | P1 pour les sessions V1 | A6 | 203 ; 217 en V2, 218 si demandé | 214, 211 |
 | SEC-04 | Messages d'erreur tous masqués en production | Validé sur preuve + à vérifier lors du déploiement | Modérée | P1 | — | 190 | — |
 | SEC-05 | CORS de développement actif en production | Décision validée, réalisation à faire | Faible | P1 | — | 204 | 214 ; architecture finale (138) |
 | SEC-06 | Validation incomplète du témoignage public | Décision validée, réalisation à faire | Modérée | P1, **périmètre élargi** | A12 | 205 | 214, 206 |
@@ -101,10 +101,10 @@ Tous les identifiants du rapport initial sont présents (22 constats).
 | API-01 | Contact : expéditeur de test, destinataire personnel codé en dur | Décision validée, réalisation à faire + en attente de Delphine (M3, M4) | Élevée | P0 | — | 209 | 139, accès DNS |
 | DB-01 | Dérive de migrations dans la base locale | En attente d'arbitrage technique (méthode à valider) | Modérée | P1 | A13 | 211, 141 | 214 |
 | DB-02 | Fichiers jamais supprimés du disque | Décision validée, réalisation à faire | Modérée | **P1 en partie → P1 entier** | A9 | 206 | 214, 212 |
-| DB-03 | Enregistrements en plusieurs étapes non atomiques | Décision validée, réalisation à faire | Faible à modérée | **P2 → P1** | A7 | 212 | 214, 203 / 217 (concurrence) |
+| DB-03 | Enregistrements en plusieurs étapes non atomiques | Décision validée, réalisation à faire | Faible à modérée | **P2 → P1** | A7 | 212 | 214, 203 (concurrence) |
 | DB-04 | `Media` sans clé étrangère, statuts en texte libre | Non applicable (choix conservé) ; contraintes utiles seulement via 183 réduite | Faible | P3 | A13 | 183 | 211 |
 | DEP-01 | Aucune configuration de production | Décision validée, réalisation à faire + à vérifier lors du déploiement | Critique | P0, **précisé** (A3 + sécurité du VPS) | A3 | 138, 139, 140 | Étapes 2 à 10 terminées |
-| DEP-02 | Seed affichant le mot de passe ; pas de changement de mot de passe | Décision validée, réalisation à faire + en attente de Delphine (V7) | Modérée | P1, **périmètre élargi** (2 comptes) | A6 | 207, 218 | 217 |
+| DEP-02 | Seed affichant le mot de passe ; pas de changement de mot de passe | Décision validée, réalisation à faire + en attente de Delphine (V7) | Modérée | P1 pour le compte administrateur | A6 | 207, 218 | — |
 | BAK-01 | Fichiers hors sauvegarde ; rien d'automatisé ni d'externe | Décision validée, réalisation à faire + en attente de Delphine (M1, M2, M3) | Élevée | P0, **précisé** | A14 | 210 | 139, 203 (table des sessions) |
 | RGPD-01 | Google Fonts et Maps sans consentement ; bouton cookies sans effet | Décision validée, réalisation à faire (bouton : déjà planifié avant l'audit) | Modérée | P1 | — | 208, 186 | — |
 | RGPD-02 | Mentions légales et confidentialité incomplètes | En attente de Delphine (M6, M7) | Modérée | P1 | — | 188 | Réponses M6, M7 ; 215 |
@@ -133,7 +133,7 @@ Pour chaque constat : preuves, critères de validation, tests nécessaires, cond
 ### SEC-03 — Comptes et sessions
 - **Preuve liée** : déconnexion révoquée côté serveur (22 novembre, journal du 21-23 novembre) ; ne traite pas ce constat.
 - **Critères** : sessions indépendantes par appareil et par compte ; un seul renouvellement de jeton à la fois par session, plus de déconnexion injustifiée ni de saisie perdue ; fermeture d'une session sans fermer les autres ; révocation ; compte désactivable ; sessions expirées nettoyées ; toutes les routes protégées acceptent les deux rôles, la gestion des comptes est réservée à l'administrateur.
-- **Tests** : renouvellements simultanés (plusieurs appels, plusieurs onglets) ; deux appareils ; deux comptes ; révocation ; compte désactivé refusé ; route de gestion des comptes refusée au rôle Service civique.
+- **Tests** : renouvellements simultanés (plusieurs appels, plusieurs onglets) ; deux appareils et révocation ciblée en V1. Comptes distincts, désactivation et contrôle des accès en V2.
 - **Clôture** : socle livré et testé ; restrictions éventuelles du rôle Service civique selon Delphine (V2, V3).
 
 ### SEC-04 — Messages d'erreur
@@ -173,7 +173,7 @@ Pour chaque constat : preuves, critères de validation, tests nécessaires, cond
 - **Clôture** : inventaire des orphelins existants remis à Gwen ; aucun nettoyage réel sans son autorisation.
 
 ### DB-03 — Transactions et concurrence
-- **Critères** : opérations listées en A7 atomiques ou rattrapables ; formulaire mission cohérent après un échec partiel ; risque de modifications concurrentes traité selon le risque réel (deux comptes, plusieurs sessions).
+- **Critères** : opérations listées en A7 atomiques ou rattrapables ; formulaire mission cohérent après un échec partiel ; risque de modifications concurrentes traité selon le risque réel (plusieurs sessions).
 - **Tests** : panne simulée au milieu d'une opération → état final cohérent ; deux modifications concurrentes sans perte silencieuse.
 
 ### DB-04 — Contraintes de la base
@@ -229,8 +229,8 @@ Pour chaque constat : preuves, critères de validation, tests nécessaires, cond
 |---|---|---|---|
 | Documentation de transmission (installation, déploiement, mises à jour, migrations, sauvegardes, restauration, incidents) | A4 | 219 | Décision validée, réalisation à faire |
 | Transmission sécurisée des accès et secrets, hors Git | A4 | 145 | À vérifier lors du déploiement |
-| Compte Service civique (nouveau périmètre) | A6 | 217 | Décision validée, réalisation à faire |
-| Traduction français / anglais | A11 | 135 | Décidée (DeepL, 10/12) ; réalisation après la mise en ligne de la V1 |
+| Comptes supplémentaires et droits configurables | A6 | 217 | V2, après la mise en ligne |
+| Traduction français / anglais | A11 | 135 | Exigée pour la V1 (12/12) ; réalisation et recette à faire |
 | Procédure de transfert des données et fichiers, répétée, avec retour arrière | A13 | 141 | Décision validée, réalisation à faire |
 
 ---
@@ -244,14 +244,14 @@ Ordre de référence du 9 décembre, repris dans le planning (Phase 4). **Une mo
 | 1 | Consolidation documentaire des arbitrages (terminée le 9 décembre) | 222 | Non |
 | 2 | Isolation de l'environnement de test (terminée le 11 décembre) | 214 | Non |
 | 3 | Fondations : Node LTS, versions harmonisées ; dérive des migrations | 201, 211 | Non |
-| 4 | Authentification, comptes, rôles, sessions ; seed | 203, 217, 207 (218 si demandé) | Socle : non. Restrictions, comptes individuels, mot de passe : oui (V2 à V7) |
+| 4 | Authentification, comptes, rôles, sessions ; seed | 203, 207 (218 si demandé) ; 217 en V2 | Socle : non. Restrictions, comptes individuels, mot de passe : oui (V2 à V7) |
 | 5 | Routes publiques, témoignages, envois de photos | 202, 205 | Non |
 | 6 | Validation des URL, CORS | 213, 204 | Non |
 | 7 | Intégrité des données, transactions, concurrence | 212 | Non |
 | 8 | Cycle de vie des fichiers, conservation | 206, 215 | Durée des refusés : oui (M5), sans bloquer le mécanisme |
 | 9 | Revue des contraintes de la base (réduite) | 183 | Non |
 | 10 | RGPD et services tiers | 208, 186, 188 | Contenus légaux : oui (M6, M7) |
-| 11 | Besoins fonctionnels à confirmer | 172E, 184, 185, 187, 132 (+ 133, 129B facultatifs) ; 135 (version anglaise) déplacée après la mise en ligne de la V1 le 10/12 | Oui pour 172E, 184 |
+| 11 | Besoins fonctionnels ; 172E et 185 livrés sur dev, recette à faire | 184, 187, 132, 224–226 (+ 133, 129B facultatifs) ; 135 exigée pour le GO | Oui pour les textes pays et les demandes à préciser |
 | 12 | Configuration de production, VPS, secrets | 138, 139, 140 | Accès OVH (M3) |
 | 13 | Formulaire de contact et services externes | 209 | Oui (M3, M4) |
 | 14 | Sauvegardes et restauration | 210 | Oui (M1, M2, M3) |
@@ -317,12 +317,12 @@ Dans `questions-cliente.md` : **L1 à L6** (traduction), **V1 à V7** (comptes e
 | `NODE_ENV=production` : cookie `Secure`, erreurs 500 masquées, erreurs de saisie lisibles | DEP-01, SEC-04 |
 | PostgreSQL et port 5555 inaccessibles depuis Internet ; seuls les ports web et SSH ouverts | DEP-01 |
 | SSH par clé, pare-feu actif, mises à jour de sécurité automatiques | DEP-01 |
-| Tous les secrets de production générés à neuf (base, JWT, Resend, mots de passe des deux comptes), aucun dans Git | A1, DEP-02 |
+| Tous les secrets de production générés à neuf (base, JWT, Resend, mot de passe du compte administrateur), aucun dans Git | A1, DEP-02 |
 | Message de contact reçu par l'association, expéditeur sur `sensolidaire.org` | API-01 |
 | `prisma migrate status` sans écart ; contenus, relations, séquences et fichiers vérifiés après import | DB-01 |
 | Limites de débit actives avec l'adresse IP réelle du visiteur | SEC-02 |
 | Origines de développement refusées | SEC-05 |
-| Connexion sur deux appareils, deux comptes, révocation | SEC-03 |
+| Connexion sur deux appareils et révocation ciblée du compte administrateur | SEC-03 |
 | Sauvegarde de la nuit présente hors du serveur ; restauration testée ; alerte d'échec testée | BAK-01 |
 | Alertes de disponibilité, disque et certificat reçues par Delphine et Gwen | OPS-01 |
 | Aucun appel vers Google au chargement d'une page | RGPD-01 |
@@ -336,12 +336,11 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 
 | Domaine | Point | Statut | Référence |
 |---|---|---|---|
-| Sécurité des accès | Routes admin protégées | Validé (à revérifier avec deux rôles) | Audit § 5, 217 |
+| Sécurité des accès | Routes admin protégées | Validé (à revérifier avec le compte administrateur) | Audit § 5, 203 |
 | Sécurité des accès | Limites de débit | À corriger | SEC-02, 202 |
 | Sécurité des accès | CORS de production minimal | À corriger | SEC-05, 204 |
-| Comptes et sessions | Comptes Administrateur et Service civique | À corriger | A6, 217 |
+| Comptes et sessions | Compte administrateur et sessions indépendantes | À corriger avant le GO | A6, 203, 207 |
 | Comptes et sessions | Sessions multiples, refresh concurrent, révocation, désactivation | À corriger | SEC-03, 203 |
-| Permissions | Gestion des comptes réservée à l'administrateur ; restrictions du rôle Service civique | À corriger + Décision nécessaire (V2, V3) | 217 |
 | Validation des entrées | Témoignage public validé côté serveur | À corriger | SEC-06, 205 |
 | Validation des entrées | URL validées selon l'usage | À corriger | SEC-08, 213 |
 | Uploads | Contenu et dimensions des images contrôlés ; fichier associé légitime ; pas d'exposition avant modération | À corriger | A12, 205 |
@@ -362,7 +361,7 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 | Données personnelles | Polices et carte sans appel tiers ; bouton cookies ; inventaire des traceurs | À corriger | RGPD-01, 208, 186 |
 | Mentions légales | Mentions et politique de confidentialité complètes | Décision nécessaire (M6, M7) | RGPD-02, 188 |
 | Messages d'erreur | Lisibles en production, sans détail technique | À vérifier (en production) | SEC-04, 190 |
-| Traduction | Version anglaise | Hors V1 (décision du 10/12) : ajoutée après la mise en ligne, ne bloque pas le GO | A11, 135 |
+| Traduction | Version anglaise | Bloquant V1 : vérifier choix FR / EN, parcours clés traduits et PDF en anglais ou repli identifié | A11, 135 |
 | Sauvegardes | Base + fichiers, automatiques, chiffrées, externes, rotation, alerte | À corriger + Décision nécessaire (M1 à M3) | BAK-01, 210 |
 | Restauration | Restauration complète testée, réalisable sans Gwen | À vérifier | BAK-01, 210 |
 | Supervision | Disponibilité, API, base, disque, certificat, sauvegardes ; destinataires | À corriger + Décision nécessaire (M9) | OPS-01, 142, 216 |
@@ -372,7 +371,7 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 | Recette | Recette technique, fonctionnelle et de sécurité ; recette avec Delphine | À vérifier | 192, 220 |
 | Décision | GO / NO GO prononcé par Gwen | À vérifier | 221 |
 | Après déploiement | Vérifications du § 9 | À vérifier | 143 |
-| Hors audit | Pages `/france` et `/suisse` | Décision nécessaire (prévue avant la livraison, contenus attendus) | 172E |
+| Hors audit | Pages `/france` et `/suisse` | Code livré dans `dev` (`5606e82`), textes définitifs et recette cliente à faire | 200, 220 |
 
 ---
 
