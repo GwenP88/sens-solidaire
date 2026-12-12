@@ -92,7 +92,7 @@ Tous les identifiants du rapport initial sont présents (22 constats).
 |---|---|---|---|---|---|---|---|
 | SEC-01 | Anciens secrets dans l'historique Git public | **Clôturé** — traité avant l'audit (Resend, retrait du `.env`) + confirmé par Gwen (autres secrets) | Critique si réutilisés | P0 → clôturé | A1 | (140 : exigence de déploiement) | — |
 | SEC-02 | Aucune limite de débit | Décision validée, réalisation à faire | Élevée | P1 | A12 | 202 | 214 ; IP réelle : 139 |
-| SEC-03 | Session unique, refresh concurrents, saisie perdue | Décision validée, réalisation à faire + en attente de Delphine (V2 à V7) | Élevée | P1, **périmètre élargi** | A6 | 203, 217, 218 | 214, 211 |
+| SEC-03 | Session unique, refresh concurrents, saisie perdue | Décision validée, réalisation à faire + en attente de Delphine (V2 à V7) | Élevée | P1 pour les sessions V1 | A6 | 203 ; 217 en V2, 218 si demandé | 214, 211 |
 | SEC-04 | Messages d'erreur tous masqués en production | Validé sur preuve + à vérifier lors du déploiement | Modérée | P1 | — | 190 | — |
 | SEC-05 | CORS de développement actif en production | Décision validée, réalisation à faire | Faible | P1 | — | 204 | 214 ; architecture finale (138) |
 | SEC-06 | Validation incomplète du témoignage public | Décision validée, réalisation à faire | Modérée | P1, **périmètre élargi** | A12 | 205 | 214, 206 |
@@ -336,12 +336,11 @@ Statuts : Validé · À vérifier · À corriger · Décision nécessaire · Non
 
 | Domaine | Point | Statut | Référence |
 |---|---|---|---|
-| Sécurité des accès | Routes admin protégées | Validé (à revérifier avec deux rôles) | Audit § 5, 217 |
+| Sécurité des accès | Routes admin protégées | Validé (à revérifier avec le compte administrateur) | Audit § 5, 203 |
 | Sécurité des accès | Limites de débit | À corriger | SEC-02, 202 |
 | Sécurité des accès | CORS de production minimal | À corriger | SEC-05, 204 |
-| Comptes et sessions | Comptes Administrateur et Service civique | À corriger | A6, 217 |
+| Comptes et sessions | Compte administrateur et sessions indépendantes | À corriger avant le GO | A6, 203, 207 |
 | Comptes et sessions | Sessions multiples, refresh concurrent, révocation, désactivation | À corriger | SEC-03, 203 |
-| Permissions | Gestion des comptes réservée à l'administrateur ; restrictions du rôle Service civique | À corriger + Décision nécessaire (V2, V3) | 217 |
 | Validation des entrées | Témoignage public validé côté serveur | À corriger | SEC-06, 205 |
 | Validation des entrées | URL validées selon l'usage | À corriger | SEC-08, 213 |
 | Uploads | Contenu et dimensions des images contrôlés ; fichier associé légitime ; pas d'exposition avant modération | À corriger | A12, 205 |
